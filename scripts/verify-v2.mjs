@@ -133,6 +133,20 @@ const EXPECTED_FIELDS = {
   LocationRefDto: ["id", "nameDe", "nameEn"],
   PropertyCategoryRefDto: ["id", "code", "nameDe", "nameEn"],
   PropertyCategoryDto: ["id", "code", "nameDe", "nameEn", "icon", "color", "description", "isActive"],
+  // 2026-11-19: every skill has a colour, required on create (Swagger shows it as
+  // optional — required-ness is the guide's, so only presence is checked here).
+  ProfessionDto: ["id", "code", "nameDe", "nameEn", "description", "isActive", "color"],
+  CreateProfessionDto: ["code", "nameDe", "nameEn", "description", "color"],
+  UpdateProfessionDto: ["nameDe", "nameEn", "description", "isActive", "color"],
+  // 2026-11-19/20 (f-06-a §5.1, §9.5): `origin` decides whether `adminNote` is a
+  // grant's reason (`adminNoteLabelKey`) — a rename would show a worker's stale
+  // question as one. The bulk grant backs the profession dialog's worker list.
+  SkillRequestDto: ["id", "workerId", "workerFullName", "professionId", "professionCode",
+    "professionNameEn", "professionNameDe", "professionColor", "status", "origin",
+    "claimedYears", "workerNote", "adminNote", "workerResponse", "createdAt"],
+  BulkGrantSkillsRequest: ["workerIds", "professionIds", "reason"],
+  BulkGrantSkillsResult: ["granted", "skipped", "pairs"],
+  BulkGrantSkillPairResult: ["workerId", "professionId", "outcome", "error", "request"],
   PropertyMediaDto: ["id", "propertyId", "type", "url", "originalFileName", "mimeType",
     "fileSize", "createdAt"],
   UpdatePropertyRequest: ["name", "address", "lat", "long", "propertyCategoryId",
@@ -308,6 +322,14 @@ for (const p of ["scheduledFrom", "scheduledTo", "status", "staffing"]) {
   if (tasksParams.includes(p)) ok(`GET /api/tasks/admin takes ?${p}`);
   else bad(`GET /api/tasks/admin lost ?${p}`);
 }
+
+// f-06-a §9.5 — the profession dialog ticks workers through the bulk grant, and
+// reads holders through the workers list's `professionIds` filter.
+if (swagger.paths["/api/admin/worker-skill-requests/grant/bulk"]?.post) ok("POST /api/admin/worker-skill-requests/grant/bulk exists");
+else bad("POST /api/admin/worker-skill-requests/grant/bulk is gone — the profession dialog's worker list gives skills through it");
+const adminWorkersParams = (swagger.paths["/api/admin/workers"]?.get?.parameters ?? []).map((p) => p.name.toLowerCase());
+if (adminWorkersParams.includes("professionids")) ok("GET /api/admin/workers takes ?professionIds");
+else bad("GET /api/admin/workers lost ?professionIds — the profession dialog lists holders with it");
 
 // WP4 — the audit page filters on the server (the list is capped at 200 rows), so a
 // renamed param would silently return the unfiltered newest 200. ⚠ `action` also

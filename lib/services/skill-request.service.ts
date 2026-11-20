@@ -2,6 +2,8 @@ import { apiClient } from "@/lib/http/client";
 import { idempotent } from "@/lib/http/idempotency";
 import type { PagedResult } from "@/lib/types/paged.types";
 import type {
+  BulkGrantSkillsRequest,
+  BulkGrantSkillsResult,
   SkillRequestDetailDto,
   SkillRequestDto,
   SkillRequestNoteRequest,
@@ -133,6 +135,36 @@ export const skillRequestService = {
     const { data } = await apiClient.post<SkillRequestDto>(
       `${ROOT}/${id}/revoke`,
       body,
+    );
+    return data;
+  },
+
+  /**
+   * `…:manage` — f-06-a §9.5: every listed worker gets every listed skill, with one
+   * reason **every one of them sees**. Each pair is exactly a single grant: an
+   * `Approved` row with `origin: AdminGrant`, taken back by the ordinary revoke.
+   *
+   * ⚠ **Two kinds of refusal.** A mistake in the request (`reason_required`,
+   * `workers_required`, `professions_required`, `too_many_pairs`,
+   * `profession_not_found`, `profession_inactive`) is a `400` that **writes
+   * nothing**. A pair that cannot be granted is **skipped inside a `200`** and the
+   * rest are granted — read `pairs`, not the status code.
+   *
+   * ⚠ At most `BULK_GRANT_MAX_PAIRS` (200) pairs per call; split with `chunkIds`.
+   *
+   * ⚠ The key does **not** stop a second click while the first call runs — both
+   * run (nothing is granted twice, but each reports the other's pairs as
+   * `profession_already_held`). Callers disable the button while it runs, and mint
+   * the key once per intent, as for `approve`.
+   */
+  bulkGrant: async (
+    body: BulkGrantSkillsRequest,
+    idempotencyKey: string,
+  ): Promise<BulkGrantSkillsResult> => {
+    const { data } = await apiClient.post<BulkGrantSkillsResult>(
+      `${ROOT}/grant/bulk`,
+      body,
+      idempotent(idempotencyKey),
     );
     return data;
   },

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { broadcastService } from "@/lib/services/broadcast.service";
 import type {
   BroadcastAudience,
@@ -16,17 +16,7 @@ import type {
  * change, not on every keystroke." Audience itself isn't debounced: picking
  * one of the four mode buttons is already a single discrete click, not a
  * keystroke stream.
- */
-function useDebouncedValue<T>(value: T, delayMs: number): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(id);
-  }, [value, delayMs]);
-  return debounced;
-}
-
-/**
+ *
  * `GET`-free preview (`POST /api/broadcasts/audience/preview`) of how many
  * people a chosen audience reaches. Two rejections this hook must never
  * trigger by construction, both documented in

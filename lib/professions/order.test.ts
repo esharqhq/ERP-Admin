@@ -8,7 +8,7 @@ function row(
   nameDe: string,
   isActive = true,
 ): ProfessionDto {
-  return { id: code, code, nameEn, nameDe, description: null, isActive };
+  return { id: code, code, nameEn, nameDe, description: null, isActive, color: "#9E9E9E" };
 }
 
 /**

@@ -1,5 +1,5 @@
 // ── Worker skill (profession) requests ─────────────────────────────────────
-// Guide: f-06-a-skills-request.md (rev 2026-09-04)
+// Guide: f-06-a-skills-request.md (rev 2026-11-20 — §9.4 grant, §9.5 bulk grant)
 //
 // The worker claims a skill, an admin verifies it, and a third thing records what
 // is true right now. Three objects, and keeping them apart is the whole model: the
@@ -91,6 +91,15 @@ export interface SkillRequestCertificateDto {
   uploadedAt: string;
 }
 
+/**
+ * Who started the row (f-06-a §5.1, 2026-11-19): the worker asked (§4), or an admin
+ * gave the skill directly (§9.4 / §9.5) and the row is `Approved` from the start.
+ *
+ * ⚠ Not exhaustive — `(string & {})` keeps an unknown value compiling, and
+ * `isAdminGrant` treats anything but `"AdminGrant"` as a worker's own request.
+ */
+export type SkillRequestOrigin = "WorkerRequest" | "AdminGrant" | (string & {});
+
 export interface SkillRequestDto {
   id: string;
   workerId: string;
@@ -101,21 +110,28 @@ export interface SkillRequestDto {
   /** Denormalised, so a list row needs no second call. */
   professionNameEn: string;
   professionNameDe: string;
+  /** The skill's colour, `#RRGGBB` upper case; always present (2026-11-19). */
+  professionColor: string;
   status: SkillRequestStatus;
+  origin: SkillRequestOrigin;
   /**
    * The years claimed **for this skill** — not the worker's `experience`, which is
    * a separate self-declared number nobody reviews.
    *
    * ⚠ `0` is a valid answer meaning "no years yet", and it is stored as `0`. The
    * field is nullable, so a `null` must not render as "0".
+   *
+   * `null` on an `AdminGrant` row: nobody claimed anything (`workerNote` and
+   * `certificate` are `null` there too).
    */
   claimedYears: number | null;
   workerNote: string | null;
   /**
-   * ⚠ **Dual-purpose.** While `InfoRequested` this is the admin's *question* to the
-   * worker; once `Rejected` it is the *rejection reason* (reject overwrites it).
-   * Label it by `status` — see `adminNoteLabelKey`. A generic "Admin note" label is
-   * wrong in both states.
+   * ⚠ **Three-purpose.** While `InfoRequested` this is the admin's *question* to the
+   * worker; once `Rejected` it is the *rejection reason* (reject overwrites it); on an
+   * `AdminGrant` row it is the *reason for the grant*. Label it by `status` **and
+   * `origin`** — see `adminNoteLabelKey`. ⚠ On a worker's own `Approved` row it is
+   * whatever question was last asked: approving never clears it.
    */
   adminNote: string | null;
   workerResponse: string | null;
@@ -151,6 +167,7 @@ export interface SkillRequestHeldSkillDto {
   code: string;
   nameEn: string;
   nameDe: string;
+  color: string;
 }
 
 /**
@@ -190,4 +207,42 @@ export interface SkillRequestNoteRequest {
 
 export interface SkillRequestReasonRequest {
   reason: string;
+}
+
+/**
+ * `POST /api/admin/worker-skill-requests/grant/bulk` (f-06-a §9.5, 2026-11-20).
+ * Every listed worker gets every listed skill, with one reason **every worker sees**.
+ * At most `BULK_GRANT_MAX_PAIRS` workers × skills per call. Duplicate ids count once.
+ */
+export interface BulkGrantSkillsRequest {
+  workerIds: string[];
+  professionIds: string[];
+  reason: string;
+}
+
+/** §9.5 — the server's per-call cap on workers × skills (`400 too_many_pairs`). */
+export const BULK_GRANT_MAX_PAIRS = 200;
+
+/** ⚠ Not exhaustive: a pair whose outcome this build does not know is not "granted". */
+export type BulkGrantPairOutcome = "Granted" | "Skipped" | (string & {});
+
+export interface BulkGrantSkillPairResult {
+  workerId: string;
+  professionId: string;
+  outcome: BulkGrantPairOutcome;
+  /**
+   * `null` on `Granted`. On `Skipped`: `profession_already_held`,
+   * `skill_request_already_open`, `worker_not_found` (and `profession_inactive` only if
+   * the skill was deactivated while the call ran).
+   */
+  error: string | null;
+  /** The new row on `Granted` (exactly as the single grant answers it), else `null`. */
+  request: SkillRequestDto | null;
+}
+
+export interface BulkGrantSkillsResult {
+  granted: number;
+  skipped: number;
+  /** One per worker × skill pair; `granted + skipped === pairs.length`. */
+  pairs: BulkGrantSkillPairResult[];
 }

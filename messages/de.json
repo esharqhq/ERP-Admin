@@ -2764,7 +2764,9 @@
     "columns": {
       "code": "Code",
       "name": "Name",
-      "description": "Beschreibung"
+      "description": "Beschreibung",
+      "status": "Status",
+      "actions": "Aktionen"
     },
     "form": {
       "createTitle": "Neuer Beruf",
@@ -2779,13 +2781,18 @@
       "nameDe": "Name (Deutsch)",
       "nameDePlaceholder": "z. B. Fensterreinigung",
       "nameEn": "Name (Englisch)",
-      "nameEnPlaceholder": "z. B. Window Cleaning"
+      "nameEnPlaceholder": "z. B. Window Cleaning",
+      "color": "Farbe",
+      "colorHint": "Daran unterscheiden Arbeitskräfte und Eigentümer die Berufe. Wählen Sie eine aus oder fügen Sie einen Hex-Wert wie #1A7F5A ein.",
+      "colorInvalid": "Geben Sie eine sechsstellige Hex-Farbe wie #1A7F5A ein."
     },
     "errors": {
       "generic": "Der Beruf konnte nicht gespeichert werden. Bitte erneut versuchen.",
       "code_exists": "Ein Beruf mit diesem Code existiert bereits.",
       "deactivateGeneric": "Der Beruf konnte nicht deaktiviert werden. Bitte versuchen Sie es erneut.",
-      "profession_protected": "Dies ist der Standardberuf, mit dem jede Person registriert wird — er lässt sich nicht deaktivieren."
+      "profession_protected": "Dies ist der Standardberuf, mit dem jede Person registriert wird — er lässt sich nicht deaktivieren.",
+      "color_required": "Wählen Sie eine Farbe für diesen Beruf.",
+      "invalid_color": "Die Farbe muss ein sechsstelliger Hex-Wert wie #1A7F5A sein."
     },
     "inactive": "Inaktiv",
     "deactivate": {
@@ -2795,6 +2802,54 @@
     },
     "reactivate": {
       "action": "Reaktivieren"
+    },
+    "list": "Alle Berufe",
+    "searchPlaceholder": "Name oder Code suchen",
+    "emptyTitle": "Noch keine Berufe",
+    "emptyBody": "Legen Sie die Berufe an, die Arbeitskräfte erhalten und Eigentümer anfragen können.",
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "filters": {
+      "status": "Status"
+    },
+    "workers": {
+      "title": "Mitarbeiter mit diesem Beruf",
+      "general": "Jeder Mitarbeiter hat diesen Standardberuf. Er kann weder vergeben noch entzogen werden.",
+      "tabs": {
+        "assigned": "Zugewiesen ({count})",
+        "all": "Alle Mitarbeiter"
+      },
+      "searchPlaceholder": "Nach Name oder E-Mail suchen",
+      "error": "Mitarbeiter konnten nicht geladen werden.",
+      "noMatches": "Keine passenden Mitarbeiter.",
+      "emptyAssigned": "Noch kein Mitarbeiter hat diesen Beruf. Wählen Sie welche unter „Alle Mitarbeiter“.",
+      "willGive": "· wird vergeben",
+      "willTakeAway": "· wird entzogen",
+      "blocked": {
+        "general": "Standardberuf — kann nicht entzogen werden",
+        "lastSkill": "Einziger Beruf — kann nicht entzogen werden",
+        "noRequest": "Keine Freigabe gefunden — hier nicht entziehbar"
+      },
+      "showingFirst": "Die ersten {shown} von {total}. Suchen Sie, um weitere zu finden.",
+      "incomplete": "Sehr lange Liste — nicht alle Inhaber werden angezeigt.",
+      "selectAll": "Alle angezeigten auswählen",
+      "readOnly": "Sie sehen, wer diesen Beruf hat, können es aber nicht ändern.",
+      "inactive": "Dieser Beruf ist deaktiviert: Er kann entzogen, aber nicht vergeben werden.",
+      "pending": "{give} vergeben · {takeAway} entziehen",
+      "reasonHint": "Jeder betroffene Mitarbeiter sieht diesen Text und erhält eine Benachrichtigung.",
+      "report": {
+        "summary": "An {given} vergeben, {taken} entzogen. {problems, plural, one {# Änderung wurde} other {# Änderungen wurden}} nicht übernommen:",
+        "notGiven": "nicht vergeben:",
+        "notTaken": "nicht entzogen:",
+        "openQueue": "Anträge öffnen"
+      },
+      "saved": "Mitarbeiter aktualisiert.",
+      "giveReason": "Grund der Vergabe",
+      "giveReasonPlaceholder": "z. B. Vor Ort vom Teamleiter bestätigt",
+      "takeAwayReason": "Grund des Entzugs",
+      "takeAwayReasonPlaceholder": "z. B. Irrtümlich vergeben — für diese Arbeit nicht qualifiziert"
     }
   },
   "skillRequests": {
@@ -2820,7 +2875,8 @@
       "skill": "Beruf",
       "claimedYears": "Angegebene Jahre",
       "status": "Status",
-      "createdAt": "Beantragt"
+      "createdAt": "Beantragt",
+      "givenByAdmin": "Von Admin vergeben"
     },
     "filters": {
       "skill": "Beruf",
@@ -2852,7 +2908,12 @@
       "adminQuestion": "Ihre Frage an den Mitarbeiter",
       "rejectionReason": "Ablehnungsgrund (für den Mitarbeiter sichtbar)",
       "workerResponse": "Antwort des Mitarbeiters",
-      "revokeReason": "Grund für den Entzug"
+      "revokeReason": "Grund für den Entzug",
+      "grantHeading": "Die Vergabe",
+      "given": "Vergeben am",
+      "origin": "Herkunft",
+      "originAdmin": "Direkt von einem Admin vergeben",
+      "grantReason": "Grund der Vergabe (für den Mitarbeiter sichtbar)"
     },
     "worker": {
       "heading": "Der Mitarbeiter",
@@ -2881,7 +2942,8 @@
     "workerCard": {
       "title": "Berufsanträge",
       "empty": "Dieser Mitarbeiter hat noch keinen Beruf beantragt.",
-      "error": "Berufsanträge konnten nicht geladen werden."
+      "error": "Berufsanträge konnten nicht geladen werden.",
+      "givenOn": "Von Admin vergeben · {date}"
     },
     "errors": {
       "noteRequired": "Formulieren Sie eine Frage an den Mitarbeiter, bevor Sie senden.",
@@ -2893,7 +2955,14 @@
       "cannotRevokeGeneral": "Der Standardberuf kann nicht entfernt werden.",
       "cannotRevokeLastSkill": "Dies ist der einzige Beruf des Mitarbeiters — ohne ihn könnte er keine Aufträge annehmen.",
       "validation": "Prüfen Sie das Formular und versuchen Sie es erneut.",
-      "unknown": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
+      "unknown": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
+      "workersRequired": "Wählen Sie mindestens einen Mitarbeiter.",
+      "professionsRequired": "Wählen Sie mindestens einen Beruf.",
+      "tooManyPairs": "Zu viele auf einmal — wählen Sie weniger Mitarbeiter.",
+      "professionNotFound": "Dieser Beruf existiert nicht mehr. Aktualisieren Sie die Liste.",
+      "professionInactive": "Dieser Beruf ist deaktiviert und kann nicht vergeben werden.",
+      "workerNotFound": "Dieser Mitarbeiter existiert nicht mehr.",
+      "alreadyOpen": "Der Mitarbeiter hat diesen Beruf beantragt und wartet — genehmigen Sie stattdessen diesen Antrag."
     }
   },
   "dispatch": {

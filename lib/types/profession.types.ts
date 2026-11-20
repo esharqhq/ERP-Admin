@@ -27,19 +27,28 @@ export interface ProfessionDto {
    * picker and are only returned to an admin who asks with `?includeInactive=true`.
    */
   isActive: boolean;
+  /**
+   * `#RRGGBB`, upper case, always present (CHANGELOG 2026-11-19). Skills created
+   * before that date are `#9E9E9E` until an admin changes them. Render it through
+   * `professionSwatch` (`lib/professions/color.ts`), never straight into `style`.
+   */
+  color: string;
 }
 
 /**
- * Create body. `code`, `nameDe` and `nameEn` are all **required** — a missing one
- * is ASP.NET model validation, so it comes back as problem-details rather than
- * the usual `{error, detail}`. `code` is trimmed and upper-cased server-side.
- * New rows are always born active; you cannot set `isActive` here.
+ * Create body. `code`, `nameDe`, `nameEn` and `color` are all **required**. A
+ * missing name or code is ASP.NET model validation (problem-details); a missing
+ * colour is `400 color_required` and a malformed one `400 invalid_color`, both
+ * `{error, detail}` — ⚠ Swagger shows `color` as optional, the server does not.
+ * Build it with `toProfessionColor`. `code` is trimmed and upper-cased
+ * server-side. New rows are always born active; you cannot set `isActive` here.
  */
 export interface CreateProfessionRequest {
   code: string;
   nameDe: string;
   nameEn: string;
   description?: string | null;
+  color: string;
 }
 
 /**
@@ -55,6 +64,12 @@ export interface UpdateProfessionRequest {
   nameEn?: string;
   description?: string | null;
   isActive?: boolean;
+  /**
+   * Omitted or `null` keeps the colour, so a rename or a deactivate needs none.
+   * `""` or any other shape is `400 invalid_color` — a colour can be changed,
+   * never removed.
+   */
+  color?: string | null;
 }
 
 /** The code the backend protects — see `profession_protected`. */

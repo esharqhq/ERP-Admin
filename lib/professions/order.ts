@@ -28,9 +28,19 @@ export function orderProfessions(
   professions: ProfessionDto[],
   locale: string,
 ): ProfessionDto[] {
-  return [...professions].sort((a, b) =>
-    professionLabel(a, locale).localeCompare(professionLabel(b, locale), locale, {
-      sensitivity: "base",
-    }),
-  );
+  return [...professions].sort((a, b) => compareProfessions(a, b, locale));
+}
+
+/**
+ * The comparator behind `orderProfessions`, exposed for the table's name column,
+ * so a click on that header and the initial order agree.
+ */
+export function compareProfessions(
+  a: ProfessionDto,
+  b: ProfessionDto,
+  locale: string,
+): number {
+  return professionLabel(a, locale).localeCompare(professionLabel(b, locale), locale, {
+    sensitivity: "base",
+  });
 }

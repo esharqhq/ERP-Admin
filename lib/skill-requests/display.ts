@@ -1,21 +1,48 @@
 import { PROTECTED_PROFESSION_CODE } from "@/lib/types/profession.types";
-import type { SkillRequestStatus } from "@/lib/types/skill-request.types";
+import type {
+  SkillRequestOrigin,
+  SkillRequestStatus,
+} from "@/lib/types/skill-request.types";
 
 /**
- * The `skillRequests.claim.*` key naming `adminNote` in this status, or `null` where
- * the field carries neither meaning and should not be labelled.
- *
- * ⚠ `adminNote` is **dual-purpose**: the admin's *question* while `InfoRequested`,
- * and the *rejection reason* once `Rejected` — reject overwrites the same column. A
- * generic "Admin note" label is wrong in both states, which is the only reason this
- * function exists rather than a literal in the component.
- *
- * A status this build has not met returns `null` rather than guessing, per the
- * project rule against exhaustive enum switches.
+ * Whether an admin gave this skill directly (f-06-a §9.4 / §9.5) rather than the
+ * worker asking. Exactly `"AdminGrant"`; anything else, including an origin this
+ * build has not met, reads as the worker's own request.
  */
-export function adminNoteLabelKey(status: SkillRequestStatus): string | null {
+export function isAdminGrant(origin: SkillRequestOrigin | null | undefined): boolean {
+  return origin === "AdminGrant";
+}
+
+/**
+ * The `skillRequests.claim.*` key naming `adminNote` on this row, or `null` where
+ * the field should not be shown at all.
+ *
+ * ⚠ `adminNote` is **three-purpose**: the admin's *question* while `InfoRequested`,
+ * the *rejection reason* once `Rejected` (reject overwrites the same column), and the
+ * *grant's reason* on a row an admin gave.
+ *
+ * ⚠ **On an `Approved` row it is the grant's reason ONLY when `origin` is
+ * `AdminGrant`** (f-06-a §5.1). Approving never clears the column, so a worker's own
+ * request that went through `InfoRequested` still carries the admin's old question;
+ * labelling that as anything would show a stale question as current. A granted row
+ * that was later revoked keeps its reason — revoke does not clear it either, and why
+ * the skill was given is still true history beside the revoke reason.
+ *
+ * A status or origin this build has not met returns `null` rather than guessing, per
+ * the project rule against exhaustive enum switches.
+ */
+export function adminNoteLabelKey({
+  status,
+  origin,
+}: {
+  status: SkillRequestStatus;
+  origin: SkillRequestOrigin;
+}): string | null {
   if (status === "InfoRequested") return "adminQuestion";
   if (status === "Rejected") return "rejectionReason";
+  if (isAdminGrant(origin) && (status === "Approved" || status === "Revoked")) {
+    return "grantReason";
+  }
   return null;
 }
 

@@ -1,6 +1,9 @@
 import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
-import { skillRequestErrorKey } from "@/lib/skill-requests/errors";
+import {
+  skillRequestCodeKey,
+  skillRequestErrorKey,
+} from "@/lib/skill-requests/errors";
 
 /**
  * ⚠ A **real** `AxiosError`. `getApiErrorCode` narrows with
@@ -68,5 +71,31 @@ describe("skillRequestErrorKey", () => {
   it("falls back to unknown for a code it has never met", () => {
     expect(skillRequestErrorKey(envelope("something_new"))).toBe("unknown");
     expect(skillRequestErrorKey(new Error("network"))).toBe("unknown");
+  });
+});
+
+/** f-06-a §9.5 — the bulk grant's whole-call refusals and its skipped-pair codes. */
+describe("bulk grant codes", () => {
+  it("maps the whole-call refusals", () => {
+    expect(skillRequestErrorKey(envelope("workers_required"))).toBe("workersRequired");
+    expect(skillRequestErrorKey(envelope("professions_required"))).toBe("professionsRequired");
+    expect(skillRequestErrorKey(envelope("too_many_pairs"))).toBe("tooManyPairs");
+    expect(skillRequestErrorKey(envelope("profession_not_found"))).toBe("professionNotFound");
+    expect(skillRequestErrorKey(envelope("profession_inactive"))).toBe("professionInactive");
+    // Shared with the other verbs, and its copy reads right for a grant too.
+    expect(skillRequestErrorKey(envelope("reason_required"))).toBe("reasonRequired");
+  });
+
+  /** A skipped pair carries its code as a plain string, not as a thrown error. */
+  it("maps a skipped pair's code", () => {
+    expect(skillRequestCodeKey("profession_already_held")).toBe("alreadyHeld");
+    expect(skillRequestCodeKey("skill_request_already_open")).toBe("alreadyOpen");
+    expect(skillRequestCodeKey("worker_not_found")).toBe("workerNotFound");
+    expect(skillRequestCodeKey("profession_inactive")).toBe("professionInactive");
+  });
+
+  it("falls back to unknown for a code this build has not met, or none", () => {
+    expect(skillRequestCodeKey("something_new")).toBe("unknown");
+    expect(skillRequestCodeKey(null)).toBe("unknown");
   });
 });

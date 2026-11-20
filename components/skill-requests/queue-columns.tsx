@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { DataColumn } from "@/components/ui/data-table/types";
 import { formatDay } from "@/lib/ui/relative-time";
 import { SkillRequestStatusBadge } from "@/components/skill-requests/status-badge";
+import { isAdminGrant } from "@/lib/skill-requests/display";
 import type { SkillRequestDto } from "@/lib/types/skill-request.types";
 
 /**
@@ -44,7 +45,15 @@ export function useSkillRequestColumns(): DataColumn<SkillRequestDto>[] {
         align: "right",
         // ⚠ `0` is a real answer — "no years yet" — and must print as 0; `null`
         // must not print as 0. `??` keeps those apart where `||` would not.
-        cell: (row) => row.claimedYears ?? "—",
+        //
+        // A granted row (f-06-a §9.4) claimed nothing, so it says who gave it here
+        // rather than as a second badge — the row already has its one badge.
+        cell: (row) =>
+          isAdminGrant(row.origin) ? (
+            <span className="text-muted-foreground">{t("givenByAdmin")}</span>
+          ) : (
+            (row.claimedYears ?? <span className="text-muted-foreground">–</span>)
+          ),
       },
       {
         id: "status",

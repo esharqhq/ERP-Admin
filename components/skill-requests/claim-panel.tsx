@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { adminNoteLabelKey } from "@/lib/skill-requests/display";
+import { adminNoteLabelKey, isAdminGrant } from "@/lib/skill-requests/display";
 import { formatDay } from "@/lib/ui/relative-time";
 import type { SkillRequestDto } from "@/lib/types/skill-request.types";
 
@@ -11,11 +11,16 @@ import type { SkillRequestDto } from "@/lib/types/skill-request.types";
  * The claim itself — what the worker asked for and everything either side has said
  * about it since.
  *
- * ⚠ **`adminNote` is labelled by status, never generically.** It is the admin's
- * *question* while `InfoRequested` and the *rejection reason* once `Rejected`, and
- * the same column carries both — reject overwrites it. `adminNoteLabelKey` owns that
- * rule, and returns `null` for the states where the field means neither, in which
+ * ⚠ **`adminNote` is labelled by status and origin, never generically.** It is the
+ * admin's *question* while `InfoRequested`, the *rejection reason* once `Rejected`,
+ * and the *grant's reason* on a row an admin gave. `adminNoteLabelKey` owns that
+ * rule, and returns `null` where the field means none of them — notably a worker's
+ * own `Approved` request, which still carries the last question asked — in which
  * case it is not rendered at all.
+ *
+ * ⚠ **A granted row is not a claim** (f-06-a §9.4): nobody claimed years, wrote a
+ * note or asked on a date. So it says "The grant", drops the years row instead of
+ * printing "Not given", and dates the row as given rather than requested.
  *
  * ⚠ **No certificate.** Deliberate: the worker app is not building the upload, so
  * the field is `null` in practice and nothing in this feature renders it. The
@@ -28,12 +33,13 @@ export function ClaimPanel({ request }: { request: SkillRequestDto }) {
   const t = useTranslations("skillRequests.claim");
   const locale = useLocale();
 
-  const noteLabel = adminNoteLabelKey(request.status);
+  const noteLabel = adminNoteLabelKey(request);
+  const granted = isAdminGrant(request.origin);
 
   return (
     <div className="flex flex-col gap-3.5">
       <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        {t("heading")}
+        {granted ? t("grantHeading") : t("heading")}
       </span>
 
       <dl className="flex flex-col gap-2.5">
@@ -43,13 +49,19 @@ export function ClaimPanel({ request }: { request: SkillRequestDto }) {
           </span>
         </Fact>
 
-        <Fact label={t("claimedYears")}>
-          {/* ⚠ `0` is a real answer — "no years yet" — and must print as 0, so the
-              null check is explicit rather than a falsy one. */}
-          {request.claimedYears === null ? t("yearsUnknown") : request.claimedYears}
-        </Fact>
+        {granted ? (
+          <Fact label={t("origin")}>{t("originAdmin")}</Fact>
+        ) : (
+          <Fact label={t("claimedYears")}>
+            {/* ⚠ `0` is a real answer — "no years yet" — and must print as 0, so the
+                null check is explicit rather than a falsy one. */}
+            {request.claimedYears === null ? t("yearsUnknown") : request.claimedYears}
+          </Fact>
+        )}
 
-        <Fact label={t("requested")}>{formatDay(request.createdAt, locale)}</Fact>
+        <Fact label={granted ? t("given") : t("requested")}>
+          {formatDay(request.createdAt, locale)}
+        </Fact>
 
         {request.workerNote && (
           <Fact label={t("workerNote")} prose>

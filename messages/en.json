@@ -2764,7 +2764,9 @@
     "columns": {
       "code": "Code",
       "name": "Name",
-      "description": "Description"
+      "description": "Description",
+      "status": "Status",
+      "actions": "Actions"
     },
     "form": {
       "createTitle": "New profession",
@@ -2779,13 +2781,18 @@
       "nameDe": "Name (German)",
       "nameDePlaceholder": "e.g. Fensterreinigung",
       "nameEn": "Name (English)",
-      "nameEnPlaceholder": "e.g. Window Cleaning"
+      "nameEnPlaceholder": "e.g. Window Cleaning",
+      "color": "Colour",
+      "colorHint": "Workers and owners tell skills apart by it. Pick one or paste a hex such as #1A7F5A.",
+      "colorInvalid": "Enter a six-digit hex colour such as #1A7F5A."
     },
     "errors": {
       "generic": "The profession could not be saved. Please try again.",
       "code_exists": "A profession with this code already exists.",
       "deactivateGeneric": "The profession could not be deactivated. Please try again.",
-      "profession_protected": "This is the default profession every worker is registered with, so it cannot be deactivated."
+      "profession_protected": "This is the default profession every worker is registered with, so it cannot be deactivated.",
+      "color_required": "Choose a colour for this skill.",
+      "invalid_color": "The colour must be a six-digit hex such as #1A7F5A."
     },
     "inactive": "Inactive",
     "deactivate": {
@@ -2795,6 +2802,54 @@
     },
     "reactivate": {
       "action": "Reactivate"
+    },
+    "list": "All professions",
+    "searchPlaceholder": "Search name or code",
+    "emptyTitle": "No professions yet",
+    "emptyBody": "Create the trades workers can be given and owners can ask for.",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "filters": {
+      "status": "Status"
+    },
+    "workers": {
+      "title": "Workers with this profession",
+      "general": "Every worker holds this default profession. It can be neither given nor taken away.",
+      "tabs": {
+        "assigned": "Assigned ({count})",
+        "all": "All workers"
+      },
+      "searchPlaceholder": "Search by name or email",
+      "error": "Could not load workers.",
+      "noMatches": "No workers match.",
+      "emptyAssigned": "No worker holds this profession yet. Pick them under All workers.",
+      "willGive": "· will be given",
+      "willTakeAway": "· will be taken away",
+      "blocked": {
+        "general": "Default profession — cannot be taken away",
+        "lastSkill": "Their only profession — cannot be taken away",
+        "noRequest": "No approval on record — cannot be taken away here"
+      },
+      "showingFirst": "Showing the first {shown} of {total}. Search to find others.",
+      "incomplete": "Very long list — not every holder is shown.",
+      "selectAll": "Select all shown",
+      "readOnly": "You can see who holds this profession but not change it.",
+      "inactive": "This profession is deactivated: it can be taken away, not given.",
+      "pending": "{give} to give · {takeAway} to take away",
+      "reasonHint": "Each worker affected sees this text and gets a notification.",
+      "report": {
+        "summary": "Given to {given}, taken from {taken}. {problems, plural, one {# change} other {# changes}} did not go through:",
+        "notGiven": "not given:",
+        "notTaken": "not taken away:",
+        "openQueue": "Open their requests"
+      },
+      "saved": "Workers updated.",
+      "giveReason": "Why it is given",
+      "giveReasonPlaceholder": "e.g. Certified on site by the team lead",
+      "takeAwayReason": "Why it is taken away",
+      "takeAwayReasonPlaceholder": "e.g. Given in error — not qualified for this work"
     }
   },
   "skillRequests": {
@@ -2820,7 +2875,8 @@
       "skill": "Profession",
       "claimedYears": "Claimed years",
       "status": "Status",
-      "createdAt": "Requested"
+      "createdAt": "Requested",
+      "givenByAdmin": "Given by an admin"
     },
     "filters": {
       "skill": "Profession",
@@ -2852,7 +2908,12 @@
       "adminQuestion": "Your question to the worker",
       "rejectionReason": "Rejection reason (shown to the worker)",
       "workerResponse": "Worker's answer",
-      "revokeReason": "Why this was revoked"
+      "revokeReason": "Why this was revoked",
+      "grantHeading": "The grant",
+      "given": "Given",
+      "origin": "Source",
+      "originAdmin": "Given directly by an admin",
+      "grantReason": "Why it was given (shown to the worker)"
     },
     "worker": {
       "heading": "The worker",
@@ -2881,7 +2942,8 @@
     "workerCard": {
       "title": "Profession requests",
       "empty": "This worker has never requested a profession.",
-      "error": "Could not load profession requests."
+      "error": "Could not load profession requests.",
+      "givenOn": "Given by an admin · {date}"
     },
     "errors": {
       "noteRequired": "Write a question for the worker before sending.",
@@ -2893,7 +2955,14 @@
       "cannotRevokeGeneral": "The default profession cannot be removed.",
       "cannotRevokeLastSkill": "This is the worker's only profession — removing it would leave them unable to join any work.",
       "validation": "Check the form and try again.",
-      "unknown": "Something went wrong. Try again."
+      "unknown": "Something went wrong. Try again.",
+      "workersRequired": "Select at least one worker.",
+      "professionsRequired": "Select at least one profession.",
+      "tooManyPairs": "Too many at once — select fewer workers.",
+      "professionNotFound": "This profession no longer exists. Refresh the list.",
+      "professionInactive": "This profession is deactivated, so it cannot be given.",
+      "workerNotFound": "This worker no longer exists.",
+      "alreadyOpen": "The worker has asked for this profession and is waiting — approve that request instead."
     }
   },
   "dispatch": {

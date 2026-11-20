@@ -36,7 +36,26 @@ const BY_CODE: Record<string, string> = {
   // stale screen still says something true instead of "unknown error".
   cannot_revoke_general: "cannotRevokeGeneral",
   cannot_revoke_last_skill: "cannotRevokeLastSkill",
+  // The grant (f-06-a §9.4) and the bulk grant (§9.5). The first three refuse the
+  // whole bulk call and write nothing.
+  workers_required: "workersRequired",
+  professions_required: "professionsRequired",
+  too_many_pairs: "tooManyPairs",
+  profession_not_found: "professionNotFound",
+  profession_inactive: "professionInactive",
+  // ...and these also arrive as a skipped pair's `error`, the rest still granted.
+  worker_not_found: "workerNotFound",
+  /** The worker asked for this skill and is waiting: approve that request instead. */
+  skill_request_already_open: "alreadyOpen",
 };
+
+/**
+ * The `skillRequests.errors.*` key for a bare code — a bulk grant's skipped pair
+ * carries its reason as a string in the `200` answer, not as a thrown error.
+ */
+export function skillRequestCodeKey(code: string | null | undefined): string {
+  return (code && BY_CODE[code]) || "unknown";
+}
 
 /**
  * The `skillRequests.errors.*` key for a thrown value.

@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { SkillRequestStatusBadge } from "@/components/skill-requests/status-badge";
 import { useWorkerSkillRequestHistory } from "@/hooks/use-skill-requests";
 import { useHasPermission } from "@/hooks/use-current-permissions";
+import { isAdminGrant } from "@/lib/skill-requests/display";
 import { formatDay } from "@/lib/ui/relative-time";
 
 /**
@@ -75,7 +76,10 @@ export function WorkerSkillRequestsCard({ workerId }: { workerId: string }) {
                         : row.professionNameEn}
                     </span>
                     <span className="text-[11px] leading-none text-muted-foreground">
-                      {formatDay(row.createdAt, locale)}
+                      {/* A granted row says so here, not as a second badge. */}
+                      {isAdminGrant(row.origin)
+                        ? t("givenOn", { date: formatDay(row.createdAt, locale) })
+                        : formatDay(row.createdAt, locale)}
                     </span>
                   </span>
                   <SkillRequestStatusBadge status={row.status} />

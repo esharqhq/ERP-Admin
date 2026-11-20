@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ColorField } from "@/components/ui/color-field";
 import { isHexColor, normalizeHexColor } from "@/lib/properties/category-color";
 import type { PropertyCategoryDto } from "@/lib/types/lookup.types";
 
@@ -120,27 +121,15 @@ export function CategoryFormDialog({
 
           <div className="flex flex-col gap-1">
             <label className="text-sm font-medium">{t("form.color")}</label>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                aria-label={t("form.color")}
-                value={normalizeHexColor(color) ?? "#94a3b8"}
-                onChange={(e) => setColor(e.target.value)}
-                className="size-9 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-1"
-              />
-              <Input
-                value={color}
-                onChange={(e) => setColor(e.target.value)}
-                placeholder="#94a3b8"
-                maxLength={32}
-                className="font-mono"
-              />
-              {color.trim() !== "" && (
-                <Button variant="ghost" size="sm" onClick={() => setColor("")}>
-                  {tCommon("clear")}
-                </Button>
-              )}
-            </div>
+            <ColorField
+              value={color}
+              onChange={setColor}
+              pickerValue={normalizeHexColor(color) ?? "#94a3b8"}
+              ariaLabel={t("form.color")}
+              placeholder="#94a3b8"
+              invalid={!colorValid}
+              clearLabel={tCommon("clear")}
+            />
             {!colorValid ? (
               <p className="text-xs text-destructive">{t("form.colorInvalid")}</p>
             ) : (

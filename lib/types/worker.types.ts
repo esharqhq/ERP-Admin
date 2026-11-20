@@ -8,9 +8,12 @@ import type { WorkerIdentityDto } from "@/lib/types/identity.types";
 import type { WorkerAgencyLinkDto } from "@/lib/types/agency.types";
 
 export interface WorkerProfessionDto {
+  /** The **profession** id (`WorkerAdminService.cs`, `Id: p.Profession.Id`). */
   id: string;
   code: string | null;
   name: string | null;
+  /** `#RRGGBB` upper case (2026-11-19). */
+  color: string;
 }
 
 /**
