@@ -1182,3 +1182,64 @@ without those grants still sees only the type and a short id.
 **Ask:** `requesterName` (and ideally `requesterEmail` / `requesterPhone`) on `SupportTicketDto` and
 `ConversationSummaryDto`. Then the per-requester reads go away, and the name shows for every admin who can
 read the ticket.
+
+---
+
+## Open — 2026-11-06 · nobody can review a walk-in order's handed-in day
+
+Checked at backend `origin/main` `b23838bb`. **This does not block the panel; the workaround is described below.
+It is still a product gap: the work on a walk-in order gets no quality check at all.**
+
+### What the contract says
+
+- On a walk-in day, **accept, reject and replacement are closed to every account**. All three need `task:update`
+  scoped to the property. Only BOSS and MANAGER hold it, and the walk-in property's only membership belongs to the
+  `IsSystem` owner, which cannot log in. The backend measured a bodiless `403` for a BOSS and for the SUPER_ADMIN.
+  Sources: `task-lifecycle.md:756-761` and `index/gaps/tasks.md:711` (`GT_WalkInComplaintDoorsUnreachable`,
+  recorded as deliberate on 2026-09-22).
+- So a handed-in walk-in day can only close in two ways (`task-lifecycle.md` §0d):
+  - the **5-hour auto-accept** (`:835`);
+  - **force-close** (`:845`), which needs `task:force_close_any` and is **SUPER_ADMIN only**.
+
+### Why that is not enough for walk-in orders
+
+1. **Nobody checks the work.** Bad work is credited anyway. Force-close is not a rejection either: it credits every
+   worker who checked in as `Completed` and marks the rest no-show (§0d). A MODERATOR has no action on the day at
+   all: they can only wait for the timer.
+2. **The admin is the customer's only contact.** A walk-in order comes in by phone, Instagram, WhatsApp or Telegram
+   (`f-02b-6-default-owner-walk-in-orders.md`), so the customer's complaint reaches an admin, not an owner. The
+   admin has no door to dispute the day. The complaint flow (`Rejected` → decide → `ClosedReplacement`) exists, but
+   no account can enter it on a walk-in day.
+3. **Nobody is told that a walk-in day is waiting for review.** The hand-in notice (`task-lifecycle.md:854`) and the
+   "three hours left" reminder (`:834`) go to the owner. On a walk-in order that is the system account, which
+   nobody reads.
+
+The gap's own revisit trigger, giving a real owner account a membership on the walk-in property, is not a fix we
+want. One owner login would then act on every walk-in order.
+
+### Ask (needs a product decision first)
+
+Admin review doors for walk-in days. Either:
+
+- **(a)** let the existing `POST /api/tasks/{taskId}/accept` and `…/reject` also accept a new `_any` permission
+  (for example `task:review_walkin_any`) when the day's property is the walk-in property; or
+- **(b)** add dedicated admin routes, `POST /api/tasks/admin/{taskId}/accept` and `…/reject`, with the same bodies
+  as the owner's (`RejectTaskRequest`: reason and photos).
+
+Either way:
+
+- Say which roles get the permission. Our suggestion is SUPER_ADMIN and MODERATOR, so a moderator is not stuck.
+- Say who rules on a complaint that an admin raised. Today the decide door is admin-only, so the admin who
+  rejects could also decide. Is a second admin required?
+- Send the hand-in notice and the 2-hour reminder for a walk-in day **to admins**, not to the
+  system owner.
+- `closureReason` for an admin accept: reuse `OwnerAccepted`, or add a new value such as `AdminAccepted`. A new
+  value is fine for us: our `closureReason` handling has a default branch.
+
+### What the panel does in the meantime (2026-11-06)
+
+- Task Detail now shows the team's Before / After photos for the selected day (`GET /api/tasks/{taskId}/media`,
+  `task:media:read_any`). Until now they were visible only on the complaint page.
+- On a walk-in day in `InReview`, the alert says that nobody can accept or reject a walk-in order, gives the time
+  the day accepts itself (hand-in + 5 h), and points a super admin to Force close. The days list says
+  "No owner · accepts itself at HH:MM" instead of "Waiting for owner".
