@@ -101,3 +101,54 @@ export interface AvailabilityDto {
   /** Whether **the worker** may edit now — never about the caller; an admin is never locked. */
   workerMayEdit: boolean;
 }
+
+/** The admin's per-worker choice (`f-04b` §7.1). Open on the read; these three on a write. */
+export const AVAILABILITY_EDIT_ACCESS = ["FollowSetting", "MayEdit", "MayNot"] as const;
+export type AvailabilityEditAccess = (typeof AVAILABILITY_EDIT_ACCESS)[number];
+
+/**
+ * The admin write bodies (`f-04b` §7): the worker's bodies plus `reason`, which every
+ * admin write needs (`400 reason_required`). Times go as `"HH:mm:ss"`; a window is
+ * both times or neither (`null` = the whole day).
+ */
+export interface AdminSetAvailabilityBaseRequest {
+  availableDays: string[];
+  /** One entry per ticked day, no other day, no day twice. */
+  dayHours: AvailabilityDayHoursDto[];
+  startTime: string | null;
+  endTime: string | null;
+  reason: string;
+}
+
+/** Off: no hours and no times. On: `hours` required, the window optional. */
+export interface AdminSetAvailabilityDayRequest {
+  isAvailable: boolean;
+  hours: number | null;
+  startTime: string | null;
+  endTime: string | null;
+  reason: string;
+}
+
+/** A dated override: a tick and an optional window, **no hours**. */
+export interface AdminSetAvailabilityExceptionRequest {
+  isAvailable: boolean;
+  startTime: string | null;
+  endTime: string | null;
+  reason: string;
+}
+
+/** The body of the two `DELETE`s (day reset, exception removal). */
+export interface AdminAvailabilityReasonRequest {
+  reason: string;
+}
+
+export interface AdminSetAvailabilityEditAccessRequest {
+  workerEditAccess: AvailabilityEditAccess;
+  reason: string;
+}
+
+/** 1–400 in half-hour steps; `null` clears it. */
+export interface AdminSetAvailabilityMonthlyMaxRequest {
+  monthlyMaxHours: number | null;
+  reason: string;
+}

@@ -33,7 +33,7 @@ export type AvailabilityDay =
     };
 
 /** `"Monday"` … `"Sunday"`, Monday-first, matching the wire's own spelling. */
-const WEEKDAY = [
+export const WEEKDAY = [
   "Monday",
   "Tuesday",
   "Wednesday",
@@ -42,6 +42,8 @@ const WEEKDAY = [
   "Saturday",
   "Sunday",
 ] as const;
+
+export type Weekday = (typeof WEEKDAY)[number];
 
 /**
  * Resolve one week against the declared schedule.

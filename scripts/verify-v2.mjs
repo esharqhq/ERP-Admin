@@ -37,6 +37,8 @@ const EXPECTED_ENUMS = {
   // (2026-09-17) and ·5 added `Rejected` (2026-09-21). A seventh value turns this
   // red, which is the point: every day-state consumer must learn it first.
   TaskStatus:          ["Pending", "CheckedIn", "InReview", "Done", "Cancelled", "Rejected"],
+  // f-04b §7.1 — the per-worker lock a write sends (`AVAILABILITY_EDIT_ACCESS`).
+  AvailabilityEditAccess: ["FollowSetting", "MayEdit", "MayNot"],
   // contract-lifecycle.md §7.8 (2026-12-01): the probation and notice units the
   // contract form offers (`PERIOD_UNITS` in lib/contracts/term.ts).
   ContractPeriodUnit:  ["Weeks", "Months"],
@@ -61,6 +63,13 @@ const EXPECTED_FIELDS = {
     "monthlyMaxHours", "workerEditAccess", "workerMayEdit"],
   AvailabilityDayDto: ["dayOfWeek", "isAvailable", "startTime", "endTime", "source", "hours"],
   AvailabilityExceptionDto: ["date", "isAvailable", "startTime", "endTime", "setByAdmin"],
+  // f-04b §7 — the admin's writes (lib/workers/availability-edit.ts builds them).
+  AdminSetAvailabilityBaseRequest: ["availableDays", "dayHours", "startTime", "endTime", "reason"],
+  AdminSetAvailabilityDayRequest: ["isAvailable", "hours", "startTime", "endTime", "reason"],
+  AdminSetAvailabilityExceptionRequest: ["isAvailable", "startTime", "endTime", "reason"],
+  AdminAvailabilityReasonRequest: ["reason"],
+  AdminSetAvailabilityEditAccessRequest: ["workerEditAccess", "reason"],
+  AdminSetAvailabilityMonthlyMaxRequest: ["monthlyMaxHours", "reason"],
   // f-06-c §6: the refused check-in summary. `lastRefusalReason` is a plain string in
   // Swagger (no enum to pin); `RemovedFromDay` (2026-10-13) is read by
   // `isLocationRefusal` in lib/attendance/status.ts.
@@ -370,6 +379,14 @@ for (const [route, method] of [
   ["/api/nationalities/{id}", "put"],
   // f-04a §7 — the worker correction (location + the three fixed personal details).
   ["/api/admin/workers/{id}", "put"],
+  // f-04b §7 — the admin's availability writes (Worker Detail's Availability card).
+  ["/api/admin/workers/{workerId}/availability/base", "put"],
+  ["/api/admin/workers/{workerId}/availability/days/{dayOfWeek}", "put"],
+  ["/api/admin/workers/{workerId}/availability/days/{dayOfWeek}", "delete"],
+  ["/api/admin/workers/{workerId}/availability/exceptions/{date}", "put"],
+  ["/api/admin/workers/{workerId}/availability/exceptions/{date}", "delete"],
+  ["/api/admin/workers/{workerId}/availability/edit-access", "put"],
+  ["/api/admin/workers/{workerId}/availability/monthly-max", "put"],
 ]) {
   if (swagger.paths[route]?.[method]) ok(`route ${method.toUpperCase()} ${route}`);
   else bad(`route ${method.toUpperCase()} ${route} missing`);
