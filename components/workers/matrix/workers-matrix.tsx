@@ -7,6 +7,7 @@ import {
   Clock,
   Crosshair,
   RotateCcw,
+  UserX,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -295,6 +296,7 @@ function Legend() {
       Icon: Crosshair,
       cls: "bg-status-cancelled-tint text-status-cancelled",
     },
+    { key: "removed", Icon: UserX, cls: "bg-muted/50 text-muted-foreground" },
   ] as const;
 
   return (

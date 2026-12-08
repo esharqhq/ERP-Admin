@@ -61,19 +61,25 @@ export interface MatrixChip {
  * otherwise say something untrue:
  *
  * 1. `cancelled` — the task is off. Nothing else about it matters.
- * 2. `done` — checked out. The shared task duration is the tag.
- * 3. `present` — checked in. ⚠ **This beats `refused`**: a worker who was turned
+ * 2. `removed` — this worker was taken off the day (`outcome: "Removed"`). It wins
+ *    over a check-in and a refusal, as on the attendance list
+ *    (`lib/attendance/status.ts`): their place is gone, so whatever happened before
+ *    is history. Its refusal, `RemovedFromDay` (2026-10-13), is **not** a location
+ *    problem, so the chip is neutral rather than the red `refused` alarm.
+ * 3. `done` — checked out. The shared task duration is the tag.
+ * 4. `present` — checked in. ⚠ **This beats `refused`**: a worker who was turned
  *    away twice and then got in *is there*, and drawing them red would let a
  *    historical fact override a present one.
- * 4. `refused` — tried and the geofence said no, and has not since got in.
- * 5. `short` — nobody has turned up yet **and the task still wants more people**.
+ * 5. `refused` — tried and the geofence said no, and has not since got in.
+ * 6. `short` — nobody has turned up yet **and the task still wants more people**.
  *    The one rung that is about the task rather than the worker, because it is
  *    the only one an admin can act on from this cell.
- * 6. `scheduled` — booked, nothing has happened yet. The quiet default, so a wall
+ * 7. `scheduled` — booked, nothing has happened yet. The quiet default, so a wall
  *    of them reads as a covered week rather than as an alarm.
  */
 export type ChipKind =
   | "cancelled"
+  | "removed"
   | "done"
   | "present"
   | "refused"
@@ -233,8 +239,11 @@ export function buildMatrixWeek({
     return {
       key,
       booked: rows.length,
-      // A worker who was refused and then got in is not a refusal any more.
-      refused: rows.filter((r) => r.refusedCheckinCount > 0 && !r.checkinAt).length,
+      // A worker who was refused and then got in is not a refusal any more, and a
+      // worker taken off the day was refused for that, not for where they stood.
+      refused: rows.filter(
+        (r) => r.refusedCheckinCount > 0 && !r.checkinAt && !isRemoved(r),
+      ).length,
       failed: false,
     };
   });
@@ -339,6 +348,11 @@ function toChip(row: AttendanceRowDto, facts: TaskFacts | undefined): MatrixChip
   };
 }
 
+/** This worker no longer holds a place on the day. */
+function isRemoved(row: AttendanceRowDto): boolean {
+  return normalizeStatus(row.outcome) === "removed";
+}
+
 /** The precedence documented on `ChipKind`. Read that comment before changing it. */
 export function chipKind(
   row: AttendanceRowDto,
@@ -346,6 +360,7 @@ export function chipKind(
   required: number,
 ): ChipKind {
   if (normalizeStatus(row.taskStatus) === "cancelled") return "cancelled";
+  if (isRemoved(row)) return "removed";
   if (row.checkoutAt) return "done";
   if (row.checkinAt) return "present";
   if (row.refusedCheckinCount > 0) return "refused";

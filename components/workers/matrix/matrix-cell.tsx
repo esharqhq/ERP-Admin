@@ -8,6 +8,7 @@ import {
   Crosshair,
   Minus,
   Plus,
+  UserX,
   X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -46,6 +47,9 @@ const TONE: Record<ChipKind, string> = {
   refused: "bg-status-cancelled-tint text-status-cancelled ring-status-cancelled/30",
   short: "bg-status-pending-tint text-status-pending-deep ring-status-pending/35",
   cancelled: "bg-transparent text-muted-foreground/70 ring-border",
+  // Neutral: taken off the day is a fact, not an alarm (a RemovedFromDay refusal
+  // is not a location problem).
+  removed: "bg-muted/50 text-muted-foreground ring-border",
 };
 
 const ICON: Record<ChipKind, typeof Check> = {
@@ -55,6 +59,7 @@ const ICON: Record<ChipKind, typeof Check> = {
   refused: Crosshair,
   short: AlertTriangle,
   cancelled: X,
+  removed: UserX,
 };
 
 export function MatrixCell({
@@ -268,6 +273,10 @@ function Chip({
         <span className="truncate text-[9px] font-semibold">
           {refusalNote(chip, t)}
         </span>
+      )}
+
+      {chip.kind === "removed" && (
+        <span className="truncate text-[9px] font-semibold">{t("removed")}</span>
       )}
     </button>
   );

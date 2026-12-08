@@ -853,6 +853,7 @@
         "RemovedFromDay": "Von diesem Tag entfernt",
         "unknown": "Check-in abgelehnt"
       },
+      "removed": "Von diesem Tag entfernt",
       "hours": "{hours} gebucht",
       "untimed": "+{count} ohne Zeit",
       "untimedHint": "Einige Aufträge haben keine Frist, die Summe ist daher eine Untergrenze.",
@@ -885,7 +886,8 @@
         "present": "Eingecheckt",
         "booked": "Gebucht",
         "short": "Unterbesetzt",
-        "refused": "Check-in abgelehnt"
+        "refused": "Check-in abgelehnt",
+        "removed": "Vom Tag entfernt"
       },
       "assign": "Zuweisen",
       "assignDaySheet": {

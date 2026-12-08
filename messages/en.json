@@ -853,6 +853,7 @@
         "RemovedFromDay": "Removed from this day",
         "unknown": "Check-in refused"
       },
+      "removed": "Removed from this day",
       "hours": "{hours} booked",
       "untimed": "+{count} untimed",
       "untimedHint": "Some tasks carry no deadline, so the total is a floor rather than a sum.",
@@ -885,7 +886,8 @@
         "present": "Checked in",
         "booked": "Booked",
         "short": "Short-staffed",
-        "refused": "Refused check-in"
+        "refused": "Refused check-in",
+        "removed": "Removed from the day"
       },
       "assign": "Assign",
       "assignDaySheet": {

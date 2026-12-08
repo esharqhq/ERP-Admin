@@ -147,6 +147,29 @@ describe("chipKind — the precedence", () => {
     ).toBe("cancelled");
   });
 
+  /*
+    2026-10-13: a worker taken off the day reads as removed — over a check-in and
+    over a refusal, as on the attendance list. Their RemovedFromDay refusal is not
+    a location problem, so it must not draw the red refused chip.
+  */
+  it("removed outranks a check-in and a refusal", () => {
+    expect(
+      chipKind(
+        att({ outcome: "Removed", refusedCheckinCount: 2, lastRefusalReason: "RemovedFromDay" }),
+        1,
+        1,
+      ),
+    ).toBe("removed");
+    expect(chipKind(att({ outcome: "Removed", checkinAt: "2026-08-31T08:05:00" }), 1, 1)).toBe(
+      "removed",
+    );
+    expect(chipKind(att({ outcome: "Removed" }), 1, 2)).toBe("removed");
+  });
+
+  it("cancelled still outranks removed", () => {
+    expect(chipKind(att({ taskStatus: "Cancelled", outcome: "Removed" }), 1, 1)).toBe("cancelled");
+  });
+
   it("a checkout reads as done", () => {
     expect(
       chipKind(att({ checkinAt: "2026-08-31T08:05:00", checkoutAt: "2026-08-31T15:30:00" }), facts.assigned, facts.required),
@@ -197,6 +220,15 @@ describe("buildMatrixWeek — columns", () => {
   it("does not count a refusal that was followed by a check-in", () => {
     const attendance = WEEK.map((_, i) =>
       i === 0 ? [att({ refusedCheckinCount: 3, checkinAt: "2026-08-31T09:00:00" })] : [],
+    );
+    expect(build({ attendance }).days[0].refused).toBe(0);
+  });
+
+  it("does not count a removed worker's refusal as a refused check-in", () => {
+    const attendance = WEEK.map((_, i) =>
+      i === 0
+        ? [att({ outcome: "Removed", refusedCheckinCount: 1, lastRefusalReason: "RemovedFromDay" })]
+        : [],
     );
     expect(build({ attendance }).days[0].refused).toBe(0);
   });
