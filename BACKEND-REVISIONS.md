@@ -154,9 +154,8 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
   `dateOfBirth` / `nationalityId` / `socialSecurityNumber` on `PUT /api/admin/workers/{id}` (with WP13's edit form);
   the nationality list `GET/POST/PUT /api/nationalities` (`nationality:create`/`update`, deactivate only, with WP15);
   audit labels `NationalityCreated`, `NationalityUpdated`, `WorkerProfessionGranted`.
-- **D4 — Walk-in pin read back** · `f-02b-6`, `f-06-c` §4.2 · 10-06 (additive). The backend's "Do this" names the
-  admin panel: show the filed order's point from the days' `siteLat`/`siteLng` (+ `propertyAddress`). `siteLat`
-  appears nowhere in the code.
+- **D4 — Walk-in pin read back** · `f-02b-6`, `f-06-c` §4.2 · 10-06 (additive). ✅ Task Detail shows the site from
+  the days' `siteLat`/`siteLng` + `propertyAddress` (2026-12-08, [§4](#2026-12-08--task-detail-the-site-a-check-in-is-tested-against-d4)).
 - **D5 — Availability writes, edit lock, monthly maximum** · `f-04b` §7 · 11-25 (breaking). With WP13: every write
   carries `dayHours`/`hours` (`availability_hours_*` codes); `PUT …/availability/edit-access` and `…/monthly-max`;
   show `weeklyHours`, `monthlyMaxHours`, `workerMayEdit`; the system setting `availability.worker_edit.enabled`.
@@ -361,6 +360,21 @@ by every document viewer.
 ## 4. Pass log — newest first
 
 The record of what each pass **built** or **established**. What a pass read and did not build is in §3.
+
+### 2026-12-08 — Task Detail: the site a check-in is tested against (D4)
+
+`f-02b-6` "Do this", `f-06-c` §4.2: the filed order's point is readable on every day of `GET /api/tasks/group/{id}`.
+
+| What changed | Where |
+|---|---|
+| `TaskItemDto` reads `siteLat`, `siteLng`, `propertyAddress` | `lib/types/task.types.ts`, `verify-v2.mjs` |
+| One site per day: a point when both coordinates are finite (0 counts), else the address alone, else nothing. A walk-in's address is never shown, nor the placeholder `Manual order — address per order` | `lib/tasks/detail/site-location.ts` (tested) |
+| The site shows **once in the header** when every day has the same one, and **in each day panel** when they differ. A read-only map, the address, the coordinates (mono, 6 places), "Open in map" (OpenStreetMap). A walk-in day with no pin says so in a warning line | `site-block.tsx`, `detail-header-card.tsx`, `day-panel.tsx`, `tasks/[id]/page.tsx`, messages (en, de) |
+
+The design file has no site element; the once-or-per-day rule follows the data (one booking can carry days at
+different points). Commit `d98f5c0`. `tsc`, the full suite (1889), lint, `verify:api` green. **Seen in a browser:**
+a walk-in booking (map, 52.515400, 13.454300, no address) and a property booking (Alexanderplatz 1, map, coordinates).
+**Not seen:** a booking whose days differ (none in the data).
 
 ### 2026-12-08 — a refused setting says what it takes; bell 88 opens its subject (D1, D6)
 
