@@ -5,7 +5,6 @@ import { ExternalLink, FileText, FlipHorizontal2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { CardRowsSkeleton, CardState } from "@/components/detail/card-state";
 import { DocApproveModal } from "@/components/workers/doc-approve-modal";
 import { DocRejectModal } from "@/components/workers/doc-reject-modal";
@@ -202,7 +201,7 @@ function DocRow({
  * rendered as "no documents": that would report a fact about this worker on the
  * strength of a fact about the admin.
  */
-export function WorkerDocumentsCard({
+export function WorkerDocumentsPanel({
   docs,
   canRead,
   isLoading,
@@ -225,27 +224,12 @@ export function WorkerDocumentsCard({
   isRejecting: boolean;
 }) {
   const t = useTranslations("workers.docs");
-  const pendingCount = docs.filter(
-    (d) => normalizeStatus(d.status) === "pending",
-  ).length;
 
+  // The title and the pending count ride the tab (`WorkerRecordsCard`).
   return (
-    <Card id="worker-documents" className="scroll-mt-24">
-      <CardHeader className="flex flex-row items-start justify-between gap-2">
-        <div className="flex flex-col gap-0.5">
-          <h2 className="font-heading text-sm font-semibold tracking-tight">
-            {t("title")}
-          </h2>
-          <p className="text-[10px] text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        {pendingCount > 0 ? (
-          <Badge tone="warning" className="tabular-nums">
-            {pendingCount}
-          </Badge>
-        ) : null}
-      </CardHeader>
-
-      <CardContent>
+    <div className="flex flex-col gap-3">
+      <p className="text-[11px] text-muted-foreground">{t("subtitle")}</p>
+      <div>
         {canRead === false ? (
           <CardState
             icon={<FileText className="size-7" />}
@@ -276,7 +260,12 @@ export function WorkerDocumentsCard({
             ))}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
+}
+
+/** Documents still waiting on a verdict — the count on the tab. */
+export function pendingDocCount(docs: WorkerDocumentDto[]): number {
+  return docs.filter((d) => normalizeStatus(d.status) === "pending").length;
 }

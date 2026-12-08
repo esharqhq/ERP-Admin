@@ -9,13 +9,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AttentionStrip } from "@/components/detail/attention-strip";
 import { ConversationsCard } from "@/components/detail/conversations-card";
 import { WorkerActions } from "@/components/workers/worker-actions";
-import { WorkerDocumentsCard } from "@/components/workers/worker-documents-card";
+import {
+  pendingDocCount,
+  WorkerDocumentsPanel,
+} from "@/components/workers/worker-documents-card";
 import { WorkerHeroCard } from "@/components/workers/hero-card";
 import { ShiftsCard } from "@/components/workers/shifts-card";
 import { PersonalDetailsCard } from "@/components/workers/personal-details-card";
-import { RatingSnapshotCard } from "@/components/workers/rating-snapshot-card";
+import { RatingSnapshotPanel } from "@/components/workers/rating-snapshot-card";
 import { AgencyLinkActions } from "@/components/workers/agency-link-actions";
-import { AgencyLinkCard } from "@/components/workers/agency-link-card";
+import { AgencyLinkPanel } from "@/components/workers/agency-link-card";
+import { WorkerRecordsCard } from "@/components/workers/worker-records-card";
+import { agencyLinkTurn } from "@/lib/workers/agency-link";
 import { WorkerSkillRequestsCard } from "@/components/workers/skill-requests-card";
 import { useWorkerDetail, useWorkerRating } from "@/hooks/use-worker-detail";
 import {
@@ -221,7 +226,7 @@ export default function WorkerDetailPage({
       />
 
       <div className="grid gap-5 xl:grid-cols-3">
-        <div className="flex min-w-0 flex-col gap-5 xl:col-span-2">
+        <div className="min-w-0 xl:col-span-2">
           <ShiftsCard
             workerId={id}
             nav={nav}
@@ -231,40 +236,45 @@ export default function WorkerDetailPage({
             isPending={week.isPending}
             isError={week.isError}
           />
-          {/* Under the week: reference facts, read less often than the schedule. */}
-          <PersonalDetailsCard worker={worker} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">
-          <WorkerDocumentsCard
-            docs={docs}
-            canRead={canViewDocs}
-            isLoading={isLoadingDocs}
-            onApprove={(docId) => approveDoc(docId)}
-            onReject={(docId, reason) => rejectDoc({ docId, reason })}
-            isApproving={isApprovingDoc}
-            isRejecting={isRejectingDoc}
+          <PersonalDetailsCard worker={worker} />
+          {/* Documents, rating and agency as one tabbed card: three short reads an
+              admin wants one at a time. The rating tab is absent only on a settled
+              refusal; while the grant set is unknown its panel shows a skeleton.
+              `agencyLink` rides the detail response, so that panel has no
+              permission state to be in. */}
+          <WorkerRecordsCard
+            pendingDocs={pendingDocCount(docs)}
+            agencyNeedsAdmin={agencyLinkTurn(worker.agencyLink) === "admin"}
+            documents={
+              <WorkerDocumentsPanel
+                docs={docs}
+                canRead={canViewDocs}
+                isLoading={isLoadingDocs}
+                onApprove={(docId) => approveDoc(docId)}
+                onReject={(docId, reason) => rejectDoc({ docId, reason })}
+                isApproving={isApprovingDoc}
+                isRejecting={isRejectingDoc}
+              />
+            }
+            rating={
+              canViewRating !== false ? (
+                <RatingSnapshotPanel
+                  rating={rating}
+                  isLoading={canViewRating === null || isLoadingRating}
+                />
+              ) : null
+            }
+            agency={
+              <AgencyLinkPanel
+                link={worker.agencyLink}
+                actions={<AgencyLinkActions workerId={id} link={worker.agencyLink} />}
+              />
+            }
           />
-          {/* Absent only on a settled refusal — while the grant set is unknown
-              the card renders its own loading state rather than being missing
-              and then appearing. */}
-          {canViewRating !== false ? (
-            <RatingSnapshotCard
-              rating={rating}
-              isLoading={canViewRating === null || isLoadingRating}
-            />
-          ) : null}
-          {/* Provenance, between the work cards and the comms one. Unlike the two
-              above it takes no `canRead` — `agencyLink` rides the worker detail
-              response already fetched here, and no separate grant gates it, so
-              there is no permission state for it to be in. */}
-          <AgencyLinkCard
-            link={worker.agencyLink}
-            actions={<AgencyLinkActions workerId={id} link={worker.agencyLink} />}
-          />
-          {/* The request history, above comms and below provenance. It gates
-              itself on `worker_profession_request:read` and returns null without
-              it, so there is no `canRead` to thread through here. */}
+          {/* Gates itself on `worker_profession_request:read`. */}
           <WorkerSkillRequestsCard workerId={worker.id} />
           <ConversationsCard userId={worker.id} />
         </div>

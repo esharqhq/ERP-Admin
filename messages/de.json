@@ -638,7 +638,8 @@
       "empty": {
         "title": "Keine Agenturverknüpfung erfasst",
         "hint": "Das bedeutet nicht, dass der Mitarbeiter unabhängig kam — er wurde möglicherweise nie gefragt, hat abgelehnt, oder eine Verknüpfung wurde abgelehnt."
-      }
+      },
+      "needsAdmin": "Wartet auf eine Admin-Entscheidung"
     },
     "rating": {
       "title": "Bewertungsübersicht",

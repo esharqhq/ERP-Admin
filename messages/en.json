@@ -638,7 +638,8 @@
       "empty": {
         "title": "No agency link recorded",
         "hint": "This does not mean the worker came independently — they may never have been asked, may have said no, or may have had a link rejected."
-      }
+      },
+      "needsAdmin": "Waiting on an admin decision"
     },
     "rating": {
       "title": "Rating snapshot",
