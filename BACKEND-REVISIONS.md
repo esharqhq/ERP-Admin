@@ -379,6 +379,14 @@ only its front.
 durable-link assumption holds and no reload path is needed. Commit `bcb3bda`. `tsc`, the full suite (1866), lint
 green.
 
+**Seen in a browser** against production demo data (worker `671a7872…`, Piotr Nowak): the residence permit (`type:
+"Other"`, `docTypeGroup: "Identity"`) sits under Identity, with server names in the rail, viewer header and review
+history; Front/Back shows each side's own file (`…_front.pdf` / `…_back.pdf`) and opening the E-Card returns to
+Front; in German the worker page's card reads "Aufenthaltstitel" and its two links open the front and the back. A
+one-sided bundle (passport + Meldezettel, worker `e80ccdbf…`) shows no switch. Not seen: a worker at Review (the
+required-set sentence) — the demo workers are all past it. The page's one dev-overlay issue is a hydration
+mismatch from a browser extension's `bis_skin_checked` attributes, not this code.
+
 ### 2026-12-08 — Task Detail: the team's photos (close-out, D7 day-media)
 
 `GET /api/tasks/{taskId}/media` (`task-lifecycle` §5e) on the day panel, so an admin can look at a walk-in day's
