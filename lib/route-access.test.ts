@@ -10,12 +10,49 @@ describe("resolveRouteGate", () => {
     expect(resolveRouteGate("/dashboard/agencies/")).toEqual({ permission: "agency:read" });
   });
 
-  it("does not hand a list's gate to its detail pages, which the backend gates differently", () => {
-    // Task detail needs task:read_any, not task:list_any; worker detail needs
-    // worker:read, not worker:list (TasksController.GetTask, AdminWorkersController).
-    expect(resolveRouteGate("/dashboard/tasks/0b7c")).toBeNull();
-    expect(resolveRouteGate("/dashboard/workers/0b7c")).toBeNull();
-    expect(resolveRouteGate("/dashboard/workers/deleted")).toBeNull();
+  it("gates a detail page by the request it loads, not by its list's gate", () => {
+    // The list needs task:list_any / worker:list / kyc:read; the detail's load
+    // request needs something else (live swagger x-permission, 2026-12-08).
+    expect(resolveRouteGate("/dashboard/tasks/0b7c")).toEqual({ permission: "task_group:read_any" });
+    expect(resolveRouteGate("/dashboard/tasks/day/0b7c")).toEqual({ permission: "task:read_any" });
+    expect(resolveRouteGate("/dashboard/complaints/0b7c")).toEqual({ permission: "task:read_any" });
+    expect(resolveRouteGate("/dashboard/workers/0b7c/")).toEqual({ permission: "worker:read" });
+    expect(resolveRouteGate("/dashboard/worker-documents/0b7c")).toEqual({ permission: "worker:read" });
+    expect(resolveRouteGate("/dashboard/owners/0b7c")).toEqual({ permission: "owner:read" });
+    expect(resolveRouteGate("/dashboard/owner-documents/0b7c")).toEqual({ permission: "kyc:review" });
+    expect(resolveRouteGate("/dashboard/skill-requests/0b7c")).toEqual({
+      permission: "worker_profession_request:read",
+    });
+    expect(resolveRouteGate("/dashboard/agency-requests/0b7c")).toEqual({ permission: "agency_application:read" });
+    expect(resolveRouteGate("/dashboard/support/0b7c")).toEqual({ permission: "support_ticket:read_any" });
+    expect(resolveRouteGate("/dashboard/notifications/broadcasts/0b7c")).toEqual({
+      permission: "notification:broadcast",
+    });
+    expect(resolveRouteGate("/dashboard/notifications/broadcasts/0b7c/edit")).toEqual({
+      permission: "notification:broadcast",
+    });
+    expect(resolveRouteGate("/dashboard/settings/admins/0b7c")).toEqual({ permission: "admin:read" });
+  });
+
+  it("leaves a static page where an id would be to its own (absent) gate", () => {
+    for (const path of [
+      "/dashboard/owners/deleted",
+      "/dashboard/properties/deleted",
+      "/dashboard/workers/deleted",
+      "/dashboard/notifications/broadcasts/new",
+    ]) {
+      expect(resolveRouteGate(path)).toBeNull();
+    }
+    expect(resolveRouteGate("/dashboard/settings/admins/presets")).toEqual({ permission: "system:permission:read" });
+  });
+
+  it("leaves property detail to the API, which checks a property-scoped grant", () => {
+    expect(resolveRouteGate("/dashboard/properties/0b7c")).toBeNull();
+  });
+
+  it("does not match a deeper or shallower path than the pattern", () => {
+    expect(resolveRouteGate("/dashboard/workers/0b7c/extra")).toBeNull();
+    expect(resolveRouteGate("/dashboard/notifications/broadcasts/0b7c/other")).toBeNull();
   });
 
   it("leaves pages without a nav entry ungated", () => {
@@ -80,8 +117,17 @@ describe("routeAccess", () => {
     ).toEqual({ kind: "allow" });
   });
 
-  it("never blocks a detail page", () => {
-    expect(routeAccess("/dashboard/tasks/0b7c", none, "server")).toEqual({ kind: "allow" });
+  it("denies a detail page without its grant, naming the detail's permission", () => {
+    expect(routeAccess("/dashboard/tasks/0b7c", none, "server")).toEqual({
+      kind: "deny",
+      href: "/forbidden?permission=task_group%3Aread_any",
+    });
+    // The list's grant alone does not open the detail.
+    expect(routeAccess("/dashboard/workers/0b7c", new Set(["worker:list"]), "server")).toEqual({
+      kind: "deny",
+      href: "/forbidden?permission=worker%3Aread",
+    });
+    expect(routeAccess("/dashboard/workers/0b7c", new Set(["worker:read"]), "server")).toEqual({ kind: "allow" });
   });
 });
 

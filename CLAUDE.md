@@ -84,9 +84,13 @@ UX, not protection: the API answers 403 either way.
 
 `RouteGuard` (`components/auth/route-guard.tsx`, in the dashboard layout) sends an admin who opens a
 page without its grant to `/forbidden?permission=<code>`:
-- It gates **list pages only**. `resolveRouteGate` matches the exact URL, because detail pages are gated
-  differently by the backend (task detail needs `task:read_any`, not `task:list_any`). Detail pages are
-  left to the API's 403.
+- It gates list and detail pages, never by prefix. A list page matches its exact URL (its nav entry or
+  `EXTRA_ROUTE_GATES`). A detail page matches its own pattern in `DETAIL_ROUTE_GATES`, with the
+  permission of its own load request, not its list's (task detail needs `task_group:read_any`, the list
+  `task:list_any`). A static page where an id would be (`workers/deleted`) is listed in `STATIC_SIBLINGS`
+  so a `*` cannot claim it. Property detail is not gated: its route checks a property-scoped grant.
+- A new detail page needs a `DETAIL_ROUTE_GATES` line, taken from the swagger `x-permission` of the
+  request it loads.
 - It redirects only on a grant set the server sent this session (`routeAccess`). On cached grants it
   waits, and if the fetch fails it lets the page render.
 - A page's gate must be the permission of the request the page makes on load. A stricter gate locks out

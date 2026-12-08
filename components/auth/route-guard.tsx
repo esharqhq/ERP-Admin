@@ -11,8 +11,9 @@ import { routeAccess } from "@/lib/route-access";
  * names the grant. The sidebar hides those pages; this covers a typed URL, a
  * bookmark, or a link from a role they no longer have.
  *
- * Only list pages are gated (`resolveRouteGate`, exact match), and the
- * redirect waits for the server's grant set (`routeAccess`). The page itself
+ * List and detail pages are gated, each by the permission of its own load
+ * request (`resolveRouteGate`), and the redirect waits for the server's grant
+ * set (`routeAccess`). The page itself
  * is not rendered until the answer is `allow`, so a denied page never fires
  * its requests or flashes before it leaves.
  */

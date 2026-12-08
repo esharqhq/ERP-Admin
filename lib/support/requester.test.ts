@@ -43,8 +43,9 @@ describe("requesterProfilePath", () => {
 
 describe("permissions", () => {
   it("gates the link on the page's own route gate", () => {
-    expect(requesterProfilePermission("/dashboard/owners/abc")).toBe("owner:list");
-    expect(requesterProfilePermission("/dashboard/workers/abc")).toBe("worker:list");
+    // The detail page's own gate (its load request), not its list's.
+    expect(requesterProfilePermission("/dashboard/owners/abc")).toBe("owner:read");
+    expect(requesterProfilePermission("/dashboard/workers/abc")).toBe("worker:read");
     expect(requesterProfilePermission(null)).toBeNull();
   });
 

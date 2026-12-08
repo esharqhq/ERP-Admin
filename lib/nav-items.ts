@@ -106,9 +106,9 @@ export const navGroups: NavGroup[] = [
     // opens to look something up, Requests is where work arrives.
     //
     // The gates are the real codes from `index/permissions/registry.md`, and they
-    // flow into `resolveRouteGate`, which matches by prefix — so a detail route
-    // (`/dashboard/agency-requests/{id}`) is covered by its list's gate with no
-    // entry of its own.
+    // flow into `resolveRouteGate` for the list page only; a detail route
+    // (`/dashboard/agency-requests/{id}`) has its own line in
+    // `DETAIL_ROUTE_GATES`.
     //
     // A row whose gate the admin fails is hidden (`visibleNavGroups`). MODERATOR
     // holds `agency_application:read` and NOT `agency:read`
@@ -190,16 +190,59 @@ const EXTRA_ROUTE_GATES: { path: string; permission?: string; anyOf?: string[] }
 ]
 
 /**
- * The gate for exactly this page (locale stripped, e.g. "/dashboard/owners"),
- * or `null` for an ungated one.
- *
- * ⚠ **Exact match, not prefix.** A detail page does not inherit its list's
- * gate, because the backend gates it differently: task detail needs
- * `task:read_any` where the list needs `task:list_any`, worker detail
+ * Gates for detail pages. `*` stands for one path segment (the id). Each gate
+ * is the `x-permission` of the request the page makes on load, read from the
+ * live swagger on 2026-12-08, and it is NOT its list's gate: task detail needs
+ * `task_group:read_any` where the list needs `task:list_any`, worker detail
  * `worker:read` where the list needs `worker:list`, an owner's documents
- * `kyc:review` where the queue needs `kyc:read`. Inheriting would bounce an
- * admin from a page the API would serve them. Detail pages are left to the
- * API's 403.
+ * `kyc:review` where the queue needs `kyc:read`. Inheriting the list's gate
+ * would bounce an admin from a page the API would serve them.
+ *
+ * Not here: `/dashboard/properties/*`. `GET /api/properties/{id}` checks
+ * `property:read` scoped to the property and has no global grant to name, so
+ * that page is left to the API's 403.
+ */
+const DETAIL_ROUTE_GATES: { path: string; permission: string }[] = [
+  { path: "/dashboard/owners/*",                      permission: "owner:read" },                      // GET /api/owners/{id}
+  { path: "/dashboard/owner-documents/*",             permission: "kyc:review" },                      // GET /api/admin/kyc/{ownerProfileId}
+  { path: "/dashboard/workers/*",                     permission: "worker:read" },                     // GET /api/admin/workers/{id}
+  { path: "/dashboard/worker-documents/*",            permission: "worker:read" },                     // GET /api/admin/workers/{id}
+  { path: "/dashboard/skill-requests/*",              permission: "worker_profession_request:read" },  // GET /api/admin/worker-skill-requests/{id}
+  { path: "/dashboard/agency-requests/*",             permission: "agency_application:read" },         // GET /api/agency-applications/{id}
+  { path: "/dashboard/tasks/*",                       permission: "task_group:read_any" },             // GET /api/tasks/groups/{id}
+  { path: "/dashboard/tasks/day/*",                   permission: "task:read_any" },                   // GET /api/tasks/{taskId}
+  { path: "/dashboard/complaints/*",                  permission: "task:read_any" },                   // GET /api/tasks/{taskId}
+  { path: "/dashboard/support/*",                     permission: "support_ticket:read_any" },         // GET /api/support-tickets/{id}
+  { path: "/dashboard/notifications/broadcasts/*",    permission: "notification:broadcast" },          // GET /api/broadcasts/{id}
+  { path: "/dashboard/notifications/broadcasts/*/edit", permission: "notification:broadcast" },
+  { path: "/dashboard/settings/admins/*",             permission: "admin:read" },                      // GET /api/admin/users/{id}
+]
+
+/**
+ * Static pages that sit where a detail page's id would. Next routes them to
+ * their own page, not to the `[id]` one, so a `*` gate must not claim them.
+ * They stay ungated, as before. (`settings/admins/presets` has its own exact
+ * gate above, which is checked first.)
+ */
+const STATIC_SIBLINGS = new Set([
+  "/dashboard/owners/deleted",
+  "/dashboard/properties/deleted",
+  "/dashboard/workers/deleted",
+  "/dashboard/notifications/broadcasts/new",
+])
+
+function matchesPattern(pattern: string, page: string): boolean {
+  const want = pattern.split("/")
+  const got = page.split("/")
+  return want.length === got.length && want.every((seg, i) => seg === "*" ? got[i] !== "" : seg === got[i])
+}
+
+/**
+ * The gate for this page (locale stripped, e.g. "/dashboard/owners"), or
+ * `null` for an ungated one.
+ *
+ * ⚠ **Never by prefix.** A list page matches its exact URL; a detail page
+ * matches its own pattern in `DETAIL_ROUTE_GATES`, with its own permission.
  */
 export function resolveRouteGate(path: string): RouteGate | null {
   const page = path.replace(/\/+$/, "") || "/"
@@ -209,5 +252,8 @@ export function resolveRouteGate(path: string): RouteGate | null {
       .filter((i) => i.permission || i.anyOf)
       .map((i) => ({ path: i.url, permission: i.permission, anyOf: i.anyOf }))
       .find((e) => e.path === page)
-  return entry ? { permission: entry.permission, anyOf: entry.anyOf } : null
+  if (entry) return { permission: entry.permission, anyOf: entry.anyOf }
+  if (STATIC_SIBLINGS.has(page)) return null
+  const detail = DETAIL_ROUTE_GATES.find((e) => matchesPattern(e.path, page))
+  return detail ? { permission: detail.permission } : null
 }
