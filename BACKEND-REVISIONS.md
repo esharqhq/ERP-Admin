@@ -155,9 +155,10 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
   `NationalityUpdated`, `WorkerProfessionGranted` (2026-12-08, [§4](#2026-12-08--settings-the-nationality-list-d3-part)).
 - **D4 — Walk-in pin read back** · `f-02b-6`, `f-06-c` §4.2 · 10-06 (additive). ✅ Task Detail shows the site from
   the days' `siteLat`/`siteLng` + `propertyAddress` (2026-12-08, [§4](#2026-12-08--task-detail-the-site-a-check-in-is-tested-against-d4)).
-- **D5 — Availability writes, edit lock, monthly maximum** · `f-04b` §7 · 11-25 (breaking). With WP13: every write
-  carries `dayHours`/`hours` (`availability_hours_*` codes); `PUT …/availability/edit-access` and `…/monthly-max`;
-  show `weeklyHours`, `monthlyMaxHours`, `workerMayEdit`; the system setting `availability.worker_edit.enabled`.
+- **D5 — Availability writes, edit lock, monthly maximum** · `f-04b` §7 · 11-25 (breaking). ✅ Built 2026-12-08 with
+  WP13 on Worker Detail's Availability card: all seven admin writes with `dayHours`/`hours`, the edit lock and the
+  monthly maximum, every `availability_*` code mapped; `weeklyHours`, `monthlyMaxHours`, `workerMayEdit` shown. The
+  system setting `availability.worker_edit.enabled` was already editable on Settings. Live write not yet checked.
 - **D6 — Bell** · `notification-bell` · 10-10, 12-07. ✅ Kind 88 `UnsignedContractWithdrawn` (admins, bell only) is
   routed by `metadata.subjectType`/`subjectId` to the subject's docs workspace and marked `warning` (2026-12-08); every
   other contract kind stays non-clickable. Open: `entityType: "Broadcast"` has no route.
@@ -312,13 +313,14 @@ create/edit, `PropertyDto.country`/`city` on the detail page, the six location c
 
 - ✅ admin worker edit `PUT /api/admin/workers/{id}` and location on detail — built with D3 on 2026-12-08
   ([§4](#2026-12-08--worker-detail-personal-details-and-the-admins-correction-d3)), on the Personal details card.
-- MISSING: availability writes — base, day, day reset (`DELETE` with `{reason}` body), exception PUT/DELETE;
-  `source` badge and reset on Worker Detail; error mapping. Read-only matrix exists (`matrix-row.tsx`).
+- ✅ availability writes — base, day, day reset (`DELETE` with `{reason}` body), exception PUT/DELETE, edit lock,
+  monthly maximum; `source` badge and reset on Worker Detail; error mapping — built with D5 on 2026-12-08
+  (`components/workers/availability/`, `lib/workers/availability-edit.ts`).
 - MISSING: `username` read-only on detail (`f-04c` §6).
 - MISSING: block/unblock (`worker:block` 80046, SUPER_ADMIN, reason both ways; `blockedAt`/`blockedReason`).
 - PARTIAL: Worker Detail → Tickets filters by requester client-side (`use-subject-tickets.ts:45-54`) —
   send `?requesterUserId=` (08-27); the comment at `:26-30` calling it an open ask is stale.
-- Copy: `messages/en.json:940` "it does not gate" misleads since 09-16 — the filter still recommends, but
+- ✅ (2026-12-08, `workers.filters.availableOnHint` reworded in both locales) Copy: `messages/en.json:940` "it does not gate" misleads since 09-16 — the filter still recommends, but
   availability now gates worker joins. (The `availability.types.ts` header comment was corrected 12-08.)
 
 ### WP14 — Owners table completion · `fnd-3`, `f-02-4`
