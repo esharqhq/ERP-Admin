@@ -1024,6 +1024,61 @@
       "lastSeenAsc": "Zuletzt gesehen — längste her",
       "experienceDesc": "Erfahrung — meiste",
       "experienceAsc": "Erfahrung — wenigste"
+    },
+    "personal": {
+      "title": "Persönliche Angaben",
+      "subtitle": "Was der Mitarbeiter für die Lohnabrechnung angegeben hat. Sozialversicherungsnummer und Bankdaten erscheinen nirgends sonst.",
+      "dateOfBirth": "Geburtsdatum",
+      "nationality": "Staatsangehörigkeit",
+      "socialSecurityNumber": "Sozialversicherungsnummer",
+      "location": "Einsatzort",
+      "homeAddress": "Wohnadresse",
+      "bank": "Bankkonto",
+      "maritalStatus": "Familienstand",
+      "children": "Kinder",
+      "childrenNone": "Keine",
+      "marital": {
+        "Single": "Ledig",
+        "Married": "Verheiratet",
+        "Divorced": "Geschieden",
+        "Widowed": "Verwitwet"
+      },
+      "edit": {
+        "action": "Korrigieren",
+        "title": "Mitarbeiterangaben korrigieren",
+        "description": "Korrigiert den Einsatzort und die drei Angaben, die der Mitarbeiter nicht mehr ändern kann. Der Mitarbeiter wird nicht benachrichtigt; der Grund steht im Audit-Log.",
+        "country": "Land",
+        "countryPlaceholder": "Land wählen",
+        "city": "Stadt",
+        "cityPlaceholder": "Stadt wählen",
+        "nationalityPlaceholder": "Staatsangehörigkeit wählen",
+        "ssnHint": "Zehn Ziffern; Leerzeichen werden ignoriert.",
+        "reasonLabel": "Grund",
+        "reasonPlaceholder": "Warum sich das ändert, z. B. Support-Ticket #4711",
+        "nothingToSave": "Es wurde nichts geändert.",
+        "fixFields": "Bitte die markierten Felder prüfen.",
+        "problems": {
+          "cityRequired": "Bitte auch eine Stadt in diesem Land wählen.",
+          "cannotClear": "Dieses Feld kann nicht geleert werden. Alten Wert wiederherstellen oder einen neuen eingeben.",
+          "dateFormat": "Datum als JJJJ-MM-TT eingeben.",
+          "dateRange": "Ein Datum zwischen 1900-01-01 und heute verwenden.",
+          "ssnFormat": "Genau zehn Ziffern eingeben.",
+          "required": "Bitte den Grund angeben."
+        },
+        "errors": {
+          "reasonRequired": "Bitte den Grund angeben.",
+          "dateOfBirthInvalid": "Der Server hat dieses Datum abgelehnt: Es muss zwischen 1900-01-01 und heute liegen.",
+          "nationalityNotFound": "Diese Staatsangehörigkeit gibt es nicht mehr. Bitte eine andere wählen.",
+          "nationalityInactive": "Diese Staatsangehörigkeit wurde deaktiviert. Bitte eine aktive wählen.",
+          "ssnInvalid": "Der Server hat diese Nummer abgelehnt: Sie muss genau zehn Ziffern haben.",
+          "locationNotFound": "Dieses Land oder diese Stadt gibt es nicht mehr. Bitte neu wählen.",
+          "locationInactive": "Dieses Land oder diese Stadt wurde deaktiviert. Bitte ein aktives wählen.",
+          "cityCountryMismatch": "Diese Stadt liegt nicht im gewählten Land.",
+          "notFound": "Diesen Mitarbeiter gibt es nicht mehr.",
+          "forbidden": "Sie haben keine Berechtigung, Mitarbeiterangaben zu korrigieren.",
+          "generic": "Die Angaben konnten nicht gespeichert werden. Bitte erneut versuchen."
+        }
+      }
     }
   },
   "owners": {

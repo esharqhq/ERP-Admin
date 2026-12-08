@@ -48,6 +48,12 @@ function worker(over: Partial<WorkerDetailDto> = {}): WorkerDetailDto {
     // F-05c. Not an attention source — a link is provenance, and nothing about it
     // ever lapses on its own — so the fixture carries the field and no case varies it.
     agencyLink: null,
+    countryId: null,
+    cityId: null,
+    country: null,
+    city: null,
+    deletedAt: null,
+    personalDetails: null,
     ...over,
   };
 }

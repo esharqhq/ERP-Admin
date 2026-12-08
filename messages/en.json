@@ -1024,6 +1024,61 @@
       "lastSeenAsc": "Last seen — longest ago",
       "experienceDesc": "Experience — most",
       "experienceAsc": "Experience — least"
+    },
+    "personal": {
+      "title": "Personal details",
+      "subtitle": "What the worker entered for payroll. The social security number and bank details appear nowhere else.",
+      "dateOfBirth": "Date of birth",
+      "nationality": "Nationality",
+      "socialSecurityNumber": "Social security number",
+      "location": "Service location",
+      "homeAddress": "Home address",
+      "bank": "Bank account",
+      "maritalStatus": "Marital status",
+      "children": "Children",
+      "childrenNone": "None",
+      "marital": {
+        "Single": "Single",
+        "Married": "Married",
+        "Divorced": "Divorced",
+        "Widowed": "Widowed"
+      },
+      "edit": {
+        "action": "Correct",
+        "title": "Correct worker details",
+        "description": "Fixes the service location and the three details the worker can no longer change. The worker is not notified; the reason goes to the audit log.",
+        "country": "Country",
+        "countryPlaceholder": "Pick a country",
+        "city": "City",
+        "cityPlaceholder": "Pick a city",
+        "nationalityPlaceholder": "Pick a nationality",
+        "ssnHint": "Ten digits; spaces are ignored.",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Why this changes, e.g. support ticket #4711",
+        "nothingToSave": "Nothing has changed.",
+        "fixFields": "Check the marked fields.",
+        "problems": {
+          "cityRequired": "Pick a city in this country too.",
+          "cannotClear": "This cannot be emptied. Put the old value back or enter a new one.",
+          "dateFormat": "Enter the date as YYYY-MM-DD.",
+          "dateRange": "Use a date between 1900-01-01 and today.",
+          "ssnFormat": "Enter exactly ten digits.",
+          "required": "Say why this changes."
+        },
+        "errors": {
+          "reasonRequired": "Say why this changes.",
+          "dateOfBirthInvalid": "The server refused this date: it must be between 1900-01-01 and today.",
+          "nationalityNotFound": "This nationality no longer exists. Pick another.",
+          "nationalityInactive": "This nationality has been deactivated. Pick an active one.",
+          "ssnInvalid": "The server refused this number: it must be exactly ten digits.",
+          "locationNotFound": "This country or city no longer exists. Pick again.",
+          "locationInactive": "This country or city has been deactivated. Pick an active one.",
+          "cityCountryMismatch": "This city is not in the chosen country.",
+          "notFound": "This worker no longer exists.",
+          "forbidden": "You do not have permission to correct worker details.",
+          "generic": "The details could not be saved. Try again."
+        }
+      }
     }
   },
   "owners": {

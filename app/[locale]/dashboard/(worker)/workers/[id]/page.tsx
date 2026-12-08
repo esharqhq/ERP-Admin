@@ -12,6 +12,7 @@ import { WorkerActions } from "@/components/workers/worker-actions";
 import { WorkerDocumentsCard } from "@/components/workers/worker-documents-card";
 import { WorkerHeroCard } from "@/components/workers/hero-card";
 import { ShiftsCard } from "@/components/workers/shifts-card";
+import { PersonalDetailsCard } from "@/components/workers/personal-details-card";
 import { RatingSnapshotCard } from "@/components/workers/rating-snapshot-card";
 import { AgencyLinkActions } from "@/components/workers/agency-link-actions";
 import { AgencyLinkCard } from "@/components/workers/agency-link-card";
@@ -220,7 +221,7 @@ export default function WorkerDetailPage({
       />
 
       <div className="grid gap-5 xl:grid-cols-3">
-        <div className="min-w-0 xl:col-span-2">
+        <div className="flex min-w-0 flex-col gap-5 xl:col-span-2">
           <ShiftsCard
             workerId={id}
             nav={nav}
@@ -230,6 +231,8 @@ export default function WorkerDetailPage({
             isPending={week.isPending}
             isError={week.isError}
           />
+          {/* Under the week: reference facts, read less often than the schedule. */}
+          <PersonalDetailsCard worker={worker} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">

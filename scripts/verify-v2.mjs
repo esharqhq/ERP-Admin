@@ -130,7 +130,9 @@ const EXPECTED_FIELDS = {
   WorkerDetailDto: ["id", "fullName", "onboardingStatus", "onboardingRejectReason",
     "onboardingReviewedAt", "professions", "documents",
     // The support pane names a worker requester from these (use-requester-names).
-    "email", "phoneNumber"],
+    "email", "phoneNumber",
+    // The Personal details card and its correction form (f-04a §6.2).
+    "countryId", "cityId", "country", "city", "deletedAt", "personalDetails"],
   // Support: the ticket carries only who, not a name; the name is read from the
   // owner/worker profile with the requester's id (use-requester-names).
   SupportTicketDto: ["id", "subject", "status", "category", "priority",
@@ -181,6 +183,14 @@ const EXPECTED_FIELDS = {
   NationalityDto: ["id", "code", "nameDe", "nameEn", "isActive"],
   CreateNationalityDto: ["code", "nameDe", "nameEn"],
   UpdateNationalityDto: ["nameDe", "nameEn", "isActive"],
+  // worker-personal-details §4 + f-04a §6.2/§7: the Personal details card and its
+  // correction (PersonalDetailsCard, lib/workers/profile-edit.ts). ⚠ The SSN and
+  // IBAN are read there only — never add them to a table or export pin.
+  WorkerPersonalDetailsDto: ["dateOfBirth", "nationality", "socialSecurityNumber", "homeStreet",
+    "homePostalCode", "homeCity", "iban", "accountHolder", "maritalStatus", "childrenCount"],
+  WorkerNationalityDto: ["id", "nameDe", "nameEn"],
+  AdminUpdateWorkerProfileRequest: ["countryId", "cityId", "reason", "dateOfBirth",
+    "nationalityId", "socialSecurityNumber"],
   // 2026-11-19/20 (f-06-a §5.1, §9.5): `origin` decides whether `adminNote` is a
   // grant's reason (`adminNoteLabelKey`) — a rename would show a worker's stale
   // question as one. The bulk grant backs the profession dialog's worker list.
@@ -358,6 +368,8 @@ for (const [route, method] of [
   ["/api/nationalities", "get"],
   ["/api/nationalities", "post"],
   ["/api/nationalities/{id}", "put"],
+  // f-04a §7 — the worker correction (location + the three fixed personal details).
+  ["/api/admin/workers/{id}", "put"],
 ]) {
   if (swagger.paths[route]?.[method]) ok(`route ${method.toUpperCase()} ${route}`);
   else bad(`route ${method.toUpperCase()} ${route} missing`);

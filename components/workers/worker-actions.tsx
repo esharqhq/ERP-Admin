@@ -46,9 +46,10 @@ import type { WorkerDetailDto } from "@/lib/types/worker.types";
  * admin acts on a worker they cannot otherwise touch.
  *
  * This replaces an `ActionBar` whose Message, Edit and More buttons were wired
- * to nothing at all, and whose Edit had no endpoint behind it in any case:
- * there is no admin correction of a worker's identity anywhere in the API. The
- * correction loop is reject-with-reason → the worker re-submits.
+ * to nothing at all. The passport identity still has no admin correction — its
+ * loop is reject-with-reason → the worker re-submits. The location and the three
+ * fixed personal details do (`PUT /api/admin/workers/{id}`, since 2026-11-25):
+ * that door sits on `PersonalDetailsCard`, beside the values it changes.
  */
 export function WorkerActions({ worker }: { worker: WorkerDetailDto }) {
   const t = useTranslations("workers");
