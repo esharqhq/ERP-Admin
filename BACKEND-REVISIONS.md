@@ -139,7 +139,8 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
     the owner screen (`lib/owners/attention.ts` flags only `Expired`/`Lapsed`) nor on the property screen (dates
     only, so a permanent one with `eligibleTo: null` is silent); only the worker screen flags `Terminated`.
   - Reminders/auto-withdraw (12-07): settings `contract.signature.remind_days` / `withdraw_days` appear on the
-    generic settings page by themselves, but `400 invalid_setting_value` is unmapped there. Write/renew/send to a
+    generic settings page by themselves; ✅ `400 invalid_setting_value` is mapped per key since 2026-12-08
+    ([§4](#2026-12-08--a-refused-setting-says-what-it-takes-bell-88-opens-its-subject-d1-d6)). Write/renew/send to a
     deleted owner is now `404 owner_profile_not_found` (already mapped, `lib/onboarding/errors.ts:68`).
 - **D2 — Owner company correction** · `f-02b-7`, `f-03-1` · 11-29 (breaking). MISSING: `PUT /api/owners/{id}` →
   `company` (`AdminCorrectOwnerCompanyRequest`, every field optional, blank = unchanged), after review only;
@@ -159,8 +160,9 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
 - **D5 — Availability writes, edit lock, monthly maximum** · `f-04b` §7 · 11-25 (breaking). With WP13: every write
   carries `dayHours`/`hours` (`availability_hours_*` codes); `PUT …/availability/edit-access` and `…/monthly-max`;
   show `weeklyHours`, `monthlyMaxHours`, `workerMayEdit`; the system setting `availability.worker_edit.enabled`.
-- **D6 — Bell** · `notification-bell` · 10-10, 12-07. Kind 88 `UnsignedContractWithdrawn` (admins, bell only) gets
-  no tone or route yet (`entityType` contract → non-clickable by design); `entityType: "Broadcast"` has no route.
+- **D6 — Bell** · `notification-bell` · 10-10, 12-07. ✅ Kind 88 `UnsignedContractWithdrawn` (admins, bell only) is
+  routed by `metadata.subjectType`/`subjectId` to the subject's docs workspace and marked `warning` (2026-12-08); every
+  other contract kind stays non-clickable. Open: `entityType: "Broadcast"` has no route.
   `type` stays an open set.
 - **D7 — Task guide walk** · `task-lifecycle` §5a–§5e, §9–§11 · 10-13, 10-21, 10-22. Walk our task buttons against
   §9 (who may call what); make `TaskItemDto.complaint` and `TaskWorkerDto.agency` optional where typed as always
@@ -359,6 +361,21 @@ by every document viewer.
 ## 4. Pass log — newest first
 
 The record of what each pass **built** or **established**. What a pass read and did not build is in §3.
+
+### 2026-12-08 — a refused setting says what it takes; bell 88 opens its subject (D1, D6)
+
+The leftovers of 12-07 (contract-lifecycle §7.9, §9.4; notification-bell "A contract nobody signs").
+
+| What changed | Where |
+|---|---|
+| `400 invalid_setting_value` explained by key: reminder days (comma list, 1–365), withdrawal days (one number, 1–365), `availability.worker_edit.enabled` (true/false), any other key with the server's `detail`; then problem-details (empty value), a bare 403, generic. The inline edit and the add dialog each show their own line; it clears on a new value | `lib/settings/setting-errors.ts` (tested), `app/[locale]/dashboard/settings/page.tsx`, messages (en, de) |
+| Bell 88: `metadata.subjectType` `Owner` → `/dashboard/owner-documents/{subjectId}` (the owner's **profile** id, which that route is keyed on), `Worker` → `/dashboard/worker-documents/{subjectId}`; the contract pane there edits and resends the draft. Any other contract kind, or a missing/unknown subject, stays non-clickable. Both bell callers pass `metadata` | `lib/notifications/route.ts` (tested), `dashboard-header.tsx`, `notifications/page.tsx` |
+| Bell 88 marked `warning` | `lib/notifications/tone.ts` (tested) |
+
+No `ownerUserId` ask was needed: §7.9 names `subjectId` as the owner's profile id, the docs workspace's own key.
+Notification `metadata` is not in Swagger, so `verify-v2.mjs` gains nothing. Commit `21f7d30`. `tsc`, the full
+suite (1878), lint green. **Seen in a browser:** the settings page with both new rows (`3,7`, `14`). **Not seen:**
+the refusal line (it needs a refused `PUT` against production) and a live 88 row (none has been sent).
 
 ### 2026-12-08 — worker documents: the residence permit and the back of the card (D9)
 
