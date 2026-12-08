@@ -149,9 +149,9 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
   `companyPostalCode` / `companyCity` / `companyAddressLine` — no screen shows the queue's legal form or the
   prefill's company, so typing them would add fields nothing reads.
 - **D3 — Worker personal details and nationalities** · `worker-personal-details`, `f-04a` §6.2/§7, `fnd-1` ·
-  11-25 (breaking). MISSING: `WorkerDetailDto.personalDetails` on Worker Detail; the admin correction of
-  `dateOfBirth` / `nationalityId` / `socialSecurityNumber` on `PUT /api/admin/workers/{id}` (with WP13's edit form);
-  ✅ the nationality list `GET/POST/PUT /api/nationalities` and the audit labels `NationalityCreated`,
+  11-25 (breaking). ✅ `WorkerDetailDto.personalDetails` on Worker Detail and the admin correction of
+  `dateOfBirth` / `nationalityId` / `socialSecurityNumber` on `PUT /api/admin/workers/{id}`, with the location
+  (2026-12-08, [§4](#2026-12-08--worker-detail-personal-details-and-the-admins-correction-d3)); ✅ the nationality list `GET/POST/PUT /api/nationalities` and the audit labels `NationalityCreated`,
   `NationalityUpdated`, `WorkerProfessionGranted` (2026-12-08, [§4](#2026-12-08--settings-the-nationality-list-d3-part)).
 - **D4 — Walk-in pin read back** · `f-02b-6`, `f-06-c` §4.2 · 10-06 (additive). ✅ Task Detail shows the site from
   the days' `siteLat`/`siteLng` + `propertyAddress` (2026-12-08, [§4](#2026-12-08--task-detail-the-site-a-check-in-is-tested-against-d4)).
@@ -310,9 +310,8 @@ create/edit, `PropertyDto.country`/`city` on the detail page, the six location c
 
 ### WP13 — Worker Detail completion · `f-04a`, `f-04b`, `f-04c`, `fnd-3`
 
-- MISSING: admin worker edit `PUT /api/admin/workers/{id}` (SUPER_ADMIN, `reason` mandatory, both ids when
-  the country changes; `worker.service.ts:12-82` has no PUT) and location on detail (`WorkerDetailDto`
-  `worker.types.ts:224-261`).
+- ✅ admin worker edit `PUT /api/admin/workers/{id}` and location on detail — built with D3 on 2026-12-08
+  ([§4](#2026-12-08--worker-detail-personal-details-and-the-admins-correction-d3)), on the Personal details card.
 - MISSING: availability writes — base, day, day reset (`DELETE` with `{reason}` body), exception PUT/DELETE;
   `source` badge and reset on Worker Detail; error mapping. Read-only matrix exists (`matrix-row.tsx`).
 - MISSING: `username` read-only on detail (`f-04c` §6).
@@ -359,6 +358,26 @@ by every document viewer.
 ## 4. Pass log — newest first
 
 The record of what each pass **built** or **established**. What a pass read and did not build is in §3.
+
+### 2026-12-08 — Worker Detail: personal details and the admin's correction (D3)
+
+Read at `769e6e04`: `worker-personal-details.md` §2.1, §2.4, §4; `f-04a-worker-location.md` §6.2, §7; the C#
+`WorkerPersonalDetailsDto`, `AdminUpdateWorkerProfileRequest` (the three personal fields are `DateOnly?`, `Guid?`,
+`string?`), `WorkerDetailDto` (`PersonalDetails` nullable, last) and the controller (`{error, detail}` for the
+four personal-details codes, `404` only for `worker_not_found`).
+
+| What | Where |
+|---|---|
+| `personalDetails`, `countryId`/`cityId`/`country`/`city`, `deletedAt` on `WorkerDetailDto`; `WorkerPersonalDetailsDto`, `WorkerNationalityDto`, `MaritalStatus` (widened), `AdminUpdateWorkerProfileRequest` | `lib/types/worker.types.ts`, `verify-v2.mjs` (the three schemas, six new detail fields, the `PUT` route) |
+| Only changed fields sent; a no-change save refused ("nothing to save": the server would log nothing); nothing can be cleared (blank is "unchanged" on the wire); the location as a pair through `buildEditLocation`; the date of birth a plain `YYYY-MM-DD` (a `DateOnly`), a real day between 1900-01-01 and today UTC; the number ten digits, spaces ignored, compared without them; reason required; the 12 codes placed beside their field | `lib/workers/profile-edit.ts` (tested) |
+| Personal details card under the week: date of birth (read in UTC), nationality, number `NNNN DDMMYY`, service location, home address, IBAN in groups of four, account holder, marital status, children (`0` reads "None"); `–` for empty. Correct on the card, `worker:profile:update_any`, hidden on a deleted worker. Nationality picker: active entries plus the worker's own | `components/workers/personal-details-card.tsx`, `worker-edit-dialog.tsx`, messages (en, de) |
+| `Fact` moved to `components/ui/fact.tsx` for its second user | `application-facts.tsx` |
+
+Commit `7847e30`. `tsc`, the full suite (1943), lint (the one older warning), `verify:api` green. **Seen in a
+browser:** the card on a demo worker (`[DEMO] Piotr Nowak`) beside the shifts card; the dialog pre-filled with
+Germany/Berlin and the stored date; a save with nothing changed says so; `1999-02-30` and an emptied number refused
+beside their fields with no request sent; the nationality picker listing the five entries. **Not seen:** a real
+save — it writes a production worker's record and a permanent audit row; asked of the user.
 
 ### 2026-12-08 — Settings: the nationality list (D3, part)
 
