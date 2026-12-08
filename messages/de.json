@@ -991,7 +991,7 @@
       "idleWeek": "Diese Woche ohne Auftrag",
       "idleWeekHint": "Seit 7 Tagen keine Buchung. Zählt Buchungen, nicht geleistete Arbeit.",
       "availableOn": "Verfügbar am",
-      "availableOnHint": "Ein Datum. Ohne hinterlegten Plan passt niemand — und es empfiehlt nur, es sperrt nicht.",
+      "availableOnHint": "Ein Datum. Ohne hinterlegten Plan passt niemand. Ein vom Mitarbeiter abgewählter Tag sperrt ihn auch für die Arbeit an diesem Tag.",
       "country": "Land",
       "city": "Stadt",
       "cityHint": "Zuerst ein Land wählen. Ohne Standort fällt eine Person aus beiden Filtern.",
@@ -1079,6 +1079,134 @@
           "notFound": "Diesen Mitarbeiter gibt es nicht mehr.",
           "forbidden": "Sie haben keine Berechtigung, Mitarbeiterangaben zu korrigieren.",
           "generic": "Die Angaben konnten nicht gespeichert werden. Bitte erneut versuchen."
+        }
+      }
+    },
+    "availability": {
+      "title": "Verfügbarkeit",
+      "hint": "Wann der Mitarbeiter arbeiten kann. Durchgesetzt wird nur das Häkchen eines Tages: Ein abgewählter Tag fehlt in seiner Jobbörse und wird beim Beitreten abgelehnt. Stunden, Zeitfenster und Monatsmaximum werden nur angezeigt.",
+      "editBase": "Basiswoche bearbeiten",
+      "weeklyHours": "Wochenstunden",
+      "monthlyMax": "Monatsmaximum",
+      "workerEditing": "Bearbeitung durch Mitarbeiter",
+      "hoursValue": "{hours, number} Std.",
+      "allDay": "Ganztägig",
+      "off": "Frei",
+      "open": "Verfügbar",
+      "source": {
+        "Worker": "Vom Mitarbeiter gesetzt",
+        "Admin": "Von einem Admin gesetzt"
+      },
+      "access": {
+        "FollowSetting": "Folgt der Einstellung",
+        "MayEdit": "Immer erlaubt",
+        "MayNot": "Gesperrt"
+      },
+      "mayEditNow": {
+        "yes": "Der Mitarbeiter kann jetzt bearbeiten",
+        "no": "Der Mitarbeiter kann jetzt nicht bearbeiten"
+      },
+      "editDay": "{day} bearbeiten",
+      "resetDay": "{day} auf die Basiswoche zurücksetzen",
+      "datesTitle": "Termine",
+      "datesHint": "Nächste 90 Tage. Ein Datum schlägt seinen Wochentag, in beide Richtungen.",
+      "addDate": "Datum hinzufügen",
+      "noDates": "Keine Datumsausnahmen in den nächsten 90 Tagen.",
+      "removeDate": "{date} entfernen",
+      "dateSetBy": {
+        "admin": "von einem Admin",
+        "worker": "vom Mitarbeiter"
+      },
+      "failed": "Der Plan konnte nicht gelesen werden.",
+      "notSet": "Noch kein Plan",
+      "notSetHint": "Dieser Mitarbeiter hat nie eine Basiswoche gespeichert. Es ist also unbekannt, wann er arbeiten kann — nicht, dass er nicht kann.",
+      "setBase": "Basiswoche festlegen",
+      "editMonthlyMax": "Monatsmaximum bearbeiten",
+      "editAccess": "Bearbeitungsrecht ändern",
+      "dialog": {
+        "notifies": "Der Mitarbeiter erhält eine Benachrichtigung mit Ihrer Begründung.",
+        "silent": "Der Mitarbeiter wird nicht benachrichtigt. Ihre Begründung geht ins Audit-Log.",
+        "reasonLabel": "Begründung",
+        "reasonPlaceholder": "Warum ändert sich das? Der Mitarbeiter sieht es.",
+        "reasonPlaceholderSilent": "Warum ändert sich das? Wird im Audit-Log gespeichert.",
+        "windowFrom": "Von",
+        "windowTo": "Bis",
+        "windowHint": "Optional. Beide leer lassen für den ganzen Tag.",
+        "hoursLabel": "Stunden",
+        "hoursHint": "1 bis 12, in halben Stunden.",
+        "nothingToSave": "Es hat sich nichts geändert.",
+        "fixFields": "Bitte die markierten Felder prüfen.",
+        "base": {
+          "title": "Basiswoche",
+          "description": "Die Vorlage für jeden Wochentag. Ein von Hand gesetzter Tag behält seine Werte, bis er zurückgesetzt wird.",
+          "day": "Tag",
+          "skipped": "{days} {count, plural, one {ist} other {sind}} von Hand gesetzt und {count, plural, one {ändert sich} other {ändern sich}} nicht. Zuerst zurücksetzen, damit {count, plural, one {er} other {sie}} der Basis {count, plural, one {folgt} other {folgen}}."
+        },
+        "day": {
+          "title": "{day}",
+          "description": "Setzt diesen Wochentag von Hand, jede Woche, bis er auf die Basis zurückgesetzt wird.",
+          "available": "Verfügbar am {day}"
+        },
+        "exception": {
+          "title": "Datumsausnahme",
+          "description": "Ein Datum. Es schlägt den Wochentag: Es kann einen Arbeitstag schließen oder einen freien öffnen. Ein Datum hat keine Stunden.",
+          "date": "Datum",
+          "available": "An diesem Datum verfügbar"
+        },
+        "reset": {
+          "title": "{day} zurücksetzen?",
+          "description": "{day} übernimmt wieder Häkchen, Stunden und Zeitfenster der Basiswoche.",
+          "confirm": "Zurücksetzen"
+        },
+        "remove": {
+          "title": "{date} entfernen?",
+          "description": "Das Datum folgt wieder der normalen Woche.",
+          "confirm": "Entfernen"
+        },
+        "access": {
+          "title": "Wer bearbeiten darf",
+          "description": "Ob dieser Mitarbeiter seine Verfügbarkeit in der App selbst ändern darf. Hier können Sie sie immer bearbeiten.",
+          "FollowSetting": "Der Einstellung für alle folgen",
+          "MayEdit": "Diesem Mitarbeiter immer erlauben",
+          "MayNot": "Diesen Mitarbeiter sperren"
+        },
+        "monthly": {
+          "title": "Monatsmaximum",
+          "description": "Die meisten Stunden im Monat, die dieser Mitarbeiter möchte. Nur angezeigt: Nichts wird dagegen gezählt.",
+          "label": "Stunden im Monat",
+          "hint": "1 bis 400, in halben Stunden. Leer lassen zum Entfernen."
+        },
+        "problems": {
+          "required": "Pflichtfeld.",
+          "hoursInvalid": "1 bis 12, in halben Stunden.",
+          "windowPartial": "Beide Zeiten angeben oder keine.",
+          "windowFormat": "Format HH:MM.",
+          "windowOrder": "Das Ende muss nach dem Beginn liegen, am selben Tag.",
+          "windowLength": "Ein Zeitfenster ist 1 bis 12 Stunden lang.",
+          "dateFormat": "Ein echtes Datum, JJJJ-MM-TT.",
+          "datePast": "Heute oder später.",
+          "monthlyMaxInvalid": "1 bis 400, in halben Stunden."
+        },
+        "errors": {
+          "reasonRequired": "Eine Begründung ist erforderlich.",
+          "baseNotSet": "Dieser Mitarbeiter hat noch keine Basiswoche. Bitte zuerst festlegen.",
+          "windowPartial": "Beide Zeiten angeben oder keine.",
+          "windowOrder": "Das Ende muss nach dem Beginn liegen, am selben Tag.",
+          "windowLength": "Ein Zeitfenster ist 1 bis 12 Stunden lang.",
+          "windowNotAllowed": "Ein freier Tag hat keine Zeiten.",
+          "hoursRequired": "Ein verfügbarer Tag braucht seine Stunden.",
+          "hoursInvalid": "Stunden: 1 bis 12, in halben Stunden.",
+          "hoursNotAllowed": "Ein freier Tag hat keine Stunden.",
+          "hoursDuplicate": "Ein Tag wurde doppelt gesendet. Neu laden und erneut versuchen.",
+          "dayInvalid": "Ein Wochentag wurde nicht erkannt. Neu laden und erneut versuchen.",
+          "noAvailableDay": "Mindestens ein Tag muss verfügbar bleiben.",
+          "datePast": "Das Datum muss heute oder später sein.",
+          "exceptionNotFound": "Für dieses Datum gibt es keine Ausnahme mehr. Die Liste wurde aktualisiert.",
+          "editAccessInvalid": "Eine der drei Optionen wählen.",
+          "monthlyMaxInvalid": "1 bis 400, in halben Stunden.",
+          "workerNotFound": "Diesen Mitarbeiter gibt es nicht mehr.",
+          "forbidden": "Sie dürfen die Verfügbarkeit dieses Mitarbeiters nicht ändern.",
+          "generic": "Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen."
         }
       }
     }

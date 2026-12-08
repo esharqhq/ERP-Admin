@@ -991,7 +991,7 @@
       "idleWeek": "Idle this week",
       "idleWeekHint": "No booking for 7 days. Counts bookings, not work done.",
       "availableOn": "Available on",
-      "availableOnHint": "One date. A worker with no declared schedule never matches, and this recommends — it does not gate.",
+      "availableOnHint": "One date. A worker with no declared schedule never matches. A day the worker marked off also blocks them from joining that day's work.",
       "country": "Country",
       "city": "City",
       "cityHint": "Pick a country first. A worker with no service location is excluded by either.",
@@ -1079,6 +1079,134 @@
           "notFound": "This worker no longer exists.",
           "forbidden": "You do not have permission to correct worker details.",
           "generic": "The details could not be saved. Try again."
+        }
+      }
+    },
+    "availability": {
+      "title": "Availability",
+      "hint": "When the worker says they can work. Only a day's tick is enforced: a day marked off is hidden from their job board and refused when they try to join. The hours, the window and the monthly maximum are shown only.",
+      "editBase": "Edit the base week",
+      "weeklyHours": "Weekly hours",
+      "monthlyMax": "Monthly maximum",
+      "workerEditing": "Worker editing",
+      "hoursValue": "{hours, number} h",
+      "allDay": "All day",
+      "off": "Off",
+      "open": "Open",
+      "source": {
+        "Worker": "Set by the worker",
+        "Admin": "Set by an admin"
+      },
+      "access": {
+        "FollowSetting": "Follows the setting",
+        "MayEdit": "Always allowed",
+        "MayNot": "Locked"
+      },
+      "mayEditNow": {
+        "yes": "The worker can edit now",
+        "no": "The worker cannot edit now"
+      },
+      "editDay": "Edit {day}",
+      "resetDay": "Reset {day} to the base week",
+      "datesTitle": "Dates",
+      "datesHint": "Next 90 days. A date beats its weekday, either way.",
+      "addDate": "Add a date",
+      "noDates": "No date overrides in the next 90 days.",
+      "removeDate": "Remove {date}",
+      "dateSetBy": {
+        "admin": "by an admin",
+        "worker": "by the worker"
+      },
+      "failed": "The schedule could not be read.",
+      "notSet": "No schedule yet",
+      "notSetHint": "This worker has never saved a base week, so nothing is known about when they can work — not that they cannot.",
+      "setBase": "Set the base week",
+      "editMonthlyMax": "Edit the monthly maximum",
+      "editAccess": "Change who may edit",
+      "dialog": {
+        "notifies": "The worker gets a notification with your reason.",
+        "silent": "The worker is not notified. Your reason goes to the audit log.",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Why is this changing? The worker sees it.",
+        "reasonPlaceholderSilent": "Why is this changing? Kept in the audit log.",
+        "windowFrom": "From",
+        "windowTo": "To",
+        "windowHint": "Optional. Leave both empty for the whole day.",
+        "hoursLabel": "Hours",
+        "hoursHint": "1 to 12, in half hours.",
+        "nothingToSave": "Nothing has changed.",
+        "fixFields": "Check the marked fields.",
+        "base": {
+          "title": "Base week",
+          "description": "The template for every weekday. A day set by hand keeps its own values until it is reset.",
+          "day": "Day",
+          "skipped": "{days} {count, plural, one {is} other {are}} set by hand and will not change. Reset {count, plural, one {it} other {them}} first to follow the base."
+        },
+        "day": {
+          "title": "{day}",
+          "description": "Sets this weekday by hand, every week, until it is reset to the base.",
+          "available": "Available on {day}"
+        },
+        "exception": {
+          "title": "Date override",
+          "description": "One date. It beats the weekday: it can close a working day or open a free one. A date has no hours.",
+          "date": "Date",
+          "available": "Available on this date"
+        },
+        "reset": {
+          "title": "Reset {day}?",
+          "description": "{day} goes back to the base week's tick, hours and window.",
+          "confirm": "Reset"
+        },
+        "remove": {
+          "title": "Remove {date}?",
+          "description": "The date goes back to following the normal week.",
+          "confirm": "Remove"
+        },
+        "access": {
+          "title": "Who may edit",
+          "description": "Whether this worker may change their own availability in the app. You can always edit it here.",
+          "FollowSetting": "Follow the setting for everyone",
+          "MayEdit": "Always allow this worker",
+          "MayNot": "Lock this worker"
+        },
+        "monthly": {
+          "title": "Monthly maximum",
+          "description": "The most hours a month this worker wants. Shown only: nothing counts against it.",
+          "label": "Hours a month",
+          "hint": "1 to 400, in half hours. Leave empty to clear it."
+        },
+        "problems": {
+          "required": "Required.",
+          "hoursInvalid": "1 to 12, in half hours.",
+          "windowPartial": "Give both times, or neither.",
+          "windowFormat": "Use HH:MM.",
+          "windowOrder": "The end must be after the start, on the same day.",
+          "windowLength": "A window is 1 to 12 hours long.",
+          "dateFormat": "Use a real date, YYYY-MM-DD.",
+          "datePast": "Today or later.",
+          "monthlyMaxInvalid": "1 to 400, in half hours."
+        },
+        "errors": {
+          "reasonRequired": "A reason is required.",
+          "baseNotSet": "This worker has no base week yet. Set it first.",
+          "windowPartial": "Give both times, or neither.",
+          "windowOrder": "The end must be after the start, on the same day.",
+          "windowLength": "A window is 1 to 12 hours long.",
+          "windowNotAllowed": "A day that is off has no times.",
+          "hoursRequired": "A day that is on needs its hours.",
+          "hoursInvalid": "Hours are 1 to 12, in half hours.",
+          "hoursNotAllowed": "A day that is off has no hours.",
+          "hoursDuplicate": "A day was sent twice. Reload and try again.",
+          "dayInvalid": "A weekday was not recognised. Reload and try again.",
+          "noAvailableDay": "At least one day has to stay available.",
+          "datePast": "The date must be today or later.",
+          "exceptionNotFound": "That date has no override any more. The list has been refreshed.",
+          "editAccessInvalid": "Choose one of the three options.",
+          "monthlyMaxInvalid": "1 to 400, in half hours.",
+          "workerNotFound": "This worker no longer exists.",
+          "forbidden": "You are not allowed to change this worker's availability.",
+          "generic": "The change could not be saved. Try again."
         }
       }
     }

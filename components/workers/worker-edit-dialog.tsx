@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import {
@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -148,7 +148,7 @@ export function WorkerEditDialog({ open, onClose, worker, pending, error, onSubm
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
-          <Field note={note("location")}>
+          <FormField note={note("location")}>
             <CountryCityField
               idPrefix="worker-edit"
               countryId={draft.countryId}
@@ -163,10 +163,10 @@ export function WorkerEditDialog({ open, onClose, worker, pending, error, onSubm
                 cityPlaceholder: t("edit.cityPlaceholder"),
               }}
             />
-          </Field>
+          </FormField>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("dateOfBirth")} htmlFor="worker-edit-dob" note={note("dateOfBirth")}>
+            <FormField label={t("dateOfBirth")} htmlFor="worker-edit-dob" note={note("dateOfBirth")}>
               <Input
                 id="worker-edit-dob"
                 value={draft.dateOfBirth}
@@ -178,9 +178,9 @@ export function WorkerEditDialog({ open, onClose, worker, pending, error, onSubm
                 className="font-mono tabular-nums"
                 aria-invalid={note("dateOfBirth") ? true : undefined}
               />
-            </Field>
+            </FormField>
 
-            <Field label={t("nationality")} note={note("nationality")}>
+            <FormField label={t("nationality")} note={note("nationality")}>
               <Select
                 items={nationalityItems}
                 value={draft.nationalityId}
@@ -198,9 +198,9 @@ export function WorkerEditDialog({ open, onClose, worker, pending, error, onSubm
                   ))}
                 </SelectContent>
               </Select>
-            </Field>
+            </FormField>
 
-            <Field
+            <FormField
               label={t("socialSecurityNumber")}
               htmlFor="worker-edit-ssn"
               note={note("socialSecurityNumber")}
@@ -221,10 +221,10 @@ export function WorkerEditDialog({ open, onClose, worker, pending, error, onSubm
                 className="font-mono tabular-nums"
                 aria-invalid={note("socialSecurityNumber") ? true : undefined}
               />
-            </Field>
+            </FormField>
           </div>
 
-          <Field label={t("edit.reasonLabel")} htmlFor="worker-edit-reason" note={note("reason")}>
+          <FormField label={t("edit.reasonLabel")} htmlFor="worker-edit-reason" note={note("reason")}>
             <Textarea
               id="worker-edit-reason"
               value={draft.reason}
@@ -234,7 +234,7 @@ export function WorkerEditDialog({ open, onClose, worker, pending, error, onSubm
               className="min-h-[72px] resize-none"
               aria-invalid={note("reason") ? true : undefined}
             />
-          </Field>
+          </FormField>
 
           {formError ? <p className="text-sm text-destructive">{formError}</p> : null}
         </div>
@@ -250,33 +250,5 @@ export function WorkerEditDialog({ open, onClose, worker, pending, error, onSubm
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Field({
-  label,
-  htmlFor,
-  note,
-  hint,
-  className,
-  children,
-}: {
-  label?: string;
-  htmlFor?: string;
-  note: string | null;
-  hint?: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={`flex flex-col gap-1.5 ${className ?? ""}`}>
-      {label ? <Label htmlFor={htmlFor}>{label}</Label> : null}
-      {children}
-      {note ? (
-        <p className="text-[11px] text-destructive">{note}</p>
-      ) : hint ? (
-        <p className="text-[11px] text-muted-foreground">{hint}</p>
-      ) : null}
-    </div>
   );
 }
