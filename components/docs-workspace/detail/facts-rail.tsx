@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/components/docs-workspace/queue-cells";
-import { companyTypeLabelKey } from "@/lib/onboarding/company";
+import { companyAddressLine, companyLegalForm } from "@/lib/onboarding/company";
 import { daysUntil } from "@/lib/detail/attention";
 import { CRITICAL_DAYS, WARN_DAYS } from "@/lib/onboarding/subject-row";
 import type { FactsData } from "@/lib/types/facts.types";
@@ -12,9 +12,10 @@ import { cn } from "@/lib/utils";
  * What the file has to match — the right rail's first block.
  *
  * **Read-only, and it says so.** The subject writes all of this, only while they
- * are at `Kyc`/`Rejected`, and the API has no admin correction endpoint at all.
- * The way to fix a wrong passport number is to reject the bundle with a reason.
- * An edit affordance here would be one the API could never honour.
+ * are at `Kyc`/`Rejected`. The passport facts have no admin write at all: the way to
+ * fix a wrong passport number is to reject the bundle with a reason. The company
+ * block has one since 2026-11-29, but only once the owner is past review and not
+ * from this rail (`PUT /api/owners/{id}` → `company`, not built in this panel yet).
  */
 export function FactsRail({
   data,
@@ -34,6 +35,11 @@ export function FactsRail({
 
   const legalName =
     [identity?.firstName, identity?.lastName].filter(Boolean).join(" ") || null;
+
+  function legalFormText(c: NonNullable<typeof company>): string {
+    const form = companyLegalForm(c);
+    return "text" in form ? form.text : tCompany(form.labelKey as "gmbh");
+  }
 
   return (
     <section className="flex flex-col gap-2.5 rounded-xl bg-card p-3.5 shadow-card ring-1 ring-foreground/10">
@@ -55,11 +61,7 @@ export function FactsRail({
                 left as a missing section, which reads as data that failed to load. */}
             <Fact
               label={t("legalForm")}
-              value={
-                company
-                  ? tCompany(companyTypeLabelKey(company.type) as "gmbh")
-                  : t("naturalPerson")
-              }
+              value={company ? legalFormText(company) : t("naturalPerson")}
             />
             <Fact label={t("passportNo")} value={identity?.passportNumber ?? null} mono />
             <Expiry
@@ -72,16 +74,19 @@ export function FactsRail({
             {company && (
               <>
                 <Fact label={t("licenceNo")} value={company.licenseNumber} mono />
-                <Expiry
+                {/* A plain date, not an `Expiry`: since 2026-11-29 the company licence
+                    is read by no rule, so nothing warns or reverts the owner when it
+                    passes, and a red "expired" chip would ask the admin to act on
+                    nothing (f-03-1 §4.2). */}
+                <Fact
                   label={t("licenceExpires")}
-                  iso={company.licenseExpiry}
-                  today={today}
-                  locale={locale}
+                  value={company.licenseExpiry ? formatDate(company.licenseExpiry, locale) : null}
                 />
                 <Fact label={t("taxNumber")} value={company.taxNumber} mono />
-                {/* owner-location-model §4: one plain-text address, as the
-                    registration document writes it — no country/city pair any more. */}
-                <Fact label={t("registeredIn")} value={company.registrationAddress} />
+                <Fact label={t("vatNumber")} value={company.vatNumber} mono />
+                {/* Street, then postal code and city: three fields since 2026-11-29,
+                    read back as the one line the contract prints. */}
+                <Fact label={t("registeredIn")} value={companyAddressLine(company)} />
               </>
             )}
           </>

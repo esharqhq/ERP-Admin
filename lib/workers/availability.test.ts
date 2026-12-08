@@ -33,17 +33,27 @@ const WEEKDAYS = [
 
 function dto(over: Partial<AvailabilityDto> = {}): AvailabilityDto {
   return {
-    base: { startTime: "08:00:00", endTime: "16:00:00" },
+    base: {
+      startTime: "08:00:00",
+      endTime: "16:00:00",
+      availableDays: WEEKDAYS.slice(0, 5),
+      dayHours: WEEKDAYS.slice(0, 5).map((dayOfWeek) => ({ dayOfWeek, hours: 8 })),
+    },
     days: WEEKDAYS.map((dayOfWeek, i) => ({
       dayOfWeek,
-      // Mon–Fri open, weekend off — the seeded shape.
+      // Mon–Fri open, 8 hours each, weekend off — the seeded shape.
       isAvailable: i < 5,
       startTime: i < 5 ? "08:00:00" : null,
       endTime: i < 5 ? "16:00:00" : null,
       source: "Base" as const,
+      hours: i < 5 ? 8 : null,
     })),
     exceptions: [],
     isSet: true,
+    weeklyHours: 40,
+    monthlyMaxHours: null,
+    workerEditAccess: "FollowSetting",
+    workerMayEdit: true,
     ...over,
   };
 }
@@ -69,6 +79,7 @@ describe("resolveAvailabilityWeek", () => {
       state: "open",
       from: "08:00:00",
       to: "16:00:00",
+      hours: 8,
       source: "Base",
     });
     expect(week[5]).toEqual({ state: "closed", source: "Base" });
@@ -104,10 +115,12 @@ describe("resolveAvailabilityWeek", () => {
       }),
       WEEK,
     );
+    // A date carries no hours by contract.
     expect(week[5]).toEqual({
       state: "open",
       from: "10:00:00",
       to: "14:00:00",
+      hours: null,
       source: "Worker",
     });
   });
@@ -144,6 +157,7 @@ describe("resolveAvailabilityWeek", () => {
       startTime: "06:00:00",
       endTime: "12:00:00",
       source: "Admin",
+      hours: 6,
     };
     expect(resolveAvailabilityWeek(base, WEEK)[0]).toMatchObject({
       state: "open",
@@ -168,7 +182,11 @@ describe("resolveAvailabilityWeek", () => {
     );
   });
 
-  it("treats an open row missing its times as unknown, not open-ended", () => {
+  /*
+    Since 2026-11-25 the window is optional: an open day with no times is open the
+    whole day. It used to read "Not stated", which hid an available worker.
+  */
+  it("reads an open day with no window as open the whole day, with its hours", () => {
     const base = dto();
     base.days[1] = {
       dayOfWeek: "Tuesday",
@@ -176,8 +194,47 @@ describe("resolveAvailabilityWeek", () => {
       startTime: null,
       endTime: null,
       source: "Worker",
+      hours: 7.5,
     };
-    expect(resolveAvailabilityWeek(base, WEEK)[1]).toEqual({ state: "unknown" });
+    expect(resolveAvailabilityWeek(base, WEEK)[1]).toEqual({
+      state: "open",
+      from: null,
+      to: null,
+      hours: 7.5,
+      source: "Worker",
+    });
+  });
+
+  it("reads an open date with no window as open the whole day", () => {
+    const week = resolveAvailabilityWeek(
+      dto({ exceptions: [exception({ date: "2026-09-06", isAvailable: true, setByAdmin: true })] }),
+      WEEK,
+    );
+    expect(week[6]).toEqual({ state: "open", from: null, to: null, hours: null, source: "Admin" });
+  });
+
+  it("drops half a window rather than the day", () => {
+    const base = dto();
+    base.days[2] = {
+      dayOfWeek: "Wednesday",
+      isAvailable: true,
+      startTime: "09:00:00",
+      endTime: null,
+      source: "Base",
+      hours: 8,
+    };
+    expect(resolveAvailabilityWeek(base, WEEK)[2]).toEqual({
+      state: "open",
+      from: null,
+      to: null,
+      hours: 8,
+      source: "Base",
+    });
+  });
+
+  it("calls a weekday with no row unknown", () => {
+    const base = dto({ days: dto().days.filter((d) => d.dayOfWeek !== "Thursday") });
+    expect(resolveAvailabilityWeek(base, WEEK)[3]).toEqual({ state: "unknown" });
   });
 
   it("ignores an exception outside the week on screen", () => {
@@ -195,10 +252,11 @@ describe("shortTime / windowLabel", () => {
     expect(shortTime(null)).toBe("");
   });
 
-  it("labels only an open day", () => {
+  it("labels only an open day that has a window", () => {
     expect(
-      windowLabel({ state: "open", from: "08:00:00", to: "16:00:00", source: "Base" }),
+      windowLabel({ state: "open", from: "08:00:00", to: "16:00:00", hours: 8, source: "Base" }),
     ).toBe("08:00 – 16:00");
+    expect(windowLabel({ state: "open", from: null, to: null, hours: 8, source: "Base" })).toBe("");
     expect(windowLabel({ state: "closed", source: "Base" })).toBe("");
     expect(windowLabel({ state: "unknown" })).toBe("");
   });

@@ -229,7 +229,8 @@ export interface WorkerDetailDto {
   fullName: string | null;
   email: string | null;
   phoneNumber: string | null;
-  age: number | null;
+  // `age` was removed by the backend on 2026-11-25 (worker personal details): the
+  // date of birth lives in `personalDetails` now, which this type does not read yet.
   gender: string | null;
   experience: number | null;
   onboardingStatus: OnboardingStatus;

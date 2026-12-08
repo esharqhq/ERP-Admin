@@ -48,6 +48,17 @@ for (const [name, expected] of Object.entries(EXPECTED_ENUMS)) {
 
 // ── 2. fields we read ───────────────────────────────────────────────────────
 const EXPECTED_FIELDS = {
+  // f-04b (2026-11-25): the Matrix's declared strip reads each day's hours, and an
+  // open day may carry no window (the whole day). lib/workers/availability.ts.
+  WorkerAvailabilityDto: ["base", "days", "exceptions", "isSet", "weeklyHours",
+    "monthlyMaxHours", "workerEditAccess", "workerMayEdit"],
+  AvailabilityDayDto: ["dayOfWeek", "isAvailable", "startTime", "endTime", "source", "hours"],
+  AvailabilityExceptionDto: ["date", "isAvailable", "startTime", "endTime", "setByAdmin"],
+  // f-06-c §6: the refused check-in summary. `lastRefusalReason` is a plain string in
+  // Swagger (no enum to pin); `RemovedFromDay` (2026-10-13) is read by
+  // `isLocationRefusal` in lib/attendance/status.ts.
+  AttendanceRowDto: ["refusedCheckinCount", "lastRefusalReason", "lastRefusalAt",
+    "lastRefusalDistanceMeters", "outcome"],
   KycProfileSummaryDto: ["ownerProfileId", "ownerUserId", "ownerName", "ownerEmail",
     "onboardingStatus", "onboardingRejectReason", "onboardingReviewedAt", "documentCount"],
   // `identity` carries the legal name pair the admin edit prefills from and
@@ -254,6 +265,8 @@ for (const [name, dead] of Object.entries({
   WorkerRowDto: ["employeeType", "onTask"],
   // owner-location-model §4: the company lost its country/city pair to `registrationAddress`.
   OwnerCompanyDto: ["countryId", "cityId", "cityNameEn", "countryNameEn"],
+  // 2026-11-25: `age` left the admin worker detail; the date of birth is in `personalDetails`.
+  WorkerDetailDto: "age",
 })) {
   const live = S[name]?.properties ?? {};
   for (const d of [].concat(dead)) {
@@ -461,8 +474,10 @@ const F031_FIELDS = {
   OwnerIdentityDto: ["firstName", "lastName", "passportNumber", "passportExpiry"],
   WorkerIdentityDto: ["firstName", "lastName", "passportNumber", "passportExpiry", "licenseExpiry"],
   // owner-location-model §4 (2026-08-13): one plain-text address replaced the country/city pair.
+  // 2026-11-29: the address split into street + postalCode + city; typeDisplayName and
+  // vatNumber are new. The Docs facts rail reads all four (lib/onboarding/company.ts).
   OwnerCompanyDto: ["id", "name", "type", "licenseNumber", "licenseExpiry", "registrationDate",
-    "registrationAddress", "taxNumber"],
+    "registrationAddress", "taxNumber", "typeDisplayName", "vatNumber", "postalCode", "city"],
   KycProfileDto: ["identity", "company"],
   KycDocDto: ["status", "rejectReason", "reviewedAt", "reviewedByAdminId"],
   WorkerDetailDto: ["identity"],
@@ -474,12 +489,19 @@ for (const [name, fields] of Object.entries(F031_FIELDS)) {
   if (missing.length) bad(`${name} missing: ${missing.join(", ")}`);
   else ok(`F-03.1 ${name}`);
 }
-const COMPANY_TYPES_EXPECTED = ["Llc", "Gmbh", "IndividualEntrepreneur", "SoleTrader", "Other"];
-const liveCompanyTypes = S.CompanyType?.enum;
-if (liveCompanyTypes && COMPANY_TYPES_EXPECTED.every((v, i) => liveCompanyTypes[i] === v)) {
+// 2026-11-29: nine Austrian forms joined. Checked as a set, not by position: the panel
+// shows `typeDisplayName` and never indexes the enum, so only a member going missing
+// (or an unseen one arriving, which means the union in identity.types.ts is stale) counts.
+const COMPANY_TYPES_EXPECTED = ["Einzelunternehmen", "EingetragenesUnternehmen", "Gesbr", "Og",
+  "Kg", "Gmbh", "FlexCo", "Ag", "Genossenschaft", "StilleGesellschaft", "Other", "Llc",
+  "IndividualEntrepreneur", "SoleTrader"];
+const liveCompanyTypes = S.CompanyType?.enum ?? [];
+const ctMissing = COMPANY_TYPES_EXPECTED.filter((v) => !liveCompanyTypes.includes(v));
+const ctUnseen = liveCompanyTypes.filter((v) => !COMPANY_TYPES_EXPECTED.includes(v));
+if (liveCompanyTypes.length && !ctMissing.length && !ctUnseen.length) {
   ok("enum CompanyType");
 } else {
-  bad(`enum CompanyType: live=[${liveCompanyTypes}] expected=[${COMPANY_TYPES_EXPECTED}]`);
+  bad(`enum CompanyType: missing=[${ctMissing}] unseen=[${ctUnseen}]`);
 }
 for (const [route, method] of [
   ["/api/admin/kyc/{ownerProfileId}/docs/{docId}/approve", "post"],

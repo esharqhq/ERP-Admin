@@ -28,7 +28,6 @@ function worker(over: Partial<WorkerDetailDto> = {}): WorkerDetailDto {
     fullName: "Sardor Aliyev",
     email: "s.aliyev@mail.de",
     phoneNumber: "+49 176 2244 018",
-    age: 31,
     gender: "Male",
     experience: 3,
     onboardingStatus: "Active",

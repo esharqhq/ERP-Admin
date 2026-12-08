@@ -213,14 +213,18 @@ export function countRows(rows: AttendanceRow[]): AttendanceCounts {
 }
 
 /**
- * The three refusal reasons, lower-cased for a message key.
+ * The four refusal reasons, lower-cased for a message key.
  *
  * The DTO documents TitleCase, but the field is a `string` on the wire and the
  * union is our assertion about it — so an unrecognised value returns `null` and
  * the chip drops the reason clause rather than rendering `"3 refused · "` with a
  * dangling separator.
  */
-export type RefusalReasonKey = "outsideGeofence" | "gpsRequired" | "targetMissing";
+export type RefusalReasonKey =
+  | "outsideGeofence"
+  | "gpsRequired"
+  | "targetMissing"
+  | "removedFromDay";
 
 export function refusalReasonKey(reason: string | null): RefusalReasonKey | null {
   switch (normalizeStatus(reason)) {
@@ -230,7 +234,23 @@ export function refusalReasonKey(reason: string | null): RefusalReasonKey | null
       return "gpsRequired";
     case "geofencetargetmissing":
       return "targetMissing";
+    case "removedfromday":
+      return "removedFromDay";
     default:
       return null;
   }
+}
+
+/**
+ * Whether the latest refusal was about **where** the worker stood.
+ *
+ * `RemovedFromDay` (since 2026-10-13) is not: the worker tried to check in after
+ * their place on the day was taken away, possibly standing at the site. The guide
+ * asks for it to be labelled apart from the three location reasons
+ * (`f-06-c-checkin-proof.md` §6), so it is drawn neutral, never as the red
+ * "turned away from the wrong place" alarm. An unknown reason keeps the alarm:
+ * every reason the server had before was a location failure.
+ */
+export function isLocationRefusal(reason: string | null): boolean {
+  return refusalReasonKey(reason) !== "removedFromDay";
 }

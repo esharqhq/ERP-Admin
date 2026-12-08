@@ -13,10 +13,24 @@ import { fromDayKey, type DayKey } from "@/lib/ui/week";
 
 /** One resolved day of the strip. */
 export type AvailabilityDay =
-  /** No base row at all — absence is unknown, **not** unavailable. */
+  /** No schedule (no base, or no row for that weekday) — unknown, **not** unavailable. */
   | { state: "unknown" }
   | { state: "closed"; source: AvailabilitySource }
-  | { state: "open"; from: string; to: string; source: AvailabilitySource };
+  | {
+      state: "open";
+      /**
+       * The window, both or neither. `null` means **the whole day** — the window is
+       * optional since 2026-11-25, and a day with none is open, not unknown.
+       */
+      from: string | null;
+      to: string | null;
+      /**
+       * The day's hours (1–12, half-hour steps). Always set on an open weekday row;
+       * `null` on a one-off date, which carries no hours by contract.
+       */
+      hours: number | null;
+      source: AvailabilitySource;
+    };
 
 /** `"Monday"` … `"Sunday"`, Monday-first, matching the wire's own spelling. */
 const WEEKDAY = [
@@ -62,15 +76,8 @@ export function resolveAvailabilityWeek(
       // `setByAdmin` is the only source signal an exception carries.
       const source: AvailabilitySource = exception.setByAdmin ? "Admin" : "Worker";
       if (!exception.isAvailable) return { state: "closed", source };
-      // `isAvailable: true` requires both times server-side; a row missing one is
-      // malformed rather than open-ended, and reads better as "said nothing".
-      if (!exception.startTime || !exception.endTime) return { state: "unknown" };
-      return {
-        state: "open",
-        from: exception.startTime,
-        to: exception.endTime,
-        source,
-      };
+      // A date carries no hours: only the tick and an optional window.
+      return { state: "open", ...windowOf(exception), hours: null, source };
     }
 
     // `getDay()` is Sunday-first; the wire's rows are Monday-first.
@@ -78,9 +85,23 @@ export function resolveAvailabilityWeek(
     const day = byWeekday.get(WEEKDAY[mondayFirst]);
     if (!day) return { state: "unknown" };
     if (!day.isAvailable) return { state: "closed", source: day.source };
-    if (!day.startTime || !day.endTime) return { state: "unknown" };
-    return { state: "open", from: day.startTime, to: day.endTime, source: day.source };
+    return { state: "open", ...windowOf(day), hours: day.hours ?? null, source: day.source };
   });
+}
+
+/**
+ * The window is both times or neither (the server refuses one alone), and neither
+ * means the whole day. A row carrying only one time is read as no window: the day
+ * is still open — its tick is the only part of a schedule anything enforces — and
+ * half a window cannot be drawn.
+ */
+function windowOf(row: { startTime: string | null; endTime: string | null }): {
+  from: string | null;
+  to: string | null;
+} {
+  return row.startTime && row.endTime
+    ? { from: row.startTime, to: row.endTime }
+    : { from: null, to: null };
 }
 
 /**
@@ -95,9 +116,12 @@ export function shortTime(time: string | null | undefined): string {
   return h && m ? `${h}:${m}` : time;
 }
 
-/** `08:00 – 16:00`, or `""` when the day is not open. */
+/**
+ * `08:00 – 16:00`, or `""` when the day is not open **or is open with no window**.
+ * The caller words the second case ("All day"); this stays free of i18n.
+ */
 export function windowLabel(day: AvailabilityDay): string {
-  return day.state === "open"
+  return day.state === "open" && day.from && day.to
     ? `${shortTime(day.from)} – ${shortTime(day.to)}`
     : "";
 }

@@ -288,12 +288,14 @@ function tag(chip: MatrixChip, t: T): string {
 /**
  * Why the check-in was refused.
  *
- * The three reasons are the server's own TitleCase values. An unrecognised one
+ * The four reasons are the server's own TitleCase values; `RemovedFromDay`
+ * (2026-10-13) is the worker's place on the day being taken away, not a location
+ * problem, and its note says so. An unrecognised one
  * degrades to the generic sentence rather than rendering next-intl's missing-key
  * path — the reason list is the backend's to extend.
  */
 function refusalNote(chip: MatrixChip, t: T): string {
-  const known = ["OutsideGeofence", "GpsRequired", "GeofenceTargetMissing"];
+  const known = ["OutsideGeofence", "GpsRequired", "GeofenceTargetMissing", "RemovedFromDay"];
   return chip.refusedReason && known.includes(chip.refusedReason)
     ? t(`refusal.${chip.refusedReason}` as "refusal.GpsRequired")
     : t("refusal.unknown");

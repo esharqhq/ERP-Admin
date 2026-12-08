@@ -382,7 +382,8 @@
       "licenceNo": "Registernummer",
       "licenceExpires": "Register gültig bis",
       "taxNumber": "Steuernummer",
-      "registeredIn": "Registriert in",
+      "vatNumber": "UID-Nummer",
+      "registeredIn": "Firmenanschrift",
       "daysLeft": "noch {days} Tage",
       "expired": "Abgelaufen",
       "historyTitle": "Prüfverlauf",
@@ -849,6 +850,7 @@
         "OutsideGeofence": "Außerhalb des Geofence",
         "GpsRequired": "GPS war aus",
         "GeofenceTargetMissing": "Kein Geofence am Objekt",
+        "RemovedFromDay": "Von diesem Tag entfernt",
         "unknown": "Check-in abgelehnt"
       },
       "hours": "{hours} gebucht",
@@ -863,6 +865,8 @@
       "availabilityFailed": "Der Plan dieser Person konnte nicht geladen werden.",
       "availability": {
         "closed": "Geschlossen",
+        "allDay": "Ganztags",
+        "hours": "{hours, number} Std.",
         "unknown": "Nicht angegeben",
         "source": {
           "Base": "aus der Basiswoche",
@@ -1814,7 +1818,7 @@
       "missing": "{count} nicht eingecheckt",
       "missingCaption": "ausstehend, überfällig und nicht erschienen",
       "refused": "{count} abgewiesen",
-      "refusedCaption": "der Geofence hat einen Check-in abgewiesen"
+      "refusedCaption": "ein Check-in wurde abgewiesen"
     },
     "tabs": {
       "all": "Alle",
@@ -1860,7 +1864,8 @@
       "reason": {
         "outsideGeofence": "außerhalb des Geofence",
         "gpsRequired": "GPS erforderlich",
-        "targetMissing": "kein Geofence-Ziel"
+        "targetMissing": "kein Geofence-Ziel",
+        "removedFromDay": "von diesem Tag entfernt"
       },
       "windowNote": "Mehrere Versuche innerhalb einer Viertelstunde zählen als einer.",
       "unassignedNote": "Eine Abweisung von jemandem, der der Aufgabe nicht zugewiesen ist, hat hier keine Zeile — dies sind also nicht alle Abweisungen der Plattform."
@@ -1904,6 +1909,7 @@
       "refusedAt": "Abgewiesen — {reason}",
       "refusedAtSub": "{distance} vom Ziel entfernt",
       "refusedAtSubNoDistance": "Es wurde keine Entfernung gemessen — der Check-in wurde vorher abgewiesen.",
+      "refusedRemovedSub": "Der Platz an diesem Tag war bereits entzogen – kein Standortproblem.",
       "refusedMore": "{count, plural, one {# abgewiesener Versuch insgesamt} other {# abgewiesene Versuche insgesamt}}",
       "refusedMoreSub": "Nur der letzte davon ist beschrieben.",
       "checkIn": "Check-in",

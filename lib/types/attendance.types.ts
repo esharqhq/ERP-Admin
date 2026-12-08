@@ -38,18 +38,27 @@ export interface AttendanceRowDto {
    * *"2 refused attempts"*, never *"2 failed requests"*.
    */
   refusedCheckinCount: number;
-  /** TitleCase on the wire. `null` when the count is `0`. */
+  /**
+   * TitleCase on the wire. `null` when the count is `0`.
+   *
+   * ⚠ `RemovedFromDay` (2026-10-13) is **not a location problem**: the worker tried
+   * to check in after their place on the day was taken away. Label it apart
+   * (`isLocationRefusal`). The count can mix both kinds, so read this, not the count,
+   * before calling a row "from the wrong place".
+   */
   lastRefusalReason:
     | "GpsRequired"
     | "OutsideGeofence"
     | "GeofenceTargetMissing"
+    | "RemovedFromDay"
     | null;
   lastRefusalAt: string | null;
   /**
    * Metres from the target on that latest refusal.
    *
-   * ⚠ **`null` unless the latest reason was `OutsideGeofence`** — the other two
-   * refuse before any distance can be computed. A refused chip must therefore
+   * Set for `OutsideGeofence`, and for `RemovedFromDay` when a location was sent
+   * and the day has a target. `null` for `GpsRequired` and `GeofenceTargetMissing`,
+   * which refuse before any distance can be computed. A refused chip must therefore
    * render without a number as a normal case, not as missing data.
    */
   lastRefusalDistanceMeters: number | null;

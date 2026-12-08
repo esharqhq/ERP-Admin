@@ -39,12 +39,15 @@ export interface MatrixChip {
   /**
    * Metres from the site on the latest refused check-in.
    *
-   * ⚠ `null` even on a refused chip whenever the reason was not
-   * `OutsideGeofence` — the other two refuse before a distance can be computed.
-   * A refused chip with no number is a normal case.
+   * ⚠ `null` on a refused chip for `GpsRequired` and `GeofenceTargetMissing`,
+   * which refuse before a distance can be computed (and for `RemovedFromDay` when
+   * no location was sent). A refused chip with no number is a normal case.
    */
   refusedDistanceMeters: number | null;
-  /** `GpsRequired` | `OutsideGeofence` | `GeofenceTargetMissing`, or `null`. */
+  /**
+   * `GpsRequired` | `OutsideGeofence` | `GeofenceTargetMissing` | `RemovedFromDay`,
+   * or `null`. ⚠ `RemovedFromDay` is not a location problem.
+   */
   refusedReason: string | null;
   /** Hours between start and deadline, or `null` when there is no deadline. */
   hours: number | null;

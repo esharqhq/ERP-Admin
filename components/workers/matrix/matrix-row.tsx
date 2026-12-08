@@ -310,12 +310,25 @@ function AvailabilityCell({
           <User className="size-2.5 flex-none" />
         )}
         <span className="min-w-0 truncate">
-          {day.state === "open"
-            ? windowLabel(day)
-            : day.state === "closed"
-              ? t("availability.closed")
-              : /* Absence is unknown, not unavailable — the `?availableOn=` rule. */
-                t("availability.unknown")}
+          {day.state === "open" ? (
+            <>
+              {/* No window is the whole day (optional since 2026-11-25), not "Not stated". */}
+              <span className="font-mono tabular-nums">
+                {windowLabel(day) || t("availability.allDay")}
+              </span>
+              {day.hours !== null && (
+                <span className="font-mono tabular-nums">
+                  {" · "}
+                  {t("availability.hours", { hours: day.hours })}
+                </span>
+              )}
+            </>
+          ) : day.state === "closed" ? (
+            t("availability.closed")
+          ) : (
+            /* Absence is unknown, not unavailable — the `?availableOn=` rule. */
+            t("availability.unknown")
+          )}
         </span>
       </span>
       {source && (

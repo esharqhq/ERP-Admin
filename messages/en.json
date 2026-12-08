@@ -382,7 +382,8 @@
       "licenceNo": "Licence no.",
       "licenceExpires": "Licence expires",
       "taxNumber": "Tax number",
-      "registeredIn": "Registered in",
+      "vatNumber": "VAT number",
+      "registeredIn": "Registered address",
       "daysLeft": "{days} days left",
       "expired": "Expired",
       "historyTitle": "Review history",
@@ -849,6 +850,7 @@
         "OutsideGeofence": "Outside geofence",
         "GpsRequired": "GPS was off",
         "GeofenceTargetMissing": "No geofence on the property",
+        "RemovedFromDay": "Removed from this day",
         "unknown": "Check-in refused"
       },
       "hours": "{hours} booked",
@@ -863,6 +865,8 @@
       "availabilityFailed": "This worker's schedule could not be loaded.",
       "availability": {
         "closed": "Closed",
+        "allDay": "All day",
+        "hours": "{hours, number} h",
         "unknown": "Not stated",
         "source": {
           "Base": "from the base week",
@@ -1814,7 +1818,7 @@
       "missing": "{count} not checked in",
       "missingCaption": "awaiting, overdue and no-show",
       "refused": "{count} refused",
-      "refusedCaption": "the geofence turned a check-in away"
+      "refusedCaption": "a check-in was turned away"
     },
     "tabs": {
       "all": "All",
@@ -1860,7 +1864,8 @@
       "reason": {
         "outsideGeofence": "outside geofence",
         "gpsRequired": "GPS required",
-        "targetMissing": "no geofence target"
+        "targetMissing": "no geofence target",
+        "removedFromDay": "removed from this day"
       },
       "windowNote": "Repeated tries within a quarter of an hour count once.",
       "unassignedNote": "A refusal by someone who is not assigned to the task has no row here, so this is not every refusal on the platform."
@@ -1904,6 +1909,7 @@
       "refusedAt": "Refused — {reason}",
       "refusedAtSub": "{distance} from the target",
       "refusedAtSubNoDistance": "No distance was measured — the check-in was refused before one could be.",
+      "refusedRemovedSub": "Their place on this day had been taken away — not a location problem.",
       "refusedMore": "{count, plural, one {# refused try in total} other {# refused tries in total}}",
       "refusedMoreSub": "Only the most recent one is described.",
       "checkIn": "Check-in",
