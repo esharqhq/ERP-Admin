@@ -377,8 +377,11 @@ The record of what each pass **built** or **established**. What a pass read and 
 Commit `c3f7181`. `tsc`, the full suite (1915), lint (one older warning in the worker documents page),
 `verify:api` green. **Seen in a browser:** Felix Wolf's GmbH prefilled; an emptied VAT number and `12a` as postal
 code refused beside their fields with no request sent; the legal-form list; Hans Schmidt and Paul Hartmann (no
-company) show the names only. **Not seen:** any save or server refusal — each would write to production and bell a
-real owner, so none was sent.
+company) show the names only. **Seen live (with the user's yes):** two saves on
+[DEMO] Felix Wolf — the VAT number to `…000001`, then back to `…000000`. Each `PUT` was `200`, and each
+`OwnerProfileModified` audit entry lists `company.vatNumber` alone: the dates kept their stored time
+(`T14:04:22…`), so the day-wise compare sent nothing it should not. Each save belled the demo owner.
+**Not seen:** a server refusal of a company field (the client checks catch the ones it can reach).
 
 ### 2026-12-08 — Task Detail: the site a check-in is tested against (D4)
 
@@ -407,8 +410,10 @@ The leftovers of 12-07 (contract-lifecycle §7.9, §9.4; notification-bell "A co
 
 No `ownerUserId` ask was needed: §7.9 names `subjectId` as the owner's profile id, the docs workspace's own key.
 Notification `metadata` is not in Swagger, so `verify-v2.mjs` gains nothing. Commit `21f7d30`. `tsc`, the full
-suite (1878), lint green. **Seen in a browser:** the settings page with both new rows (`3,7`, `14`). **Not seen:**
-the refusal line (it needs a refused `PUT` against production) and a live 88 row (none has been sent).
+suite (1878), lint green. **Seen in a browser:** the settings page with both new rows (`3,7`, `14`). **Seen live
+(2026-12-08, with the user's yes):** `PUT /api/system/settings` with `withdraw_days` = `abc` → `400`, and the row
+said "Use one whole number of days from 1 to 365, e.g. 14."; the value stayed `14`. **Not seen:** a live 88 row
+(none has been sent).
 
 ### 2026-12-08 — worker documents: the residence permit and the back of the card (D9)
 
