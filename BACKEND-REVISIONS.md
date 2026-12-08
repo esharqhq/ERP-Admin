@@ -164,8 +164,8 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
   `type` stays an open set.
 - **D7 — Task guide walk** · `task-lifecycle` §5a–§5e, §9–§11 · 10-13, 10-21, 10-22. Walk our task buttons against
   §9 (who may call what); make `TaskItemDto.complaint` and `TaskWorkerDto.agency` optional where typed as always
-  present; an unknown day's photo list is now `404 task_not_found` (the uncommitted Task-detail `day-media` work
-  must handle it); the outcome door refuses a missing `outcome`; `GET /api/worker-leave-requests/{id}` works for
+  present; ~~an unknown day's photo list is now `404 task_not_found`~~ ✅ handled 2026-12-08 on Task Detail's
+  team photos ([§4](#2026-12-08--task-detail-the-teams-photos-close-out-d7-day-media)); the outcome door refuses a missing `outcome`; `GET /api/worker-leave-requests/{id}` works for
   admins since 10-13 (available, not owed).
 - **D8 — Hours and the admin home** · `analytics-and-hours` · 10-26 (new guide). `/api/analytics/admin/hours` is
   unused (available); admin home `totals.owners` includes the walk-in owner — check the tile's wording. A worker
@@ -344,6 +344,25 @@ by every document viewer.
 ## 4. Pass log — newest first
 
 The record of what each pass **built** or **established**. What a pass read and did not build is in §3.
+
+### 2026-12-08 — Task Detail: the team's photos (close-out, D7 day-media)
+
+`GET /api/tasks/{taskId}/media` (`task-lifecycle` §5e) on the day panel, so an admin can look at a walk-in day's
+Before/After photos: nobody can accept or reject that day (`GT_WalkInComplaintDoorsUnreachable`, asked in
+`BACKEND-ASKS.md`).
+
+| What changed | Where |
+|---|---|
+| The section: hidden without `task:media:read_any` (unknown grants = hidden) and on `Pending`/`Cancelled` days; Before → After → Video → other, oldest first; the URL is read from `storageKey` | `lib/tasks/detail/day-media.ts` (`showsDayMedia`, `groupDayMedia`, tested), `components/tasks/detail/day-media.tsx` — `44a6f6c` |
+| The day alert on a handed-in walk-in day says nobody can review it and points at the photos | `lib/tasks/detail/day-alert.ts` (tested) — `44a6f6c` |
+| Refusals: `404 task_not_found` (the day is gone) and an empty `403` (grant withdrawn) each say so, with no "Try again" and no silent retry; only a generic failure retries | `dayMediaErrorKind`, `retriesDayMedia` (tested), `hooks/use-complaints.ts` — `dc2388b` |
+| `verify-v2.mjs` pins `TaskMediaListItemDto` (`storageKey` included) | `scripts/verify-v2.mjs` — `dc2388b` |
+
+**Seen in a browser** against production demo data: photos on an In-review day, no section on a Pending walk-in
+day, and the real `404 {"error":"task_not_found"}` (the request pointed at a made-up day id) rendering the
+"no longer exists" line after a single request. The empty-403 state was not seen live (it needs a role that loses
+the grant mid-session); its decision is covered by tests. `tsc`, the full suite (1851), lint and `verify-v2`
+green.
 
 ### 2026-12-08 — catch-up pass (CHANGELOG 2026-10-06 → 2026-12-07) and the live-silent fixes
 
