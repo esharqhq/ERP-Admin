@@ -34,7 +34,9 @@ export interface RegistryRow {
   partyLegalName: string | null;
   partyEmail: string | null;
   eligibleFrom: string;
-  eligibleTo: string;
+  /** `null` is no end date (`contract-lifecycle.md` §7.8) — not "running". */
+  eligibleTo: string | null;
+  isPermanent: boolean;
   fileName: string | null;
   fileUrl: string | null;
   phase: ContractPhase;
@@ -54,6 +56,7 @@ export function ownerRegistryRow(dto: AdminOwnerContractDto): RegistryRow {
     partyEmail: dto.ownerEmail,
     eligibleFrom: dto.eligibleFrom,
     eligibleTo: dto.eligibleTo,
+    isPermanent: dto.isPermanent,
     fileName: dto.fileName,
     fileUrl: dto.fileUrl,
     phase: dto.phase,
@@ -74,6 +77,7 @@ export function workerRegistryRow(dto: AdminWorkerContractDto): RegistryRow {
     partyEmail: dto.workerEmail,
     eligibleFrom: dto.eligibleFrom,
     eligibleTo: dto.eligibleTo,
+    isPermanent: dto.isPermanent,
     fileName: dto.fileName,
     fileUrl: dto.fileUrl,
     phase: dto.phase,

@@ -8,7 +8,18 @@ import type {
 interface ContractRowBase {
   id: string;
   eligibleFrom: string;
-  eligibleTo: string;
+  /**
+   * ⚠ `null` since 2026-12-01: a contract with no end date (`contract-lifecycle.md`
+   * §7.8). `null` is **not** "running" — a permanent contract an admin ended keeps
+   * it — so read `phase` for that. Use `contractEnd()` (`lib/contracts/term.ts`)
+   * to print it.
+   */
+  eligibleTo: string | null;
+  /**
+   * Written with no end date. Stays `true` when a signed successor later gives it
+   * an `eligibleTo` (§8.2): permanent, and being replaced on that date.
+   */
+  isPermanent: boolean;
   fileName: string | null;
   /**
    * The admin-supplied **source** document, echoed back exactly as posted — so it
@@ -82,12 +93,62 @@ export interface AdminWorkerContractDto extends ContractRowBase {
   /** The worker's passport name. Same rules as `ownerLegalName`. */
   workerLegalName: string | null;
   workerEmail: string | null;
+  /**
+   * ⚠ `null` when the contract has none, although Swagger shows it as never null
+   * (`G_SwaggerObjectFieldsShownNeverNull`, §7.8). Worker-only.
+   */
+  probation: WorkerProbationDto | null;
+  /** Same caveat as `probation`. Worker-only. */
+  notice: WorkerNoticeDto | null;
 }
 
-/** Shared body fields. Dates MUST carry an explicit UTC offset (else 500). */
+/** Open union: a member added server-side must not break a read. */
+export type ContractPeriodUnit = "Weeks" | "Months" | (string & {});
+
+export interface ContractPeriodDto {
+  length: number;
+  unit: ContractPeriodUnit;
+}
+
+export interface WorkerProbationDto extends ContractPeriodDto {
+  /**
+   * The probation's last day, a date with no time. Worked out by the server on
+   * every read, so it follows a start the chain rule moved. Print it as given;
+   * never compute it here (§7.8).
+   */
+  lastDay: string;
+}
+
+export interface WorkerNoticeDto {
+  employer: ContractPeriodDto;
+  employee: ContractPeriodDto;
+  note: string | null;
+}
+
+/** `{ length: 0 }` is "no probation"; a length above 0 needs a unit. */
+export interface ContractPeriodRequest {
+  length: number;
+  unit?: "Weeks" | "Months";
+}
+
+export interface WorkerNoticeRequest {
+  employer: ContractPeriodRequest;
+  employee: ContractPeriodRequest;
+  /** At most 500 characters (`notice_note_too_long`); blank is stored as none. */
+  note?: string | null;
+}
+
+/**
+ * Shared body fields. Dates MUST carry an explicit UTC offset (else 500).
+ *
+ * The term: send **exactly one** of `eligibleTo` or `isPermanent: true` — both or
+ * neither is `400 invalid_contract_period`, on a draft edit too (§7.3, §7.8).
+ * Build it with `buildTermBody()` (`lib/contracts/term.ts`).
+ */
 export interface ContractPeriodFields {
   eligibleFrom: string;
-  eligibleTo: string;
+  eligibleTo?: string;
+  isPermanent: boolean;
   fileName: string;
   /** presign `storageKey`, uploaded under `category: "contract-sources"`. */
   fileUrl: string;
@@ -104,8 +165,25 @@ export interface CreateOwnerContractRequest extends ContractPeriodFields {
   extraClauses?: string | null;
 }
 
-/** Worker body has no term fields — worker clause content is a later backend slice. */
-export type CreateWorkerContractRequest = ContractPeriodFields;
+/**
+ * Worker create and renew body. No clause text (`generalTerms`/`extraClauses` are
+ * owner-only), but a probation and notice periods since 2026-12-01 (§7.8).
+ *
+ * Left out, `probation` is one month on a first contract and none on a renewal,
+ * so the form always sends it (`buildWorkerExtras`). `notice` left out is none.
+ */
+export interface CreateWorkerContractRequest extends ContractPeriodFields {
+  probation?: ContractPeriodRequest;
+  notice?: WorkerNoticeRequest;
+}
+
+/**
+ * Worker draft edit. Here a left-out `probation` or `notice` **keeps** what is
+ * stored, and `clearNotice: true` clears it — never beside a `notice` (400).
+ */
+export interface UpdateWorkerContractDraftRequest extends CreateWorkerContractRequest {
+  clearNotice?: boolean;
+}
 
 /** Body for recall (admin) — `reason` is required. */
 export interface ContractRevisionRequest {

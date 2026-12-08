@@ -135,7 +135,7 @@
       "contractAlreadySent": "Ein Vertrag wartet bereits auf Unterschrift. Ziehen Sie ihn zurück, bevor Sie einen neuen senden.",
       "contractTemplateNotApproved": "Die Vertragsvorlage ist noch nicht freigegeben — bis dahin kann kein Vertrag gesendet werden.",
       "contractTemplateMissing": "Die Einstellung für die Vertragsvorlage fehlt.",
-      "invalidContractPeriod": "Prüfen Sie den Vertragszeitraum: Das Enddatum muss nach dem Startdatum und in der Zukunft liegen.",
+      "invalidContractPeriod": "Prüfen Sie den Vertragszeitraum: Geben Sie ein Enddatum an oder wählen Sie unbefristet; ein Enddatum muss nach dem Beginn und in der Zukunft liegen.",
       "contractPeriodOverlaps": "Dieser Zeitraum beginnt, bevor der laufende Vertrag endet.",
       "contractPeriodGap": "Dieser Zeitraum beginnt mehr als einen Tag nach Ende des laufenden Vertrags.",
       "noActiveContractToRenew": "Es gibt keinen aktiven Vertrag zur Verlängerung.",
@@ -183,7 +183,11 @@
       "deadlineNotAfterStart": "Die Frist muss nach der Startzeit liegen.",
       "walkinCityRequired": "Ein Laufkundschaft-Auftrag braucht eine Stadt. Bitte über die Walk-in-Seite erfassen.",
       "groupCityNotAllowed": "Nur ein Laufkundschaft-Auftrag hat eine eigene Stadt — hier gilt die Stadt der Immobilie.",
-      "cityInactive": "Diese Stadt wurde deaktiviert. Bitte eine andere wählen."
+      "cityInactive": "Diese Stadt wurde deaktiviert. Bitte eine andere wählen.",
+      "contractTemplateOutdated": "Der Vertragsvorlage fehlt ein Feld, das dieser Vertrag braucht — Laufzeit, Probezeit oder Kündigungsfristen. Passen Sie die Vorlage in den Einstellungen an und senden Sie erneut.",
+      "invalidProbation": "Die Probezeit wurde abgelehnt: Sie muss 1 bis 52 Wochen oder 1 bis 12 Monate betragen.",
+      "invalidNoticePeriod": "Die Kündigungsfristen wurden abgelehnt: Beide Seiten angeben, jeweils 1 bis 52 Wochen oder 1 bis 12 Monate.",
+      "noticeNoteTooLong": "Die Anmerkung zur Kündigung ist länger als 500 Zeichen."
     }
   },
   "docsWorkspace": {
@@ -256,9 +260,14 @@
       "saveDraft": "Entwurf speichern",
       "send": "Zur Unterschrift senden",
       "blocked": {
-        "periodMissing": "Legen Sie zuerst den Deckungszeitraum fest — beide Daten — dann können Sie den Entwurf speichern.",
+        "periodMissing": "Legen Sie zuerst die Daten fest — den Beginn und bei befristeter Laufzeit das Ende — dann können Sie den Entwurf speichern.",
         "periodBackwards": "Die Deckung kann nicht enden, bevor sie beginnt. Prüfen Sie die beiden Daten.",
-        "needsDraft": "Speichern Sie zuerst den Entwurf, dann kann er zur Unterschrift gesendet werden."
+        "needsDraft": "Speichern Sie zuerst den Entwurf, dann kann er zur Unterschrift gesendet werden.",
+        "termMissing": "Wählen Sie zuerst die Laufzeit — befristet oder unbefristet.",
+        "probationInvalid": "Die Probezeit beträgt 1 bis 52 Wochen oder 1 bis 12 Monate, oder bleibt leer für keine.",
+        "noticeIncomplete": "Geben Sie beide Kündigungsfristen an — Arbeitgeber und Arbeitnehmer — oder lassen Sie alle Felder zur Kündigung leer.",
+        "noticeInvalid": "Eine Kündigungsfrist beträgt 1 bis 52 Wochen oder 1 bis 12 Monate.",
+        "noteTooLong": "Die Anmerkung zur Kündigung ist länger als 500 Zeichen."
       },
       "sendNote": "Beim Senden wird der Vertrag erzeugt und zur Unterschrift angefragt. Solange er nicht unterschrieben ist, können Sie ihn zurückziehen.",
       "lockedNote": "Genehmigen Sie zuerst die Dokumente — ein Vertrag kann nur für ein genehmigtes Konto erstellt werden.",
@@ -289,7 +298,32 @@
       "terminateConfirm": "Ja, beenden",
       "cancelUpcoming": "Geplante Deckung stornieren",
       "cancelUpcomingTitle": "Diese geplante Deckung stornieren?",
-      "cancelUpcomingBody": "Dieser Vertrag sollte am {date} beginnen und wird nicht wirksam. Er bleibt erhalten und wird als vorzeitig beendet markiert — nicht gelöscht — und der Vorgang wird im Audit-Log erfasst. Der aktuelle Zugriff der Person bleibt unverändert."
+      "cancelUpcomingBody": "Dieser Vertrag sollte am {date} beginnen und wird nicht wirksam. Er bleibt erhalten und wird als vorzeitig beendet markiert — nicht gelöscht — und der Vorgang wird im Audit-Log erfasst. Der aktuelle Zugriff der Person bleibt unverändert.",
+      "term": "Laufzeit",
+      "termFixed": "Befristet",
+      "termPermanent": "Unbefristet",
+      "noEnd": "Kein Enddatum",
+      "probation": "Probezeit",
+      "probationHint": "Leer oder 0 bedeutet keine Probezeit. Der erste Vertrag einer Arbeitskraft beginnt mit einem Monat — derselbe Standard, den der Server setzen würde.",
+      "probationUntil": "bis {date}",
+      "probationNone": "Keine Probezeit",
+      "notice": "Kündigungsfristen",
+      "noticeEmployer": "Kündigungsfrist Arbeitgeber",
+      "noticeEmployee": "Kündigungsfrist Arbeitnehmer",
+      "noticeNote": "Anmerkung zur Kündigung",
+      "noticeHint": "Beide Fristen angeben — oder beide Fristen und die Anmerkung leer lassen.",
+      "noticeLine": "Arbeitgeber {employer} · Arbeitnehmer {employee}",
+      "noticeNone": "Keine Kündigungsfristen",
+      "unitLabel": "Einheit",
+      "unit": {
+        "Weeks": "Wochen",
+        "Months": "Monate"
+      },
+      "period": {
+        "Weeks": "{count, plural, one {# Woche} other {# Wochen}}",
+        "Months": "{count, plural, one {# Monat} other {# Monate}}"
+      },
+      "terminateBodyPermanent": "Dieser Vertrag hat kein Enddatum; die Deckung endet jetzt. Der Vertrag bleibt erhalten und wird als vorzeitig beendet markiert — er wird nicht gelöscht, und der Vorgang wird im Audit-Log erfasst. Die betroffene Person verliert den Zugriff auf alles, was aktive Deckung erfordert."
     },
     "backToOwnerDocs": "Zurück zu Eigentümerdokumenten",
     "ownerListTitle": "Eigentümerdokumente",
@@ -445,7 +479,9 @@
       "endsToday": "Endet heute",
       "expired": "Abgelaufen",
       "endedEarly": "Vorzeitig beendet",
-      "awaitingSignature": "Warten auf Signatur"
+      "awaitingSignature": "Warten auf Signatur",
+      "noEnd": "ohne Enddatum",
+      "permanent": "Unbefristet"
     }
   },
   "nav": {

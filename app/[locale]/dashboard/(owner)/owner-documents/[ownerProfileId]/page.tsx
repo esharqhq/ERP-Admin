@@ -9,10 +9,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import {
   ContractPanel,
-  toUtcIso,
   type ContractFormValues,
   type ContractSummary,
 } from "@/components/docs-workspace/contract-panel";
+import { buildTermBody, isFirstContract } from "@/lib/contracts/term";
 import { ContractLockHint } from "@/components/docs-workspace/detail/contract-lock-hint";
 import { DecisionBlock } from "@/components/docs-workspace/detail/decision-block";
 import { DetailHeader } from "@/components/docs-workspace/detail/detail-header";
@@ -143,6 +143,15 @@ export default function OwnerDocsDetailPage() {
    */
   const [pane, setPane] = useState<CentrePane | null>(null);
 
+  /** Kept for the panel's shared shape; owner contracts carry no probation. */
+  const firstContract = useMemo(
+    () =>
+      isFirstContract(
+        (contracts.data ?? []).filter((c) => c.ownerUserId === owner?.ownerUserId),
+      ),
+    [contracts.data, owner?.ownerUserId],
+  );
+
   /**
    * The two owner ids are not interchangeable: KYC routes take `ownerProfileId`
    * (the URL), contract-authoring routes take `ownerUserId` (this field).
@@ -162,6 +171,9 @@ export default function OwnerDocsDetailPage() {
           phase: newest.phase,
           eligibleFrom: newest.eligibleFrom,
           eligibleTo: newest.eligibleTo,
+          isPermanent: newest.isPermanent,
+          probation: null,
+          notice: null,
           previewUrl: newest.previewUrl,
           documentUrl: newest.documentUrl,
           revisionReason: newest.revisionReason,
@@ -237,8 +249,7 @@ export default function OwnerDocsDetailPage() {
     try {
       const fileUrl = file ? await upload.mutateAsync(file) : "";
       const body = {
-        eligibleFrom: toUtcIso(values.eligibleFrom),
-        eligibleTo: toUtcIso(values.eligibleTo, true),
+        ...buildTermBody(values),
         fileName: file?.name ?? "",
         fileUrl,
         generalTerms: values.generalTerms.trim() || null,
@@ -365,6 +376,7 @@ export default function OwnerDocsDetailPage() {
                 subjectContact={null}
                 canAuthor={canAuthorContract(owner.onboardingStatus) || renewing}
                 contract={renewing ? null : contract}
+                firstContract={!renewing && firstContract}
                 locale={locale}
                 saving={
                   createContract.isPending ||
@@ -374,7 +386,7 @@ export default function OwnerDocsDetailPage() {
                 }
                 sending={send.isPending}
                 terminating={terminate.isPending}
-                error={<ErrorNotice error={contractError} />}
+                error={<ErrorNotice error={contractError} side="owner" />}
                 onSaveDraft={saveDraft}
                 onSend={(contractId) => send.mutate(contractId)}
                 onRecall={(contractId, reason) =>

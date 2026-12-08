@@ -120,16 +120,21 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
 
 - **D1 — Contracts** · `contract-lifecycle`, `onboarding-and-active-gate` · 12-03 (breaking), 12-07 (breaking). Goes
   with WP7 (same files).
-  - **NEEDS-LIVE, may block:** a worker's **first** contract now gets a one-month probation by default, and send
-    answers `409 contract_template_outdated` when the stored template lacks `{{contract.probation}}`. The code is
-    unmapped (generic error). Check one real send, or ask the backend whether the live template carries the token.
-  - MISSING: `isPermanent` on the four bodies (exactly one of a date or `isPermanent: true`), worker `probation`
-    and `notice` (+ `clearNotice`), their reads; codes `invalid_probation`, `invalid_notice_period`,
-    `notice_note_too_long`, widened `invalid_contract_period` / `contract_period_overlaps`.
-  - LATENT: `eligibleTo` is typed `string` (`lib/types/contract.types.ts:11,90`, `registry-row.ts:37`,
-    `subject-row.ts:168`, `contract-panel.tsx:29,38`); a permanent contract reads `null`, and
-    `formatDate(null)` in `contract-panel.tsx:231` would print 1 Jan 1970. Not reachable until the panel writes a
-    permanent contract (only admins create them). `eligibleTo: null` does not mean "running": read `status`/`phase`.
+  - ✅ **12-03 built 2026-12-08** (item #1): the term choice (`ChoiceGroup`, nothing preselected; exactly one of
+    a date or `isPermanent: true` on every body, draft edit included), the worker's probation and notice (always
+    sent as shown: an empty probation goes as `{ length: 0 }`, an emptied notice on a draft edit as
+    `clearNotice: true`), the read-back (`TermFacts`: "No end date", probation with the server's `lastDay`, both
+    notice periods and the note), the terminate dialog for a permanent contract, and the four codes
+    (`contract_template_outdated` links the template of the side being sent). Logic in `lib/contracts/term.ts`
+    with tests. `eligibleTo` is `string | null` everywhere; `SubjectCover.to: null` is muted "Permanent", never
+    the red "ends today" that `Date.parse(null)` → 0 days would have produced. verify-v2 pins the shapes.
+  - **NEEDS-LIVE, may block:** a worker's **first** contract gets a one-month probation by default (the form now
+    shows it), and send answers `409 contract_template_outdated` when the stored template lacks
+    `{{contract.probation}}`. Now mapped, with a link to the worker template setting. Still unchecked: whether the
+    live template carries the token. One real send settles it; no data to send to yet (2026-12-08).
+  - Not built from 12-03: the owner and property attention chips read only dates, so an **ended** permanent
+    contract (`Terminated`, `eligibleTo: null`) raises no chip on the property screen; the owner and worker
+    screens read the phase and do flag it.
   - Reminders/auto-withdraw (12-07): settings `contract.signature.remind_days` / `withdraw_days` appear on the
     generic settings page by themselves, but `400 invalid_setting_value` is unmapped there. Write/renew/send to a
     deleted owner is now `404 owner_profile_not_found` (already mapped, `lib/onboarding/errors.ts:68`).

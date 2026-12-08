@@ -5,8 +5,16 @@ import { ExternalLink, Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ChoiceGroup } from "@/components/ui/choice-group";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDialog } from "@/components/tasks/confirm-dialog";
 import { useHasPermission } from "@/hooks/use-current-permissions";
@@ -16,26 +24,47 @@ import {
   sendBlocker,
 } from "@/lib/contracts/authoring-gate";
 import { canTerminate } from "@/lib/contracts/registry-row";
+import {
+  contractEnd,
+  defaultProbationFields,
+  EMPTY_CONTRACT_FORM,
+  NOTICE_NOTE_MAX,
+  PERIOD_UNITS,
+  termFieldsFrom,
+  type ContractFormValues,
+  type ContractTerm,
+  type PeriodUnit,
+} from "@/lib/contracts/term";
 import { contractPhasePresentation } from "@/lib/onboarding/status";
 import { contractService } from "@/lib/services/contract.service";
+import type {
+  ContractPeriodDto,
+  WorkerNoticeDto,
+  WorkerProbationDto,
+} from "@/lib/types/contract.types";
 import type {
   ContractPhase,
   OnboardingStatus,
 } from "@/lib/types/onboarding.types";
 
-/** What the form collects. Owner contracts add the two term fields; worker ones don't. */
-export interface ContractFormValues {
-  eligibleFrom: string;
-  eligibleTo: string;
-  generalTerms: string;
-  extraClauses: string;
-}
+/**
+ * What the form collects: the term on both sides, the clause text on the owner
+ * side, the probation and notice on the worker side. Lives in
+ * `lib/contracts/term.ts` with the checks and the body builders.
+ */
+export type { ContractFormValues } from "@/lib/contracts/term";
 
 export interface ContractSummary {
   id: string;
   phase: ContractPhase;
   eligibleFrom: string;
-  eligibleTo: string;
+  /** `null` is no end date — see `contractEnd()`. */
+  eligibleTo: string | null;
+  isPermanent: boolean;
+  /** Worker contracts only; `null` on the owner side and when there is none. */
+  probation: WorkerProbationDto | null;
+  /** Worker contracts only; `null` on the owner side and when there is none. */
+  notice: WorkerNoticeDto | null;
   previewUrl: string | null;
   documentUrl: string | null;
   revisionReason: string | null;
@@ -48,23 +77,6 @@ export interface ContractSummary {
   signatureMethod: "Drawn" | null;
 }
 
-const EMPTY: ContractFormValues = {
-  eligibleFrom: "",
-  eligibleTo: "",
-  generalTerms: "",
-  extraClauses: "",
-};
-
-/** A date input gives `YYYY-MM-DD`; the API rejects a naive datetime with a 500. */
-export function toUtcIso(date: string, endOfDay = false): string {
-  return new Date(`${date}T${endOfDay ? "23:59:59" : "00:00:00"}Z`).toISOString();
-}
-
-function isoToDateInput(iso: string | null): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
-}
 
 /**
  * Day, abbreviated month, year — `28 Feb 2026`, `28. Feb. 2026` in German. Same
@@ -101,6 +113,7 @@ export function ContractPanel({
   status,
   canAuthor,
   contract,
+  firstContract,
   locale,
   saving,
   sending,
@@ -121,6 +134,12 @@ export function ContractPanel({
   canAuthor: boolean;
   /** The subject's newest contract, if they have one. */
   contract: ContractSummary | null;
+  /**
+   * The subject has never signed a contract. On the worker side this is what
+   * makes the server default a one-month probation, so the form shows that
+   * default instead of leaving it to be applied unseen.
+   */
+  firstContract: boolean;
   locale: string;
   saving: boolean;
   sending: boolean;
@@ -146,7 +165,7 @@ export function ContractPanel({
   const t = useTranslations("docsWorkspace");
   // Phase labels are wire-value maps and live in the shared onboarding namespace.
   const tOnboarding = useTranslations("onboarding");
-  const [values, setValues] = useState<ContractFormValues>(EMPTY);
+  const [values, setValues] = useState<ContractFormValues>(EMPTY_CONTRACT_FORM);
   const [file, setFile] = useState<File | null>(null);
   const [recalling, setRecalling] = useState(false);
   const [recallReason, setRecallReason] = useState("");
@@ -224,14 +243,17 @@ export function ContractPanel({
       description={
         terminateCopyKind === "withdraw"
           ? t("contract.withdrawBody")
-          : t(`contract.${terminateCopyKind}Body`, {
+          : // A permanent contract has no end date to say "instead of".
+            terminateCopyKind === "terminate" && !contract.eligibleTo
+            ? t("contract.terminateBodyPermanent")
+            : t(`contract.${terminateCopyKind}Body`, {
               // Scheduled cover never started, so the date that matters is when
               // it was due to start (eligibleFrom); live cover is ending early,
               // so the date that matters is when it was due to end (eligibleTo).
               date: formatDate(
                 terminateCopyKind === "cancelUpcoming"
                   ? contract.eligibleFrom
-                  : contract.eligibleTo,
+                  : (contract.eligibleTo ?? contract.eligibleFrom),
                 locale,
               ),
             })
@@ -242,32 +264,43 @@ export function ContractPanel({
   );
 
   /**
-   * Re-seed the period from the server whenever it changes, because the API **snaps**
+   * Re-seed the term from the server whenever it changes, because the API **snaps**
    * `eligibleFrom` to the boundary of existing cover — the value that comes back is
-   * not always the one that was sent.
+   * not always the one that was sent — and because a draft edit must send the
+   * probation and notice as stored, not as an empty form would read them.
    *
    * Adjusted during render rather than in an effect (React's documented "adjust state
-   * when a prop changes" pattern): an effect here would render the stale dates once
+   * when a prop changes" pattern): an effect here would render the stale values once
    * before correcting them, and `react-hooks/set-state-in-effect` rightly flags it.
-   * The signature covers both cases that matter — a different contract, and the same
-   * contract whose dates the server moved.
+   *
+   * With no contract (a first one, or a renewal in progress) only the probation is
+   * reset, to the default the server would apply: one month on a first contract,
+   * none on a renewal. The rest of the form is left as typed.
    */
-  const periodSignature = contract
-    ? `${contract.id}:${contract.eligibleFrom}:${contract.eligibleTo}`
-    : null;
-  const [seededPeriod, setSeededPeriod] = useState<string | null>(null);
+  const termSignature = contract
+    ? JSON.stringify([
+        contract.id,
+        contract.eligibleFrom,
+        contract.eligibleTo,
+        contract.isPermanent,
+        contract.probation,
+        contract.notice,
+      ])
+    : `new:${firstContract}`;
+  const [seededTerm, setSeededTerm] = useState<string | null>(null);
 
-  if (contract && periodSignature !== seededPeriod) {
-    setSeededPeriod(periodSignature);
+  if (termSignature !== seededTerm) {
+    setSeededTerm(termSignature);
     setValues((v) => ({
       ...v,
-      eligibleFrom: isoToDateInput(contract.eligibleFrom),
-      eligibleTo: isoToDateInput(contract.eligibleTo),
+      ...(contract ? termFieldsFrom(contract) : defaultProbationFields(firstContract)),
     }));
   }
 
-  const set = (key: keyof ContractFormValues) => (value: string) =>
-    setValues((v) => ({ ...v, [key]: value }));
+  const set =
+    <K extends keyof ContractFormValues>(key: K) =>
+    (value: ContractFormValues[K]) =>
+      setValues((v) => ({ ...v, [key]: value }));
 
   /**
    * Not booleans any more, and not spent only on `disabled`. Straight after an
@@ -275,7 +308,7 @@ export function ContractPanel({
    * panel used to give no reason for either, so the admin's next move was a
    * guess. See `lib/contracts/authoring-gate.ts`.
    */
-  const saveBlocked = saveDraftBlocker(canAuthor, values.eligibleFrom, values.eligibleTo);
+  const saveBlocked = saveDraftBlocker(canAuthor, values, variant);
   const sendBlocked = sendBlocker(canAuthor, phase);
 
   /**
@@ -302,16 +335,7 @@ export function ContractPanel({
           </Badge>
         </div>
 
-        <dl className="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <dt className="text-xs text-muted-foreground">{t("contract.from")}</dt>
-            <dd className="tabular-nums">{formatDate(contract.eligibleFrom, locale)}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">{t("contract.to")}</dt>
-            <dd className="tabular-nums">{formatDate(contract.eligibleTo, locale)}</dd>
-          </div>
-        </dl>
+        <TermFacts contract={contract} variant={variant} locale={locale} />
 
         {contract.renewalStartsAt && (
           <p className="text-sm text-muted-foreground">
@@ -383,6 +407,10 @@ export function ContractPanel({
         </div>
 
         <p className="text-sm text-muted-foreground">{t("contract.awaitingNote")}</p>
+
+        {/* What was sent, so the admin can tell whether a recall is needed
+            without opening the PDF. */}
+        <TermFacts contract={contract} variant={variant} locale={locale} />
 
         {/* Recall and withdraw are different acts and must not read as a pair:
             recall keeps the contract and asks for an edit, withdraw retires it.
@@ -492,6 +520,21 @@ export function ContractPanel({
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <Label id="contract-term-label">{t("contract.term")}</Label>
+          {/* Nothing preselected: a permanent contract and a fixed one are
+              different legal acts, and a default would be sent without anyone
+              having decided it. */}
+          <ChoiceGroup<ContractTerm>
+            aria-labelledby="contract-term-label"
+            value={values.term}
+            onValueChange={set("term")}
+            options={[
+              { value: "fixed", label: t("contract.termFixed") },
+              { value: "permanent", label: t("contract.termPermanent") },
+            ]}
+          />
+        </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="eligible-from">{t("contract.from")}</Label>
           <Input
@@ -501,15 +544,29 @@ export function ContractPanel({
             onChange={(e) => set("eligibleFrom")(e.target.value)}
           />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="eligible-to">{t("contract.to")}</Label>
-          <Input
-            id="eligible-to"
-            type="date"
-            value={values.eligibleTo}
-            onChange={(e) => set("eligibleTo")(e.target.value)}
-          />
-        </div>
+        {values.term === "permanent" ? (
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium">{t("contract.to")}</span>
+            <p className="flex h-10 items-center text-sm text-muted-foreground">
+              {t("contract.noEnd")}
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="eligible-to">{t("contract.to")}</Label>
+            <Input
+              id="eligible-to"
+              type="date"
+              value={values.eligibleTo}
+              disabled={values.term === null}
+              onChange={(e) => set("eligibleTo")(e.target.value)}
+            />
+          </div>
+        )}
+
+        {variant === "worker" && (
+          <WorkerTermFields values={values} set={set} />
+        )}
 
         {variant === "owner" && (
           <>
@@ -578,5 +635,223 @@ export function ContractPanel({
       <p className="text-xs text-muted-foreground">{t("contract.sendNote")}</p>
       {terminateDialog}
     </div>
+  );
+}
+
+/** A probation's `lastDay` is a date with no time: print it as that UTC date. */
+function formatDay(date: string, locale: string): string {
+  const d = new Date(`${date.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString(locale, {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** "4 weeks", "1 Monat". A unit the form does not know prints as it came. */
+function usePeriodLabel() {
+  const t = useTranslations("docsWorkspace");
+  return (p: ContractPeriodDto) =>
+    p.unit === "Weeks" || p.unit === "Months"
+      ? t(`contract.period.${p.unit}`, { count: p.length })
+      : `${p.length} ${p.unit}`;
+}
+
+/**
+ * The stored term as facts: start, end (or none), and on a worker contract the
+ * probation with its last day — as the server worked it out, never computed
+ * here — and both notice periods with the note.
+ */
+function TermFacts({
+  contract,
+  variant,
+  locale,
+}: {
+  contract: ContractSummary;
+  variant: "owner" | "worker";
+  locale: string;
+}) {
+  const t = useTranslations("docsWorkspace");
+  const period = usePeriodLabel();
+  const end = contractEnd(contract);
+
+  return (
+    <dl className="grid grid-cols-2 gap-3 text-sm">
+      <div>
+        <dt className="text-xs text-muted-foreground">{t("contract.from")}</dt>
+        <dd className="font-mono tabular-nums">{formatDate(contract.eligibleFrom, locale)}</dd>
+      </div>
+      <div>
+        <dt className="text-xs text-muted-foreground">{t("contract.to")}</dt>
+        <dd className={end.kind === "permanent" ? undefined : "font-mono tabular-nums"}>
+          {end.kind === "permanent" ? t("contract.noEnd") : formatDate(end.iso, locale)}
+        </dd>
+      </div>
+      {variant === "worker" && (
+        <>
+          <div className="col-span-2">
+            <dt className="text-xs text-muted-foreground">{t("contract.probation")}</dt>
+            <dd>
+              {contract.probation ? (
+                <>
+                  {period(contract.probation)}
+                  <span className="text-muted-foreground">
+                    {" · "}
+                    {t("contract.probationUntil", {
+                      date: formatDay(contract.probation.lastDay, locale),
+                    })}
+                  </span>
+                </>
+              ) : (
+                t("contract.probationNone")
+              )}
+            </dd>
+          </div>
+          <div className="col-span-2">
+            <dt className="text-xs text-muted-foreground">{t("contract.notice")}</dt>
+            <dd>
+              {contract.notice ? (
+                <>
+                  {t("contract.noticeLine", {
+                    employer: period(contract.notice.employer),
+                    employee: period(contract.notice.employee),
+                  })}
+                  {contract.notice.note && (
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      {contract.notice.note}
+                    </span>
+                  )}
+                </>
+              ) : (
+                t("contract.noticeNone")
+              )}
+            </dd>
+          </div>
+        </>
+      )}
+    </dl>
+  );
+}
+
+/** A length and a unit, side by side. Empty or 0 means none. */
+function PeriodField({
+  id,
+  label,
+  length,
+  unit,
+  onLength,
+  onUnit,
+}: {
+  id: string;
+  label: string;
+  length: string;
+  unit: PeriodUnit;
+  onLength: (value: string) => void;
+  onUnit: (value: PeriodUnit) => void;
+}) {
+  const t = useTranslations("docsWorkspace");
+  const items = PERIOD_UNITS.map((u) => ({ value: u, label: t(`contract.unit.${u}`) }));
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="flex gap-2">
+        <Input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={unit === "Weeks" ? 52 : 12}
+          className="w-24 font-mono tabular-nums"
+          value={length}
+          onChange={(e) => onLength(e.target.value)}
+        />
+        <Select
+          items={items}
+          value={unit}
+          onValueChange={(v) => v && onUnit(v as PeriodUnit)}
+        >
+          <SelectTrigger className="w-full" aria-label={t("contract.unitLabel")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {items.map((i) => (
+              <SelectItem key={i.value} value={i.value}>
+                {i.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The worker's probation and notice periods (`contract-lifecycle.md` §7.8).
+ * Whatever is shown is what is sent: an empty probation goes as "none", so the
+ * server's own default never applies behind the admin's back.
+ */
+function WorkerTermFields({
+  values,
+  set,
+}: {
+  values: ContractFormValues;
+  set: <K extends keyof ContractFormValues>(key: K) => (value: ContractFormValues[K]) => void;
+}) {
+  const t = useTranslations("docsWorkspace");
+  const noteLength = values.noticeNote.trim().length;
+  return (
+    <>
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
+        <PeriodField
+          id="probation"
+          label={t("contract.probation")}
+          length={values.probationLength}
+          unit={values.probationUnit}
+          onLength={set("probationLength")}
+          onUnit={set("probationUnit")}
+        />
+        <p className="text-xs text-muted-foreground">{t("contract.probationHint")}</p>
+      </div>
+      <PeriodField
+        id="notice-employer"
+        label={t("contract.noticeEmployer")}
+        length={values.noticeEmployerLength}
+        unit={values.noticeEmployerUnit}
+        onLength={set("noticeEmployerLength")}
+        onUnit={set("noticeEmployerUnit")}
+      />
+      <PeriodField
+        id="notice-employee"
+        label={t("contract.noticeEmployee")}
+        length={values.noticeEmployeeLength}
+        unit={values.noticeEmployeeUnit}
+        onLength={set("noticeEmployeeLength")}
+        onUnit={set("noticeEmployeeUnit")}
+      />
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
+        <div className="flex items-baseline justify-between gap-2">
+          <Label htmlFor="notice-note">{t("contract.noticeNote")}</Label>
+          <span
+            className={
+              noteLength > NOTICE_NOTE_MAX
+                ? "font-mono text-xs tabular-nums text-destructive"
+                : "font-mono text-xs tabular-nums text-muted-foreground"
+            }
+          >
+            {noteLength}/{NOTICE_NOTE_MAX}
+          </span>
+        </div>
+        <Textarea
+          id="notice-note"
+          rows={2}
+          value={values.noticeNote}
+          onChange={(e) => set("noticeNote")(e.target.value)}
+        />
+        <p className="text-xs text-muted-foreground">{t("contract.noticeHint")}</p>
+      </div>
+    </>
   );
 }

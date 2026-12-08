@@ -135,7 +135,7 @@
       "contractAlreadySent": "A contract is already out for signature. Recall it before sending another.",
       "contractTemplateNotApproved": "The contract template has not been approved yet — no contract can be sent until it is.",
       "contractTemplateMissing": "The contract template setting is missing.",
-      "invalidContractPeriod": "Check the contract period: the end date must be after the start date and in the future.",
+      "invalidContractPeriod": "Check the contract period: give an end date or choose no end date, and an end date must be after the start and in the future.",
       "contractPeriodOverlaps": "This period starts before the current contract ends.",
       "contractPeriodGap": "This period starts more than a day after the current contract ends.",
       "noActiveContractToRenew": "There is no active contract to renew.",
@@ -183,7 +183,11 @@
       "deadlineNotAfterStart": "The deadline must be after the start time.",
       "walkinCityRequired": "A walk-in order needs a city. File it from the Walk-in page.",
       "groupCityNotAllowed": "Only a walk-in order carries its own city — this property's city is used instead.",
-      "cityInactive": "That city has been deactivated. Choose another."
+      "cityInactive": "That city has been deactivated. Choose another.",
+      "contractTemplateOutdated": "The contract template lacks a field this contract needs — its term, probation or notice periods. Update the template in Settings, then send again.",
+      "invalidProbation": "The probation was refused: it must be 1 to 52 weeks or 1 to 12 months.",
+      "invalidNoticePeriod": "The notice periods were refused: give both sides, each 1 to 52 weeks or 1 to 12 months.",
+      "noticeNoteTooLong": "The note on notice is longer than 500 characters."
     }
   },
   "docsWorkspace": {
@@ -256,9 +260,14 @@
       "saveDraft": "Save draft",
       "send": "Send for signature",
       "blocked": {
-        "periodMissing": "Set the cover period first — both dates — then you can save the draft.",
+        "periodMissing": "Set the dates first — the start, and the end for a fixed term — then you can save the draft.",
         "periodBackwards": "Cover cannot end before it starts. Check the two dates.",
-        "needsDraft": "Save the draft first, then it can be sent for signature."
+        "needsDraft": "Save the draft first, then it can be sent for signature.",
+        "termMissing": "Choose the term first — a fixed end date, or none.",
+        "probationInvalid": "Probation is 1 to 52 weeks or 1 to 12 months, or empty for none.",
+        "noticeIncomplete": "Give both notice periods — the employer's and the worker's — or leave all notice fields empty.",
+        "noticeInvalid": "A notice period is 1 to 52 weeks or 1 to 12 months.",
+        "noteTooLong": "The note on notice is longer than 500 characters."
       },
       "sendNote": "Sending renders the contract and asks them to sign. You can recall it while it is unsigned.",
       "lockedNote": "Approve the documents first — a contract can only be written for an approved account.",
@@ -289,7 +298,32 @@
       "terminateConfirm": "Yes, end it",
       "cancelUpcoming": "Cancel upcoming cover",
       "cancelUpcomingTitle": "Cancel this upcoming cover?",
-      "cancelUpcomingBody": "This contract was due to start on {date} and will not take effect. It is kept and marked as ended early — not deleted — and this is recorded in the audit log. The subject's current access is unaffected."
+      "cancelUpcomingBody": "This contract was due to start on {date} and will not take effect. It is kept and marked as ended early — not deleted — and this is recorded in the audit log. The subject's current access is unaffected.",
+      "term": "Term",
+      "termFixed": "Fixed end date",
+      "termPermanent": "No end date (permanent)",
+      "noEnd": "No end date",
+      "probation": "Probation",
+      "probationHint": "Empty or 0 is no probation. A worker's first contract starts at one month, the same default the server would apply.",
+      "probationUntil": "until {date}",
+      "probationNone": "No probation",
+      "notice": "Notice periods",
+      "noticeEmployer": "Notice by the employer",
+      "noticeEmployee": "Notice by the worker",
+      "noticeNote": "Note on notice",
+      "noticeHint": "Give both periods, or leave both periods and the note empty for none.",
+      "noticeLine": "employer {employer} · worker {employee}",
+      "noticeNone": "No notice periods",
+      "unitLabel": "Unit",
+      "unit": {
+        "Weeks": "weeks",
+        "Months": "months"
+      },
+      "period": {
+        "Weeks": "{count, plural, one {# week} other {# weeks}}",
+        "Months": "{count, plural, one {# month} other {# months}}"
+      },
+      "terminateBodyPermanent": "This contract has no end date; cover ends now. The contract is kept and marked as ended early — it is not deleted, and this is recorded in the audit log. The subject loses access to anything that requires active cover."
     },
     "backToOwnerDocs": "Back to owner documents",
     "ownerListTitle": "Owner documents",
@@ -445,7 +479,9 @@
       "endsToday": "Ends today",
       "expired": "Expired",
       "endedEarly": "Ended early",
-      "awaitingSignature": "Awaiting signature"
+      "awaitingSignature": "Awaiting signature",
+      "noEnd": "no end date",
+      "permanent": "Permanent"
     }
   },
   "nav": {

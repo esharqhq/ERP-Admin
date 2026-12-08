@@ -1,4 +1,10 @@
 import type { ContractPhase } from "@/lib/types/onboarding.types";
+import {
+  termBlocker,
+  type ContractFormValues,
+  type ContractVariant,
+  type TermBlocker,
+} from "@/lib/contracts/term";
 
 /**
  * Why the two authoring actions are refused — or `null` when they are allowed.
@@ -13,31 +19,28 @@ import type { ContractPhase } from "@/lib/types/onboarding.types";
  * Ordered, not combined: only the first thing standing in the way is reported,
  * because that is the only one the admin can act on next.
  */
-export type SaveDraftBlocker = "locked" | "periodMissing" | "periodBackwards";
+export type SaveDraftBlocker = "locked" | TermBlocker;
 export type SendBlocker = "locked" | "needsDraft";
 
 /**
- * `from`/`to` are the raw `<input type="date">` values (`YYYY-MM-DD`, `""` when
- * empty), compared as strings — that format sorts lexicographically, and parsing
- * them into `Date` here would only reintroduce the timezone question that
- * `toUtcIso` already answers at the point of sending.
+ * The account-level refusal first, then whatever the form itself is missing
+ * (`termBlocker` in `lib/contracts/term.ts`): the term choice, the dates a
+ * fixed term needs, and on the worker side a probation and notice the server
+ * would refuse.
  *
- * A same-day period is **allowed**. The old inline check demanded `from < to`,
- * which refused it; but the body sends `eligibleTo` at `23:59:59`, so `from ===
- * to` is a real 24-hour period on the wire rather than an empty one. Refusing it
- * client-side was a silent, wrong "no".
+ * A same-day fixed period is **allowed**: the body sends `eligibleTo` at
+ * `23:59:59`, so `from === to` is a real 24-hour period on the wire. A
+ * permanent term needs only the start.
  */
 export function saveDraftBlocker(
   canAuthor: boolean,
-  from: string,
-  to: string,
+  values: ContractFormValues,
+  variant: ContractVariant,
 ): SaveDraftBlocker | null {
-  // The account-level refusal comes first: someone who cannot author at all is
-  // not helped by being told which date is missing.
+  // Someone who cannot author at all is not helped by being told which date
+  // is missing.
   if (!canAuthor) return "locked";
-  if (!from || !to) return "periodMissing";
-  if (to < from) return "periodBackwards";
-  return null;
+  return termBlocker(values, variant);
 }
 
 /**

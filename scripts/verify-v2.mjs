@@ -37,6 +37,9 @@ const EXPECTED_ENUMS = {
   // (2026-09-17) and ·5 added `Rejected` (2026-09-21). A seventh value turns this
   // red, which is the point: every day-state consumer must learn it first.
   TaskStatus:          ["Pending", "CheckedIn", "InReview", "Done", "Cancelled", "Rejected"],
+  // contract-lifecycle.md §7.8 (2026-12-01): the probation and notice units the
+  // contract form offers (`PERIOD_UNITS` in lib/contracts/term.ts).
+  ContractPeriodUnit:  ["Weeks", "Months"],
 };
 for (const [name, expected] of Object.entries(EXPECTED_ENUMS)) {
   const live = S[name]?.enum;
@@ -125,12 +128,25 @@ const EXPECTED_FIELDS = {
   AdminOwnerContractDto: ["id", "eligibleFrom", "eligibleTo", "fileName", "fileUrl", "isActive",
     "createdAt", "status", "phase", "sentAt", "signedAt", "documentUrl", "previewUrl",
     "ownerProfileId", "ownerUserId", "ownerFullName", "ownerEmail",
-    "revisionReason", "revisionRequestedAt", "renewalStartsAt"],
+    "revisionReason", "revisionRequestedAt", "renewalStartsAt", "isPermanent"],
+  // §7.8 (2026-12-01): a term with no end, and the worker's probation and notice
+  // (lib/contracts/term.ts). `probation`/`notice` may be null despite Swagger.
   AdminWorkerContractDto: ["id", "status", "phase", "previewUrl", "documentUrl",
-    "workerId", "workerFullName", "workerEmail", "renewalStartsAt"],
+    "workerId", "workerFullName", "workerEmail", "renewalStartsAt",
+    "eligibleFrom", "eligibleTo", "isPermanent", "probation", "notice"],
+  WorkerProbationDto: ["length", "unit", "lastDay"],
+  WorkerNoticeDto: ["employer", "employee", "note"],
+  ContractPeriodDto: ["length", "unit"],
   CreateOwnerContractRequest: ["eligibleFrom", "eligibleTo", "fileName", "fileUrl",
-    "generalTerms", "extraClauses"],
-  CreateWorkerContractRequest: ["eligibleFrom", "eligibleTo", "fileName", "fileUrl"],
+    "generalTerms", "extraClauses", "isPermanent"],
+  UpdateOwnerContractDraftRequest: ["eligibleFrom", "eligibleTo", "fileName", "fileUrl",
+    "generalTerms", "extraClauses", "isPermanent"],
+  CreateWorkerContractRequest: ["eligibleFrom", "eligibleTo", "fileName", "fileUrl",
+    "isPermanent", "probation", "notice"],
+  UpdateWorkerContractDraftRequest: ["eligibleFrom", "eligibleTo", "fileName", "fileUrl",
+    "isPermanent", "probation", "notice", "clearNotice"],
+  ContractPeriodRequest: ["length", "unit"],
+  WorkerNoticeRequest: ["employer", "employee", "note"],
   // F-02c reshaped these and this gate did not notice, because nothing property-
   // shaped was ever listed here. `category` is the field that replaced `type`;
   // `roomCount`/`areaSqm` are the new ones the table renders.
@@ -378,6 +394,7 @@ const REQUIRED = {
     "contractAlreadyInactive", "contractNotFound", "gateOnboardingIncomplete",
     "gateContractExpired", "gateContractNotYetActive", "gateContractExpiringImminently",
     "taskDateBeyondContract", "workerContractEndsBeforeTask",
+    "contractTemplateOutdated", "invalidProbation", "invalidNoticePeriod", "noticeNoteTooLong",
     // `propertyDocsNotApproved` was asserted here until 2026-08-11. The backend
     // deleted that error code — and the whole property-document feature — on
     // 2026-08-07, so this check was demanding a message for a code that can

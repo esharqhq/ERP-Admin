@@ -139,6 +139,20 @@ describe("derivePropertyAttention", () => {
     expect(s.flags[0].blocking).toBe(true);
   });
 
+  it("says nothing about a permanent owner contract — no end to warn of", () => {
+    const s = derivePropertyAttention(
+      input({
+        media: [{ createdAt: "2026-08-30T00:00:00Z" }] as never,
+        cover: {
+          canRead: true,
+          isPending: false,
+          cover: { from: "2025-01-01", to: null, phase: "InForce" },
+        },
+      }),
+    );
+    expect(s.flags).toEqual([]);
+  });
+
   it("says nothing about cover that is comfortably in force", () => {
     const s = derivePropertyAttention(
       input({

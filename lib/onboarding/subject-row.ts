@@ -73,7 +73,12 @@ export interface SubjectRow {
 
 export interface SubjectCover {
   from: string;
-  to: string;
+  /**
+   * `null` is a contract with no end date (`contract-lifecycle.md` §7.8). It is
+   * not "running": a permanent contract an admin ended keeps `null` too, so the
+   * phase decides that.
+   */
+  to: string | null;
   phase: ContractPhase;
 }
 
@@ -146,6 +151,9 @@ function governs(a: SubjectCover, b: SubjectCover): SubjectCover {
   const rb = PHASE_RANK[b.phase] ?? 99;
   if (ra !== rb) return ra < rb ? a : b;
   // Same phase (two ended rows, say) — the one running latest is the relevant one.
+  // No end date runs later than any date.
+  if (a.to === null) return a;
+  if (b.to === null) return b;
   return a.to >= b.to ? a : b;
 }
 
@@ -225,8 +233,11 @@ export const WARN_DAYS = 30;
 export const CRITICAL_DAYS = 7;
 
 export interface CoverPresentation {
-  /** Whole days until the period ends. Negative once past. */
-  daysLeft: number;
+  /**
+   * Whole days until the period ends. Negative once past. `null` when it has no
+   * end date — never 0, which would read as "ends today" in red.
+   */
+  daysLeft: number | null;
   /**
    * Whole days until the period *begins*, or 0 once it has. A signed renewal that
    * starts next month is `Scheduled`, and without this the row is indistinguishable
@@ -265,14 +276,15 @@ export function coverPresentation(
   // as "starts in 1 day" from 00:01 onwards, and every end date was a day too far
   // away. Differencing two day-starts gives exact whole days with no rounding.
   const from = startOfDay(Date.parse(cover.from));
-  const to = startOfDay(Date.parse(cover.to));
+  const to = cover.to === null ? Number.NaN : startOfDay(Date.parse(cover.to));
   const pending = cover.phase === "Draft" || cover.phase === "Sent";
   const ended =
     cover.phase === "Expired" ||
     cover.phase === "Lapsed" ||
     cover.phase === "Terminated";
 
-  const daysLeft = Number.isNaN(to) ? 0 : Math.round((to - today) / DAY_MS);
+  const daysLeft =
+    cover.to === null ? null : Number.isNaN(to) ? 0 : Math.round((to - today) / DAY_MS);
   const daysUntilStart =
     Number.isNaN(from) || ended
       ? 0
@@ -286,7 +298,7 @@ export function coverPresentation(
       ? "muted"
       : ended
         ? "critical"
-        : pending
+        : pending || daysLeft === null
           ? "muted"
           : daysLeft <= CRITICAL_DAYS
             ? "critical"
@@ -303,7 +315,9 @@ export function coverPresentation(
     // that need an operator's attention carry words — plus any row whose dates
     // would otherwise be read as covering today when they do not.
     annotate:
-      ended || daysUntilStart > 0 || (!pending && daysLeft <= WARN_DAYS),
+      ended ||
+      daysUntilStart > 0 ||
+      (!pending && daysLeft !== null && daysLeft <= WARN_DAYS),
   };
 }
 
@@ -339,6 +353,7 @@ export function coverNoteKey(
   if (cover.pending) return { key: "cover.awaitingSignature" };
   if (cover.daysUntilStart > 0)
     return { key: "cover.startsIn", values: { days: cover.daysUntilStart } };
+  if (cover.daysLeft === null) return { key: "cover.permanent" };
   if (cover.daysLeft < 0) return { key: "cover.expired" };
   if (cover.daysLeft === 0) return { key: "cover.endsToday" };
   return { key: "cover.daysLeft", values: { days: cover.daysLeft } };

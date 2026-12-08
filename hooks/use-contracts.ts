@@ -21,6 +21,7 @@ import type {
   ContractType,
   CreateOwnerContractRequest,
   CreateWorkerContractRequest,
+  UpdateWorkerContractDraftRequest,
 } from "@/lib/types/contract.types";
 
 const OWNER_KEY = ["owner-contracts"] as const;
@@ -224,7 +225,7 @@ export function useUpdateWorkerContractDraft() {
       body,
     }: {
       contractId: string;
-      body: CreateWorkerContractRequest;
+      body: UpdateWorkerContractDraftRequest;
     }) => contractService.updateWorkerDraft(contractId, body),
     onSuccess: () => qc.invalidateQueries({ queryKey: WORKER_KEY }),
   });

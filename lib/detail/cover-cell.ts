@@ -37,6 +37,8 @@ export interface CoverCopy {
   /** `docsWorkspace`-relative note: "34 days left", "Starts in 5 days"… */
   note: (note: CoverNote) => string;
   formatDate: (iso: string | null) => string;
+  /** The end of a contract with no end date: "No end date". */
+  noEnd: () => string;
 }
 
 /** The DS's two rungs, from the file that owns them. */
@@ -85,7 +87,8 @@ export function describeCover(
   if (!query.cover)
     return { value: copy.none(), tone: "neutral", progress: null };
 
-  const value = `${copy.formatDate(query.cover.from)} – ${copy.formatDate(query.cover.to)}`;
+  const end = query.cover.to === null ? copy.noEnd() : copy.formatDate(query.cover.to);
+  const value = `${copy.formatDate(query.cover.from)} – ${end}`;
 
   // No clock yet (server snapshot) — the dates are still true, the countdown is
   // not, so the period renders without one rather than not at all.
@@ -106,6 +109,8 @@ export function describeCover(
  * a shape.
  */
 function elapsedShare(cover: SubjectCover, today: number): number | null {
+  // A period with no end has no share to draw.
+  if (cover.to === null) return null;
   const from = Date.parse(cover.from);
   const to = Date.parse(cover.to);
   if (Number.isNaN(from) || Number.isNaN(to) || to <= from) return null;
