@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -316,8 +316,9 @@ function BaseDialog({ data, dayName, pending, error, onClose, onSubmit }: Props)
   const [draft, setDraft] = useState(() => baseDraftFrom(data));
   const form = useDialogForm(error);
 
+  const locale = useLocale();
   const skipped = baseSkippedDays(data, draft);
-  const listFormat = new Intl.ListFormat(undefined, { type: "conjunction" });
+  const listFormat = new Intl.ListFormat(locale, { type: "conjunction" });
 
   return (
     <Shell

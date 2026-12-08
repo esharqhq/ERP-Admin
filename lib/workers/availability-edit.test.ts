@@ -218,11 +218,10 @@ describe("buildDayEdit", () => {
     });
   });
 
-  it("re-saving an unchanged Base day pins it, so it is sent", () => {
-    expect(buildDayEdit(tuesday, { ...dayDraftFrom(tuesday), reason: "pin" }).kind).toBe("ok");
-  });
-
-  it("is nothing for an unchanged day that is already the admin's", () => {
+  it("is nothing for an unchanged day, whoever set it (no pin, no push)", () => {
+    expect(buildDayEdit(tuesday, { ...dayDraftFrom(tuesday), reason: "pin" })).toEqual({
+      kind: "nothing",
+    });
     const admin = { ...tuesday, source: "Admin" as const };
     expect(buildDayEdit(admin, dayDraftFrom(admin))).toEqual({ kind: "nothing" });
   });

@@ -259,9 +259,9 @@ export function dayDraftFrom(day: AvailabilityDayDto | undefined): DayDraft {
 
 /**
  * A day turned off sends no hours and no times (§3.1: either is refused); a day
- * turned on needs its hours, the window stays optional. Saving makes the day
- * hand-set (`source: "Admin"`), so an unchanged day is `nothing` only when it is
- * already the admin's — re-saving a `Base` day as it is would pin it.
+ * turned on needs its hours, the window stays optional. An unchanged day is
+ * `nothing`, whoever set it: re-saving a `Base` day as it is would pin it to the
+ * admin and push the worker about a change that did not happen.
  */
 export function buildDayEdit(
   stored: AvailabilityDayDto | undefined,
@@ -294,7 +294,7 @@ export function buildDayEdit(
   const others = Object.keys(problems).filter((k) => k !== "reason");
   if (
     others.length === 0 &&
-    stored?.source === "Admin" &&
+    stored &&
     stored.isAvailable === body.isAvailable &&
     (stored.hours ?? null) === body.hours &&
     (stored.startTime ?? null) === body.startTime &&

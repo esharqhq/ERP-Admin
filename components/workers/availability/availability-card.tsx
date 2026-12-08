@@ -103,12 +103,7 @@ export function AvailabilityCard({
     setEditError(null);
     write.mutate(w, {
       onSuccess: () => setDialog(null),
-      onError: (err) => {
-        const mapped = mapError(err);
-        setEditError(mapped);
-        // The date is already gone: the refreshed list says so.
-        if (getApiErrorCode(err) === "availability_exception_not_found") write.reset();
-      },
+      onError: (err) => setEditError(mapError(err)),
     });
   }
 

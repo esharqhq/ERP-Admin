@@ -83,7 +83,10 @@ export function useAvailabilityWrite(workerId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (w: AvailabilityWrite) => send(workerId, w),
-    onSuccess: () => {
+    // Settled, not success: a refusal can mean the list moved under the admin (a
+    // date already removed), and a 500 can follow a committed write — either way the
+    // card must show what the server now holds.
+    onSettled: () => {
       qc.invalidateQueries({ queryKey: ["worker-availability", workerId] });
       // Every admin write is audited; the shifts card's Log tab reads those rows.
       qc.invalidateQueries({ queryKey: ["audit-log", { targetId: workerId }] });
