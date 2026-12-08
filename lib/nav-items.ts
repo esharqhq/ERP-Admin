@@ -187,6 +187,9 @@ const EXTRA_ROUTE_GATES: { path: string; permission?: string; anyOf?: string[] }
   // managing them, so either write grant opens them; one grant alone must not.
   { path: "/dashboard/settings/professions",         anyOf: ["profession:create", "profession:update"] },
   { path: "/dashboard/settings/property-categories", anyOf: ["property_category:create", "property_category:update"] },
+  // Same shape: GET /api/nationalities is open to any signed-in caller, and the
+  // page manages the list (worker-personal-details §3.2).
+  { path: "/dashboard/settings/nationalities",       anyOf: ["nationality:create", "nationality:update"] },
 ]
 
 /**

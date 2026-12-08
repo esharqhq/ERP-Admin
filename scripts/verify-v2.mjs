@@ -177,6 +177,10 @@ const EXPECTED_FIELDS = {
   ProfessionDto: ["id", "code", "nameDe", "nameEn", "description", "isActive", "color"],
   CreateProfessionDto: ["code", "nameDe", "nameEn", "description", "color"],
   UpdateProfessionDto: ["nameDe", "nameEn", "description", "isActive", "color"],
+  // worker-personal-details §3 (2026-11-25): the nationality list.
+  NationalityDto: ["id", "code", "nameDe", "nameEn", "isActive"],
+  CreateNationalityDto: ["code", "nameDe", "nameEn"],
+  UpdateNationalityDto: ["nameDe", "nameEn", "isActive"],
   // 2026-11-19/20 (f-06-a §5.1, §9.5): `origin` decides whether `adminNote` is a
   // grant's reason (`adminNoteLabelKey`) — a rename would show a worker's stale
   // question as one. The bulk grant backs the profession dialog's worker list.
@@ -350,6 +354,10 @@ for (const [route, method] of [
   // never have surfaced them.
   ["/api/admin/workers/{id}/restore", "post"],
   ["/api/owners/{id}/restore", "post"],
+  // worker-personal-details §3 (2026-11-25) — the nationality list screen.
+  ["/api/nationalities", "get"],
+  ["/api/nationalities", "post"],
+  ["/api/nationalities/{id}", "put"],
 ]) {
   if (swagger.paths[route]?.[method]) ok(`route ${method.toUpperCase()} ${route}`);
   else bad(`route ${method.toUpperCase()} ${route} missing`);

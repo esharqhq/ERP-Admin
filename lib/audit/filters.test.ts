@@ -43,6 +43,7 @@ const MEMBERS = new Set([
   "TaskSupervisorOverridden", "TaskSupervisorHandoverNominated",
   "TaskSupervisorHandoverAccepted", "TaskAutoCancelled", "TaskAutoAccepted",
   "TaskForceClosed", "TaskComplaintDecided", "TaskComplaintEscalated",
+  "NationalityCreated", "NationalityUpdated", "WorkerProfessionGranted",
 ]);
 
 /** The local calendar parts and clock of an ISO instant — TZ-independent to assert on. */

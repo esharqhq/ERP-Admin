@@ -506,6 +506,7 @@
     "skillRequests": "Berufsanträge",
     "contracts": "Verträge",
     "professions": "Berufe",
+    "nationalities": "Staatsangehörigkeiten",
     "support": "Support",
     "auditLog": "Prüfprotokoll",
     "admins": "Administratoren",
@@ -2959,6 +2960,64 @@
       "takeAwayReasonPlaceholder": "z. B. Irrtümlich vergeben — für diese Arbeit nicht qualifiziert"
     }
   },
+  "nationalities": {
+    "title": "Staatsangehörigkeiten",
+    "subtitle": "Die Liste, aus der eine Arbeitskraft ihre Staatsangehörigkeit wählt, auf Deutsch und Englisch. Sie ist anfangs leer: Bis hier Einträge angelegt sind, hat eine Arbeitskraft nichts zur Auswahl.",
+    "list": "Staatsangehörigkeiten",
+    "new": "Neue Staatsangehörigkeit",
+    "searchPlaceholder": "Name oder Code suchen",
+    "emptyTitle": "Noch keine Staatsangehörigkeiten",
+    "emptyBody": "Arbeitskräfte können erst eine Staatsangehörigkeit wählen, wenn eine angelegt ist.",
+    "columns": {
+      "name": "Name",
+      "code": "Code",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "filters": {
+      "status": "Status"
+    },
+    "form": {
+      "createTitle": "Staatsangehörigkeit anlegen",
+      "editTitle": "Staatsangehörigkeit umbenennen",
+      "create": "Anlegen",
+      "code": "Code",
+      "codeHint": "Zwei oder drei Buchstaben, wo vorhanden der ISO-Ländercode (AT). Er kann später nicht mehr geändert werden.",
+      "codeImmutable": "Der Code kann nicht geändert werden.",
+      "codePlaceholder": "z. B. AT",
+      "nameDe": "Deutscher Name",
+      "nameEn": "Englischer Name",
+      "nameDePlaceholder": "z. B. Österreich",
+      "nameEnPlaceholder": "z. B. Austria",
+      "problems": {
+        "codeInvalid": "Zwei oder drei Buchstaben A–Z verwenden.",
+        "required": "Pflichtfeld.",
+        "tooLong": "Höchstens 100 Zeichen."
+      }
+    },
+    "deactivate": {
+      "action": "Deaktivieren",
+      "title": "Staatsangehörigkeit deaktivieren",
+      "confirm": "{name} verschwindet aus der Auswahl der Arbeitskräfte und kann ab jetzt nicht mehr gewählt werden. Wer sie bereits gewählt hat, behält sie; eine Reaktivierung stellt sie unverändert wieder her."
+    },
+    "activate": {
+      "action": "Reaktivieren",
+      "title": "Staatsangehörigkeit reaktivieren",
+      "confirm": "{name} erscheint wieder in der Auswahl der Arbeitskräfte."
+    },
+    "errors": {
+      "invalidCode": "Der Code muss aus zwei oder drei Buchstaben A–Z bestehen.",
+      "codeExists": "Eine Staatsangehörigkeit mit diesem Code existiert bereits, eventuell deaktiviert. Reaktivieren Sie stattdessen diese.",
+      "notFound": "Diese Staatsangehörigkeit existiert nicht mehr. Laden Sie die Liste neu.",
+      "forbidden": "Sie haben keine Berechtigung, Staatsangehörigkeiten zu ändern.",
+      "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "toggleGeneric": "Status konnte nicht geändert werden. Bitte erneut versuchen."
+    }
+  },
   "skillRequests": {
     "title": "Berufsanträge",
     "subtitle": "Mitarbeiter, die einen Beruf über den bei der Registrierung zugewiesenen hinaus beantragen. Genehmigen, ablehnen oder Informationen anfordern.",
@@ -3228,7 +3287,10 @@
       "WORKER_LEAVE_REQUEST_REJECTED": "hat einen Urlaubsantrag abgelehnt",
       "WORKER_TASK_RATED": "hat die Aufgabe eines Mitarbeiters bewertet",
       "WORKER_TASK_ASSIGNED": "hat einen Mitarbeiter einem Tag zugewiesen",
-      "TASK_GROUP_CREATED_BY_ADMIN": "hat einen Auftrag erstellt"
+      "TASK_GROUP_CREATED_BY_ADMIN": "hat einen Auftrag erstellt",
+      "NATIONALITY_CREATED": "hat eine Staatsangehörigkeit angelegt",
+      "NATIONALITY_UPDATED": "hat eine Staatsangehörigkeit geändert",
+      "WORKER_PROFESSION_GRANTED": "hat einer Arbeitskraft eine Fähigkeit gegeben"
     },
     "details": {
       "overrode": "Übergangen: {list}",
@@ -3962,7 +4024,7 @@
         "WorkerRejected": "Mitarbeiter abgelehnt",
         "WorkerDeactivated": "Mitarbeiter deaktiviert",
         "OwnerDeactivated": "Eigentümer deaktiviert",
-        "OwnerProfileModified": "Rechtsname durch Admin korrigiert",
+        "OwnerProfileModified": "Rechtliche Angaben durch Admin korrigiert",
         "WorkerProfileModified": "Profil durch Admin korrigiert",
         "WorkerAvailabilityModified": "Dienstplan durch Admin geändert",
         "ContractSent": "Vertrag zur Unterschrift gesendet",

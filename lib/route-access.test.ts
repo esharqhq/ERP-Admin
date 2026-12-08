@@ -75,6 +75,19 @@ describe("resolveRouteGate", () => {
       kind: "allow",
     });
   });
+
+  it("opens the nationality list to either write grant, and to nobody else", () => {
+    // GET /api/nationalities serves any signed-in caller; the page is for managing it.
+    expect(resolveRouteGate("/dashboard/settings/nationalities")).toEqual({
+      anyOf: ["nationality:create", "nationality:update"],
+    });
+    expect(
+      routeAccess("/dashboard/settings/nationalities", new Set(["nationality:create"]), "server"),
+    ).toEqual({ kind: "allow" });
+    expect(
+      routeAccess("/dashboard/settings/nationalities", new Set(["worker:read"]), "server").kind,
+    ).toBe("deny");
+  });
 });
 
 describe("routeAccess", () => {

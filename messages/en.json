@@ -506,6 +506,7 @@
     "skillRequests": "Profession Requests",
     "contracts": "Contracts",
     "professions": "Professions",
+    "nationalities": "Nationalities",
     "support": "Support",
     "auditLog": "Audit Log",
     "admins": "Admins",
@@ -2959,6 +2960,64 @@
       "takeAwayReasonPlaceholder": "e.g. Given in error — not qualified for this work"
     }
   },
+  "nationalities": {
+    "title": "Nationalities",
+    "subtitle": "The list a worker picks their nationality from, in German and English. It starts empty: until entries are added here, a worker has nothing to choose.",
+    "list": "Nationalities",
+    "new": "New nationality",
+    "searchPlaceholder": "Search name or code",
+    "emptyTitle": "No nationalities yet",
+    "emptyBody": "Workers can't choose a nationality until one is added.",
+    "columns": {
+      "name": "Name",
+      "code": "Code",
+      "status": "State",
+      "actions": "Actions"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "filters": {
+      "status": "State"
+    },
+    "form": {
+      "createTitle": "Add a nationality",
+      "editTitle": "Rename the nationality",
+      "create": "Add",
+      "code": "Code",
+      "codeHint": "Two or three letters, the ISO country code where one exists (AT). It can never be changed after.",
+      "codeImmutable": "The code can't be changed.",
+      "codePlaceholder": "e.g. AT",
+      "nameDe": "German name",
+      "nameEn": "English name",
+      "nameDePlaceholder": "e.g. Österreich",
+      "nameEnPlaceholder": "e.g. Austria",
+      "problems": {
+        "codeInvalid": "Use two or three letters A–Z.",
+        "required": "Required.",
+        "tooLong": "At most 100 characters."
+      }
+    },
+    "deactivate": {
+      "action": "Deactivate",
+      "title": "Deactivate this nationality",
+      "confirm": "{name} leaves the worker's picker, so nobody can choose it from now on. Workers who already chose it keep it, and reactivating brings it back unchanged."
+    },
+    "activate": {
+      "action": "Reactivate",
+      "title": "Reactivate this nationality",
+      "confirm": "{name} goes back into the worker's picker."
+    },
+    "errors": {
+      "invalidCode": "The code must be two or three letters A–Z.",
+      "codeExists": "A nationality with this code exists already, perhaps deactivated. Reactivate that one instead.",
+      "notFound": "This nationality no longer exists. Reload the list.",
+      "forbidden": "You do not have permission to change nationalities.",
+      "generic": "Could not save. Please try again.",
+      "toggleGeneric": "Could not change the state. Please try again."
+    }
+  },
   "skillRequests": {
     "title": "Profession Requests",
     "subtitle": "Workers asking for a profession beyond the one registration gave them. Approve, reject, or ask for more information.",
@@ -3228,7 +3287,10 @@
       "WORKER_LEAVE_REQUEST_REJECTED": "rejected a leave request",
       "WORKER_TASK_RATED": "rated a worker's task",
       "WORKER_TASK_ASSIGNED": "assigned a worker to a day",
-      "TASK_GROUP_CREATED_BY_ADMIN": "created an order"
+      "TASK_GROUP_CREATED_BY_ADMIN": "created an order",
+      "NATIONALITY_CREATED": "added a nationality",
+      "NATIONALITY_UPDATED": "changed a nationality",
+      "WORKER_PROFESSION_GRANTED": "gave a worker a skill"
     },
     "details": {
       "overrode": "Overrode: {list}",
@@ -3962,7 +4024,7 @@
         "WorkerRejected": "Worker rejected",
         "WorkerDeactivated": "Worker deactivated",
         "OwnerDeactivated": "Owner deactivated",
-        "OwnerProfileModified": "Legal name corrected by an admin",
+        "OwnerProfileModified": "Legal details corrected by an admin",
         "WorkerProfileModified": "Profile corrected by an admin",
         "WorkerAvailabilityModified": "Schedule changed by an admin",
         "ContractSent": "Contract sent for signature",

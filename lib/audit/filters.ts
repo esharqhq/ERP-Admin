@@ -34,6 +34,8 @@ export const AUDIT_FILTER_ACTIONS = [
   "WORKER_TASK_RATED",
   // F-07 ·9a/·9b and ·10 — the rows whose metadata the list reads out.
   "WORKER_TASK_ASSIGNED", "TASK_GROUP_CREATED_BY_ADMIN",
+  // worker-personal-details §3.2 (2026-11-25) and the admin's skill grant.
+  "NATIONALITY_CREATED", "NATIONALITY_UPDATED", "WORKER_PROFESSION_GRANTED",
 ] as const;
 
 /**
