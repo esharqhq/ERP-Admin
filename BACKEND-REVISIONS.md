@@ -376,8 +376,12 @@ four personal-details codes, `404` only for `worker_not_found`).
 Commit `7847e30`. `tsc`, the full suite (1943), lint (the one older warning), `verify:api` green. **Seen in a
 browser:** the card on a demo worker (`[DEMO] Piotr Nowak`) beside the shifts card; the dialog pre-filled with
 Germany/Berlin and the stored date; a save with nothing changed says so; `1999-02-30` and an emptied number refused
-beside their fields with no request sent; the nationality picker listing the five entries. **Not seen:** a real
-save — it writes a production worker's record and a permanent audit row; asked of the user.
+beside their fields with no request sent; the nationality picker listing the five entries. **Seen live (the user
+approved it):** Piotr Nowak's date of birth `1999-02-27` → `1999-02-28` → back. Both `PUT`s answered `200`; the card
+took the answer with no follow-up `GET`; each audit row's `changedFields` holds `dateOfBirth` alone, with old and new
+values, and the reason. The first save's Log tab did not refresh because that page was loaded before `7466c68`; on
+the revert, after a reload, the Log refetched at once and showed the row. Two permanent audit rows remain.
+**Not seen:** a server refusal (the client checks catch the ones it can reach), a nationality or number save.
 
 ### 2026-12-08 — Settings: the nationality list (D3, part)
 
