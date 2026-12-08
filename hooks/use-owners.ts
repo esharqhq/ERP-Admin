@@ -279,6 +279,11 @@ export function useUpdateOwner(ownerUserId: string) {
             }
           : prev,
       );
+      // The docs workspace reads the same name and company under
+      // `["kyc", "profile", ownerProfileId]`, and the queue under `["kyc"]`;
+      // with a one-minute staleTime a remount would show the old company there,
+      // the very page the "recall, correct, resend" note sends the admin to.
+      qc.invalidateQueries({ queryKey: ["kyc"] });
     },
   });
 }

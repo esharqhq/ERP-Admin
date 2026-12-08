@@ -1167,7 +1167,7 @@
           "tooLong": "A field is longer than allowed.",
           "dateRequired": "This legal form needs a registration date.",
           "invalidType": "This legal form isn't accepted.",
-          "outForSignature": "A contract is waiting for this owner's signature. Recall it in Documents, correct the company, then send it again.",
+          "outForSignature": "A contract is waiting for this owner's signature, so nothing was saved. Recall it in Documents, correct the company, then send it again.",
           "noCompany": "This owner has no company to correct."
         }
       }

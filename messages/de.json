@@ -1167,7 +1167,7 @@
           "tooLong": "Ein Feld ist länger als erlaubt.",
           "dateRequired": "Diese Rechtsform braucht ein Eintragungsdatum.",
           "invalidType": "Diese Rechtsform wird nicht akzeptiert.",
-          "outForSignature": "Ein Vertrag wartet auf die Unterschrift dieses Eigentümers. Ziehen Sie ihn unter Dokumente zurück, korrigieren Sie die Firma und senden Sie ihn erneut.",
+          "outForSignature": "Ein Vertrag wartet auf die Unterschrift dieses Eigentümers, daher wurde nichts gespeichert. Ziehen Sie ihn unter Dokumente zurück, korrigieren Sie die Firma und senden Sie ihn erneut.",
           "noCompany": "Dieser Eigentümer hat keine Firma zum Korrigieren."
         }
       }
