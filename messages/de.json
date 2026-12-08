@@ -2293,7 +2293,9 @@
         "empty": "Das Team hat keine Fotos hochgeladen.",
         "emptyOpen": "Noch keine Fotos — das Team lädt sie während der Arbeit hoch.",
         "error": "Die Fotos des Teams konnten nicht geladen werden.",
-        "retry": "Erneut versuchen"
+        "retry": "Erneut versuchen",
+        "notFound": "Diesen Einsatztag gibt es nicht mehr, daher gibt es keine Fotos.",
+        "forbidden": "Sie haben keinen Zugriff mehr auf die Fotos des Teams."
       },
       "workers": "Kräfte",
       "openCount": "{count} offen",

@@ -2293,7 +2293,9 @@
         "empty": "The team uploaded no photos.",
         "emptyOpen": "No photos yet — the team adds them while working.",
         "error": "The team's photos could not be loaded.",
-        "retry": "Try again"
+        "retry": "Try again",
+        "notFound": "This day no longer exists, so it has no photos to show.",
+        "forbidden": "You no longer have access to the team's photos."
       },
       "workers": "Workers",
       "openCount": "{count} open",

@@ -1,3 +1,5 @@
+import { getApiErrorCode } from "@/lib/http/api-error";
+import { isPermissionDenied } from "@/lib/onboarding/errors";
 import { normalizeStatus, type TaskItemDto, type TaskMediaListItem } from "@/lib/types/task.types";
 import { canonicalTaskStatus } from "@/lib/tasks/status-vocab";
 
@@ -66,4 +68,26 @@ export function groupDayMedia(items: readonly TaskMediaListItem[]): DayMediaGrou
     key,
     items: [...(byKey.get(key) ?? [])].sort((a, b) => a.uploadedAt.localeCompare(b.uploadedAt)),
   }));
+}
+
+export type DayMediaErrorKind = "notFound" | "forbidden" | "generic";
+
+/**
+ * Why the photos did not load (§5e, "Read"):
+ * - `notFound`: the day is gone. An admin gets `404 { error: "task_not_found" }`
+ *   (owners and workers get an empty 403 instead; that is not us).
+ * - `forbidden`: an empty-bodied 403, so the grant was withdrawn after the
+ *   permissions this page rendered with.
+ * - `generic`: anything else, worth a retry.
+ * Only `generic` offers "Try again": the other two answers will not change.
+ */
+export function dayMediaErrorKind(err: unknown): DayMediaErrorKind {
+  if (isPermissionDenied(err)) return "forbidden";
+  if (getApiErrorCode(err) === "task_not_found") return "notFound";
+  return "generic";
+}
+
+/** TanStack `retry`: one silent retry for a generic failure, none for an answer that will not change. */
+export function retriesDayMedia(failureCount: number, err: unknown): boolean {
+  return failureCount < 1 && dayMediaErrorKind(err) === "generic";
 }

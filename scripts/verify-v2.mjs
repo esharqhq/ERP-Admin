@@ -253,6 +253,10 @@ const EXPECTED_FIELDS = {
   // `lib/audit/metadata.ts` (F-07 ·9a/·9b overrides, ·10 clone source).
   AuditLogEntryDto: ["id", "actorId", "actorType", "action", "targetEntity", "targetId",
     "metadata", "createdAt"],
+  // Task Detail's team photos (task-lifecycle.md §5e). ⚠ Not `TaskMediaDto`: on this
+  // list the absolute URL rides in `storageKey`; a rename would blank every tile.
+  TaskMediaListItemDto: ["id", "type", "storageKey", "originalFileName", "mimeType",
+    "uploadedAt"],
 };
 for (const [name, fields] of Object.entries(EXPECTED_FIELDS)) {
   const live = S[name]?.properties;

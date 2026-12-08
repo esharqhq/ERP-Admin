@@ -1,12 +1,13 @@
 "use client";
 
+import { CalendarX2, ShieldOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PhotoGrid } from "@/components/complaints/photo-grid";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTaskMedia } from "@/hooks/use-complaints";
 import { useHasPermission } from "@/hooks/use-current-permissions";
-import { groupDayMedia, showsDayMedia } from "@/lib/tasks/detail/day-media";
+import { dayMediaErrorKind, groupDayMedia, showsDayMedia } from "@/lib/tasks/detail/day-media";
 import { canonicalTaskStatus } from "@/lib/tasks/status-vocab";
 import type { TaskItemDto } from "@/lib/types/task.types";
 
@@ -38,12 +39,7 @@ export function DayMedia({ task }: { task: TaskItemDto }) {
           ))}
         </div>
       ) : media.isError ? (
-        <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
-          {t("error")}
-          <Button variant="outline" size="sm" onClick={() => media.refetch()}>
-            {t("retry")}
-          </Button>
-        </div>
+        <DayMediaError kind={dayMediaErrorKind(media.error)} onRetry={() => media.refetch()} />
       ) : groups.length === 0 ? (
         <span className="text-[13px] text-muted-foreground">{open ? t("emptyOpen") : t("empty")}</span>
       ) : (
@@ -65,6 +61,37 @@ export function DayMedia({ task }: { task: TaskItemDto }) {
           </div>
         ))
       )}
+    </div>
+  );
+}
+
+/**
+ * A day that is gone or a grant that was withdrawn will answer the same again,
+ * so only the generic failure offers a retry.
+ */
+function DayMediaError({
+  kind,
+  onRetry,
+}: {
+  kind: ReturnType<typeof dayMediaErrorKind>;
+  onRetry: () => void;
+}) {
+  const t = useTranslations("tasks.detail.media");
+  if (kind === "generic") {
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+        {t("error")}
+        <Button variant="outline" size="sm" onClick={onRetry}>
+          {t("retry")}
+        </Button>
+      </div>
+    );
+  }
+  const Icon = kind === "notFound" ? CalendarX2 : ShieldOff;
+  return (
+    <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
+      <Icon className="size-4 shrink-0" aria-hidden />
+      {kind === "notFound" ? t("notFound") : t("forbidden")}
     </div>
   );
 }

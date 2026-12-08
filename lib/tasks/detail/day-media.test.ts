@@ -1,5 +1,11 @@
+import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
-import { groupDayMedia, showsDayMedia } from "@/lib/tasks/detail/day-media";
+import {
+  dayMediaErrorKind,
+  groupDayMedia,
+  retriesDayMedia,
+  showsDayMedia,
+} from "@/lib/tasks/detail/day-media";
 import type { TaskMediaListItem } from "@/lib/types/task.types";
 
 function media(over: Partial<TaskMediaListItem> = {}): TaskMediaListItem {
@@ -56,5 +62,38 @@ describe("groupDayMedia", () => {
   });
   it("no photos gives no groups", () => {
     expect(groupDayMedia([])).toEqual([]);
+  });
+});
+
+function axiosErr(status: number, data: unknown): AxiosError {
+  const e = new AxiosError("boom");
+  // @ts-expect-error minimal shape is all the parser reads
+  e.response = { status, data };
+  return e;
+}
+
+describe("dayMediaErrorKind", () => {
+  it("an unknown day is 404 task_not_found for an admin (§5e)", () => {
+    expect(dayMediaErrorKind(axiosErr(404, { error: "task_not_found" }))).toBe("notFound");
+  });
+  it("an empty-bodied 403 is permissions", () => {
+    expect(dayMediaErrorKind(axiosErr(403, ""))).toBe("forbidden");
+    expect(dayMediaErrorKind(axiosErr(403, undefined))).toBe("forbidden");
+  });
+  it("anything else is the generic, retryable error", () => {
+    expect(dayMediaErrorKind(axiosErr(500, ""))).toBe("generic");
+    expect(dayMediaErrorKind(axiosErr(404, ""))).toBe("generic");
+    expect(dayMediaErrorKind(new Error("network"))).toBe("generic");
+  });
+});
+
+describe("retriesDayMedia", () => {
+  it("retries a generic failure once", () => {
+    expect(retriesDayMedia(0, axiosErr(500, ""))).toBe(true);
+    expect(retriesDayMedia(1, axiosErr(500, ""))).toBe(false);
+  });
+  it("never retries an answer that will not change", () => {
+    expect(retriesDayMedia(0, axiosErr(404, { error: "task_not_found" }))).toBe(false);
+    expect(retriesDayMedia(0, axiosErr(403, ""))).toBe(false);
   });
 });

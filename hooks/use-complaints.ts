@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 import { invalidateTasks } from "@/hooks/use-tasks";
 import type { ComplaintQueueRow } from "@/lib/complaints/waiting";
+import { retriesDayMedia } from "@/lib/tasks/detail/day-media";
 import { taskService } from "@/lib/services/task.service";
 import type { DecideComplaintRequest, TaskItemDto } from "@/lib/types/task.types";
 
@@ -76,6 +77,7 @@ export function useTaskMedia(taskId: string, enabled: boolean) {
     queryKey: complaintKeys.media(taskId),
     queryFn: () => taskService.getTaskMedia(taskId),
     enabled,
+    retry: retriesDayMedia,
   });
 }
 
