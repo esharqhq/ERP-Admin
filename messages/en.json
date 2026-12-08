@@ -136,7 +136,7 @@
       "contractTemplateNotApproved": "The contract template has not been approved yet — no contract can be sent until it is.",
       "contractTemplateMissing": "The contract template setting is missing.",
       "invalidContractPeriod": "Check the contract period: give an end date or choose no end date, and an end date must be after the start and in the future.",
-      "contractPeriodOverlaps": "This period starts before the current contract ends.",
+      "contractPeriodOverlaps": "This start clashes with the current contract. After a fixed term, start when it ends; after a permanent contract, start later than its start and not in the past.",
       "contractPeriodGap": "This period starts more than a day after the current contract ends.",
       "noActiveContractToRenew": "There is no active contract to renew.",
       "invalidContractTransition": "This contract can no longer be changed in its current state.",
@@ -323,7 +323,8 @@
         "Weeks": "{count, plural, one {# week} other {# weeks}}",
         "Months": "{count, plural, one {# month} other {# months}}"
       },
-      "terminateBodyPermanent": "This contract has no end date; cover ends now. The contract is kept and marked as ended early — it is not deleted, and this is recorded in the audit log. The subject loses access to anything that requires active cover."
+      "terminateBodyPermanent": "This contract has no end date; cover ends now. The contract is kept and marked as ended early — it is not deleted, and this is recorded in the audit log. The subject loses access to anything that requires active cover.",
+      "renewNotePermanent": "Renewing writes a new contract that starts on the date you choose — later than this one's start, and not in the past. This contract ends then."
     },
     "backToOwnerDocs": "Back to owner documents",
     "ownerListTitle": "Owner documents",

@@ -6,6 +6,7 @@ import {
   defaultProbationFields,
   EMPTY_CONTRACT_FORM,
   isFirstContract,
+  newContractFields,
   parsePeriod,
   termBlocker,
   termFieldsFrom,
@@ -207,6 +208,18 @@ describe("the first-contract default", () => {
     expect(isFirstContract([{ signedAt: "2026-01-02T10:00:00Z" }])).toBe(false);
     expect(defaultProbationFields(true)).toEqual({ probationLength: "1", probationUnit: "Months" });
     expect(defaultProbationFields(false).probationLength).toBe("");
+  });
+});
+
+describe("newContractFields", () => {
+  it("clears the term and dates, so a renewal never inherits a permanent contract's start", () => {
+    const next = { ...form({ term: "permanent", eligibleFrom: "2025-01-01" }), ...newContractFields(false) };
+    expect(next).toMatchObject({ term: null, eligibleFrom: "", eligibleTo: "", probationLength: "" });
+    expect(termBlocker(next, "worker")).toBe("termMissing");
+  });
+
+  it("starts a first contract at the one-month probation", () => {
+    expect(newContractFields(true)).toMatchObject({ probationLength: "1", probationUnit: "Months" });
   });
 });
 

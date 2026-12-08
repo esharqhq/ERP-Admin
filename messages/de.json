@@ -136,7 +136,7 @@
       "contractTemplateNotApproved": "Die Vertragsvorlage ist noch nicht freigegeben — bis dahin kann kein Vertrag gesendet werden.",
       "contractTemplateMissing": "Die Einstellung für die Vertragsvorlage fehlt.",
       "invalidContractPeriod": "Prüfen Sie den Vertragszeitraum: Geben Sie ein Enddatum an oder wählen Sie unbefristet; ein Enddatum muss nach dem Beginn und in der Zukunft liegen.",
-      "contractPeriodOverlaps": "Dieser Zeitraum beginnt, bevor der laufende Vertrag endet.",
+      "contractPeriodOverlaps": "Dieser Beginn kollidiert mit dem laufenden Vertrag. Nach einer Befristung beginnt der neue Vertrag, wenn sie endet; nach einem unbefristeten Vertrag später als dessen Beginn und nicht in der Vergangenheit.",
       "contractPeriodGap": "Dieser Zeitraum beginnt mehr als einen Tag nach Ende des laufenden Vertrags.",
       "noActiveContractToRenew": "Es gibt keinen aktiven Vertrag zur Verlängerung.",
       "invalidContractTransition": "Dieser Vertrag kann in seinem aktuellen Status nicht mehr geändert werden.",
@@ -323,7 +323,8 @@
         "Weeks": "{count, plural, one {# Woche} other {# Wochen}}",
         "Months": "{count, plural, one {# Monat} other {# Monate}}"
       },
-      "terminateBodyPermanent": "Dieser Vertrag hat kein Enddatum; die Deckung endet jetzt. Der Vertrag bleibt erhalten und wird als vorzeitig beendet markiert — er wird nicht gelöscht, und der Vorgang wird im Audit-Log erfasst. Die betroffene Person verliert den Zugriff auf alles, was aktive Deckung erfordert."
+      "terminateBodyPermanent": "Dieser Vertrag hat kein Enddatum; die Deckung endet jetzt. Der Vertrag bleibt erhalten und wird als vorzeitig beendet markiert — er wird nicht gelöscht, und der Vorgang wird im Audit-Log erfasst. Die betroffene Person verliert den Zugriff auf alles, was aktive Deckung erfordert.",
+      "renewNotePermanent": "Beim Verlängern wird ein neuer Vertrag erstellt, der an dem von Ihnen gewählten Datum beginnt — nach dem Beginn dieses Vertrags und nicht in der Vergangenheit. Dieser Vertrag endet dann."
     },
     "backToOwnerDocs": "Zurück zu Eigentümerdokumenten",
     "ownerListTitle": "Eigentümerdokumente",

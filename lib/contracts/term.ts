@@ -273,6 +273,27 @@ export function defaultProbationFields(
     : { probationLength: "", probationUnit: "Months" };
 }
 
+/**
+ * The form for a contract that does not exist yet — a first one, or a renewal.
+ *
+ * The term and dates are cleared rather than carried over from the contract on
+ * screen: a renewal of a permanent contract that kept that contract's own start
+ * would be refused `contract_period_overlaps` (a successor must start later, and
+ * not in the past, §8.2), and a carried-over choice would be sent without anyone
+ * having made it. The probation starts at the server's own default.
+ */
+export function newContractFields(firstContract: boolean): Partial<ContractFormValues> {
+  return {
+    term: null,
+    eligibleFrom: "",
+    eligibleTo: "",
+    ...defaultProbationFields(firstContract),
+    noticeEmployerLength: "",
+    noticeEmployeeLength: "",
+    noticeNote: "",
+  };
+}
+
 /** A worker who has never signed a contract. A renewal is never a first contract. */
 export function isFirstContract(contracts: readonly { signedAt: string | null }[]): boolean {
   return contracts.every((c) => !c.signedAt);

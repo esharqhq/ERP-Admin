@@ -26,8 +26,8 @@ import {
 import { canTerminate } from "@/lib/contracts/registry-row";
 import {
   contractEnd,
-  defaultProbationFields,
   EMPTY_CONTRACT_FORM,
+  newContractFields,
   NOTICE_NOTE_MAX,
   PERIOD_UNITS,
   termFieldsFrom,
@@ -273,9 +273,9 @@ export function ContractPanel({
    * when a prop changes" pattern): an effect here would render the stale values once
    * before correcting them, and `react-hooks/set-state-in-effect` rightly flags it.
    *
-   * With no contract (a first one, or a renewal in progress) only the probation is
-   * reset, to the default the server would apply: one month on a first contract,
-   * none on a renewal. The rest of the form is left as typed.
+   * With no contract (a first one, or a renewal in progress) the term, dates and
+   * worker periods start clean (`newContractFields`): a renewal must not inherit the
+   * contract on screen's start, and the probation shows the server's default.
    */
   const termSignature = contract
     ? JSON.stringify([
@@ -293,7 +293,7 @@ export function ContractPanel({
     setSeededTerm(termSignature);
     setValues((v) => ({
       ...v,
-      ...(contract ? termFieldsFrom(contract) : defaultProbationFields(firstContract)),
+      ...(contract ? termFieldsFrom(contract) : newContractFields(firstContract)),
     }));
   }
 
@@ -389,7 +389,10 @@ export function ContractPanel({
             {t("contract.pdfMissing")}
           </p>
         )}
-        <p className="text-xs text-muted-foreground">{t("contract.renewNote")}</p>
+        <p className="text-xs text-muted-foreground">
+          {/* A permanent contract has no end for a renewal to take over from. */}
+          {t(contract.eligibleTo ? "contract.renewNote" : "contract.renewNotePermanent")}
+        </p>
         {terminateDialog}
       </div>
     );

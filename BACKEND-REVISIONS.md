@@ -81,7 +81,7 @@ guide is not current to it. Every row was audited; `—` no longer means "never 
 | `f-05-c-worker-agency-link.md` | extension of `f-05-0` | 2026-11-25 | **2026-11-25** | ✅ | Dispute queue, overrule, mutual exclusion, reject-then-attach, detail block. 11-25 only renamed what an agency never sees (`age` → personal details). |
 | `profession-fnd1-retrofit.md` | companion set | 2026-11-20 | **2026-11-20** | ✅ | `nameEn`/`nameDe`, deactivate-only, `includeInactive`, GENERAL guard. 11-19 `color` required on create and 11-20 bulk grant built in `c7647d9`. |
 | `f-06-a-skills-request.md` | companion set | 2026-12-06 | 2026-11-20 | ⚠ | WP17 (certificate preview), WP9 (history cap), WP10 (`history.rating` null). 11-19 single grant + `origin`, 11-20 bulk grant built in `c7647d9`. |
-| `contract-lifecycle.md` | companion set | 2026-12-07 | 2026-08-11 | ⚠ | **WP7** (terms read-back, clearing, write gates) + **D1** (permanent, probation, notice, `contract_template_outdated`, reminders and auto-withdraw, no contract to a deleted owner). |
+| `contract-lifecycle.md` | companion set | 2026-12-07 | 2026-08-11 | ⚠ | **WP7** (terms read-back, clearing, write gates) + **D1**: ✅ 12-03 permanent, probation, notice, `contract_template_outdated` built 2026-12-08 (template token unverified live); open: 12-07 reminders and auto-withdraw, no contract to a deleted owner. |
 | `f-03-1-structured-document-data.md` | companion set | 2026-12-06 | **2026-09-04** | ⚠ | ✅ 11-29 owner company read side (legal form by `typeDisplayName`, VAT, three-part address, licence no longer watched) built 12-08 (§4). Open: **D2** (company correction), **D3** (worker personal details, §6.2). |
 | `f-01-a-broadcast-core.md` | companion set | 2026-10-11 | — | ⚠ | **WP8** (send-now polling, unknown-status crash, selection errors). 10-11: a malformed banner `storageKey` answers `500` **after** saving — send exactly the presign's key; `namedCount` already typed. |
 | `fnd-2-admin-initiated-ticket.md` | standalone | 2026-11-21 | **2026-11-21** | ✅ | WP5 (idempotency key) built 09-26 (§4). 11-21: no ticket push to a deactivated admin or one without `conversation:read_any` — no client change. |
@@ -132,9 +132,12 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
     shows it), and send answers `409 contract_template_outdated` when the stored template lacks
     `{{contract.probation}}`. Now mapped, with a link to the worker template setting. Still unchecked: whether the
     live template carries the token. One real send settles it; no data to send to yet (2026-12-08).
-  - Not built from 12-03: the owner and property attention chips read only dates, so an **ended** permanent
-    contract (`Terminated`, `eligibleTo: null`) raises no chip on the property screen; the owner and worker
-    screens read the phase and do flag it.
+    A renewal starts the form clean (term and dates cleared), because a successor of a permanent contract must
+    start later than it and not in the past (§8.2); `renewNotePermanent` and the `contract_period_overlaps` copy
+    say so.
+  - Not built from 12-03 (true before it too): an ended contract that is `Terminated` raises no attention chip on
+    the owner screen (`lib/owners/attention.ts` flags only `Expired`/`Lapsed`) nor on the property screen (dates
+    only, so a permanent one with `eligibleTo: null` is silent); only the worker screen flags `Terminated`.
   - Reminders/auto-withdraw (12-07): settings `contract.signature.remind_days` / `withdraw_days` appear on the
     generic settings page by themselves, but `400 invalid_setting_value` is unmapped there. Write/renew/send to a
     deleted owner is now `404 owner_profile_not_found` (already mapped, `lib/onboarding/errors.ts:68`).
