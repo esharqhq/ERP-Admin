@@ -209,7 +209,7 @@
       "licenseExpiry": "Licence expires",
       "expired": "Expired",
       "expiresInDays": "{days} days left",
-      "readOnlyNote": "Passport and company details can only be changed by the account holder — to correct one, reject the submission with a reason so they can edit and re-submit. A misspelled legal name is the exception: it needs no rejection, and can be corrected while the account holder is locked out of editing.",
+      "readOnlyNote": "Passport details can only be changed by the account holder — to correct one, reject the submission with a reason so they can edit and re-submit. The legal name and the company are the exception once they are locked out of editing: an admin corrects them on the owner's page, with a reason.",
       "incomplete": "Identity is incomplete. All four passport fields must be filled before they can submit for review — approving files won't unblock it."
     },
     "company": {
@@ -413,6 +413,7 @@
       "checkAgainst": "Check against",
       "readOnly": "read-only",
       "readOnlyNote": "Only the account holder can change these — to fix a wrong passport number, reject with a reason.",
+      "readOnlyNoteOwner": "The owner changes these until review. After that, correct the legal name or company on the owner's page, with a reason. A wrong passport number still needs a rejection.",
       "legalName": "Legal name",
       "legalForm": "Legal form",
       "naturalPerson": "Natural person",
@@ -1115,18 +1116,18 @@
       "legalNameNoProfile": "No identity record yet"
     },
     "edit": {
-      "action": "Edit legal name",
-      "title": "Correct the legal name",
-      "description": "This is the name on the owner's passport. It is separate from the display name they chose, and the two are deliberately not reconciled.",
+      "action": "Edit legal details",
+      "title": "Correct legal details",
+      "description": "The legal name is the one on the owner's passport. It is separate from the display name they chose, and the two are deliberately not reconciled.",
       "firstName": "Legal first name",
       "lastName": "Legal last name",
       "reasonLabel": "Reason",
       "reasonPlaceholder": "Why is this being corrected? Recorded in the audit log.",
       "reasonRequired": "A reason is required.",
-      "nothingToSave": "Enter at least one name.",
+      "nothingToSave": "Change at least one field.",
       "confirm": "Save",
       "locks": {
-        "selfEditable": "The owner can correct this themselves at this stage, so admin edits are refused. It becomes editable once their documents go to review.",
+        "selfEditable": "The owner can correct their name and company themselves at this stage, so admin edits are refused. They become editable once the documents go to review.",
         "noProfile": "This account has no identity record, so there is no legal name to correct."
       },
       "errors": {
@@ -1135,8 +1136,40 @@
         "canSelfEdit": "The owner can correct this themselves right now, so the admin route is refused.",
         "isSystem": "The permanent walk-in account cannot be edited.",
         "notFound": "Owner not found.",
-        "forbidden": "You do not have permission to edit owner names.",
+        "forbidden": "You do not have permission to edit owners.",
         "generic": "Could not save this change. Please try again."
+      },
+      "fixFields": "Check the marked fields.",
+      "company": {
+        "heading": "Company",
+        "hint": "Only the fields you change are sent, and the owner is told which. A filled field cannot be emptied here.",
+        "outForSignature": "A contract is waiting for this owner's signature, so the company can't be corrected. Recall the contract in Documents, correct the company, then send it again.",
+        "name": "Company name",
+        "type": "Legal form",
+        "typePlaceholder": "Choose a legal form",
+        "typeOther": "Other",
+        "registrationDate": "Registration date",
+        "licenseNumber": "Licence number",
+        "licenseExpiry": "Licence expiry",
+        "registrationAddress": "Street and number",
+        "postalCode": "Postal code",
+        "city": "City",
+        "taxNumber": "Tax number",
+        "vatNumber": "VAT number (UID)",
+        "problems": {
+          "cannotClear": "A stored value can't be emptied here.",
+          "postalCode": "Enter 4 or 5 digits.",
+          "tooLong": "At most {max} characters.",
+          "dateRequired": "This legal form needs a registration date."
+        },
+        "errors": {
+          "postalCode": "The postal code must be 4 or 5 digits.",
+          "tooLong": "A field is longer than allowed.",
+          "dateRequired": "This legal form needs a registration date.",
+          "invalidType": "This legal form isn't accepted.",
+          "outForSignature": "A contract is waiting for this owner's signature. Recall it in Documents, correct the company, then send it again.",
+          "noCompany": "This owner has no company to correct."
+        }
       }
     },
     "work": {

@@ -20,7 +20,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Can } from "@/components/auth/can";
-import { OwnerEditDialog } from "@/components/owners/owner-edit-dialog";
+import {
+  OwnerEditDialog,
+  type OwnerEditError,
+} from "@/components/owners/owner-edit-dialog";
 import { OwnerOrderDialog } from "@/components/owners/owner-order-dialog";
 import { PropertyCreateDialog } from "@/components/properties/property-create-dialog";
 import {
@@ -31,7 +34,12 @@ import { useRouter } from "@/i18n/navigation";
 import { useSoftDeleteOwner, useUpdateOwner } from "@/hooks/use-owners";
 import { useCreateAdminProperty } from "@/hooks/use-properties";
 import { useCreateTicketForUser } from "@/hooks/use-support";
-import { getApiErrorCode } from "@/lib/http/api-error";
+import {
+  getApiErrorCode,
+  getApiErrorDetail,
+  getValidationMessage,
+} from "@/lib/http/api-error";
+import { companyEditError } from "@/lib/owners/company-edit";
 import { newIdempotencyKey } from "@/lib/http/idempotency";
 import { describeApiError, isPermissionDenied } from "@/lib/onboarding/errors";
 import { propertyLocationErrorKey, sentLocation } from "@/lib/properties/location-fields";
@@ -39,6 +47,7 @@ import type {
   OwnerDetailActions,
   OwnerUpdateBody,
 } from "@/lib/owners/detail-actions";
+import type { OwnerCompanyDto } from "@/lib/types/identity.types";
 import type { OwnerSummaryDto } from "@/lib/types/owner.types";
 import type { PropertyDto } from "@/lib/types/property.types";
 
@@ -58,6 +67,8 @@ export function OwnerActions({
   identity,
   properties,
   coverInForce,
+  company,
+  companyOutForSignature,
 }: {
   owner: OwnerSummaryDto;
   actions: OwnerDetailActions;
@@ -72,6 +83,10 @@ export function OwnerActions({
    * (`onboarding_incomplete` / `contract_expired` / `contract_not_yet_active`).
    */
   coverInForce: boolean;
+  /** The stored company block; `null` for a private person or when unread. */
+  company: OwnerCompanyDto | null;
+  /** A contract waits for the owner's signature; `null` when unknown. */
+  companyOutForSignature: boolean | null;
 }) {
   const t = useTranslations("owners");
   const tCommon = useTranslations("common");
@@ -84,7 +99,7 @@ export function OwnerActions({
   const [error, setError] = useState<string | null>(null);
 
   const [editOpen, setEditOpen] = useState(false);
-  const [editError, setEditError] = useState<string | null>(null);
+  const [editError, setEditError] = useState<OwnerEditError | null>(null);
 
   const [propertyOpen, setPropertyOpen] = useState(false);
   const [orderOpen, setOrderOpen] = useState(false);
@@ -154,16 +169,26 @@ export function OwnerActions({
    * reason. The catalog also has no entry for `reason_required` or
    * `owner_can_self_edit`, both of which would degrade to "unknown".
    */
-  function mapEditError(err: unknown): string {
-    // This route's 403 carries an empty body, so there is no code to read.
-    if (isPermissionDenied(err)) return t("edit.errors.forbidden");
+  function mapEditError(err: unknown): OwnerEditError {
+    const form = (text: string): OwnerEditError => ({ text, field: null });
+    // In the repo's order: a code, then problem-details, then the bare 403.
     const code = getApiErrorCode(err);
-    if (code === "reason_required") return t("edit.errors.reasonRequired");
-    if (code === "owner_profile_not_found") return t("edit.errors.noProfile");
-    if (code === "owner_can_self_edit") return t("edit.errors.canSelfEdit");
-    if (code === "owner_is_system") return t("edit.errors.isSystem");
-    if (code === "owner_not_found") return t("edit.errors.notFound");
-    return t("edit.errors.generic");
+    const company = companyEditError(code, getApiErrorDetail(err));
+    if (company) {
+      return { text: t(`edit.company.errors.${company.key}`), field: company.field };
+    }
+    if (code === "reason_required") return form(t("edit.errors.reasonRequired"));
+    if (code === "owner_profile_not_found") return form(t("edit.errors.noProfile"));
+    if (code === "owner_can_self_edit") return form(t("edit.errors.canSelfEdit"));
+    if (code === "owner_is_system") return form(t("edit.errors.isSystem"));
+    if (code === "owner_not_found") return form(t("edit.errors.notFound"));
+    // A legal form name the server does not know fails model binding, before
+    // the action runs, as problem-details with no code.
+    const validation = getValidationMessage(err);
+    if (validation) return form(validation);
+    // This route's 403 carries an empty body, so there is no code to read.
+    if (isPermissionDenied(err)) return form(t("edit.errors.forbidden"));
+    return form(t("edit.errors.generic"));
   }
 
   function handleEditSubmit(body: OwnerUpdateBody) {
@@ -286,6 +311,8 @@ export function OwnerActions({
               onClose={() => !update.isPending && setEditOpen(false)}
               identity={identity}
               nameLock={actions.nameLock}
+              company={company}
+              companyOutForSignature={companyOutForSignature}
               pending={update.isPending}
               error={editError}
               onSubmit={handleEditSubmit}

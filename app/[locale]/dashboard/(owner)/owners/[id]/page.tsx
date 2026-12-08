@@ -208,6 +208,8 @@ export default function OwnerDetailPage({
             identity={identity ?? { firstName: null, lastName: null }}
             properties={properties}
             coverInForce={coverInForce}
+            company={kyc.data?.company ?? null}
+            companyOutForSignature={contract.outForSignature}
           />
         ) : (
           <Skeleton className="h-8 w-40 rounded-md" />

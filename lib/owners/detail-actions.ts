@@ -1,3 +1,5 @@
+import type { AdminCorrectOwnerCompanyRequest } from "@/lib/types/owner.types";
+
 /**
  * What Owner Detail may offer, derived from three reads that arrive separately.
  *
@@ -32,6 +34,7 @@ export interface OwnerUpdateBody {
   firstName?: string;
   lastName?: string;
   reason: string;
+  company?: AdminCorrectOwnerCompanyRequest;
 }
 
 /**
@@ -81,25 +84,40 @@ export function ownerDetailActions(input: {
  *
  * Two refusals, both because the endpoint would otherwise accept the request
  * and do nothing: a blank `reason` is `400 reason_required` (validated in the
- * service, not by model attributes), and a body whose every name is blank is a
- * silent no-op — `""` means "leave unchanged", so it changes nothing, writes no
- * audit entry, and still returns `200`.
+ * service, not by model attributes), and a body that changes nothing is a
+ * silent no-op — it writes no audit entry and still returns `200`.
+ *
+ * With `stored`, a name equal to the stored one is left out, so a company-only
+ * correction says only that and "nothing to save" means nothing differs. A blank
+ * name is always left out: `""` means "leave unchanged".
+ *
+ * `company` is the already-built correction (`buildCompanyCorrection`), `null`
+ * when the block is unchanged.
  */
 export function buildOwnerUpdateBody(input: {
   firstName: string;
   lastName: string;
   reason: string;
+  stored?: { firstName: string | null; lastName: string | null };
+  company?: AdminCorrectOwnerCompanyRequest | null;
 }): OwnerUpdateBody | null {
   const firstName = input.firstName.trim();
   const lastName = input.lastName.trim();
   const reason = input.reason.trim();
+  const same = (typed: string, held: string | null | undefined) =>
+    input.stored !== undefined && typed === (held ?? "").trim();
+
+  const sendFirst = !!firstName && !same(firstName, input.stored?.firstName);
+  const sendLast = !!lastName && !same(lastName, input.stored?.lastName);
+  const company = input.company ?? null;
 
   if (!reason) return null;
-  if (!firstName && !lastName) return null;
+  if (!sendFirst && !sendLast && !company) return null;
 
   return {
-    ...(firstName ? { firstName } : {}),
-    ...(lastName ? { lastName } : {}),
+    ...(sendFirst ? { firstName } : {}),
+    ...(sendLast ? { lastName } : {}),
+    ...(company ? { company } : {}),
     reason,
   };
 }

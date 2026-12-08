@@ -75,8 +75,16 @@ const EXPECTED_FIELDS = {
   // F-02b·7. The panel had no client for PUT /api/owners/{id} at all until
   // 2026-08-11, so neither of its shapes was ever asserted here.
   AdminOwnerProfileDto: ["id", "fullName", "firstName", "lastName",
-    "profilePictureUrl", "onboardingStatus", "updatedAt"],
-  AdminUpdateOwnerProfileRequest: ["firstName", "lastName", "profilePictureUrl", "reason"],
+    "profilePictureUrl", "onboardingStatus", "updatedAt",
+    // F-02b·7 §5 (2026-11-29): the company as stored after the edit.
+    "company"],
+  AdminUpdateOwnerProfileRequest: ["firstName", "lastName", "profilePictureUrl", "reason",
+    "company"],
+  // F-02b·7 §4.1 (2026-11-29): the admin's company correction, built by
+  // lib/owners/company-edit.ts.
+  AdminCorrectOwnerCompanyRequest: ["name", "type", "licenseNumber", "licenseExpiry",
+    "registrationDate", "registrationAddress", "postalCode", "city", "taxNumber",
+    "vatNumber"],
   // FND-2 admin-initiated ticket. The panel had no client for this route until
   // 2026-08-11. Note the schema is named after the action, not the route —
   // `AdminOpenTicketRequest`, not `AdminCreateTicketRequest`.

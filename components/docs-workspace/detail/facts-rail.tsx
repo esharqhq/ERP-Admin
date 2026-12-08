@@ -14,8 +14,8 @@ import { cn } from "@/lib/utils";
  * **Read-only, and it says so.** The subject writes all of this, only while they
  * are at `Kyc`/`Rejected`. The passport facts have no admin write at all: the way to
  * fix a wrong passport number is to reject the bundle with a reason. The company
- * block has one since 2026-11-29, but only once the owner is past review and not
- * from this rail (`PUT /api/owners/{id}` → `company`, not built in this panel yet).
+ * block and the legal name have one since 2026-11-29, but only once the owner is past
+ * review and not from this rail: Owner Detail's Edit (`PUT /api/owners/{id}`).
  */
 export function FactsRail({
   data,
@@ -112,7 +112,9 @@ export function FactsRail({
       </dl>
 
       <p className="border-t border-border/60 pt-2.5 text-[11px] leading-snug text-ink-soft text-pretty">
-        {t("readOnlyNote")}
+        {/* The owner's legal name and company have an admin correction past review
+            (Owner Detail → Edit legal details); a worker's facts have none. */}
+        {data.kind === "owner" ? t("readOnlyNoteOwner") : t("readOnlyNote")}
       </p>
     </section>
   );

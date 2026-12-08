@@ -5,7 +5,7 @@
  *
  * Since 2026-11-29 an admin can also correct an owner's **company block** once the
  * owner is past review (`PUT /api/owners/{id}` → `company`, `f-02b-7-admin-owner-edit.md`).
- * This panel does not offer that edit yet; the passport facts still have no admin write.
+ * Owner Detail offers it (`lib/owners/company-edit.ts`); the passport facts still have no admin write.
  */
 
 /** Legal names off the passport. Allowed to differ from the account's display name; never reconciled. */

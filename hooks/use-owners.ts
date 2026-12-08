@@ -273,6 +273,9 @@ export function useUpdateOwner(ownerUserId: string) {
                 firstName: updated.firstName,
                 lastName: updated.lastName,
               },
+              // The company as stored after the edit (`f-02b-7` §5), so the
+              // facts rail shows the correction without a refetch.
+              company: updated.company !== undefined ? updated.company : prev.company,
             }
           : prev,
       );

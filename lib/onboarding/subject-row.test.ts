@@ -7,6 +7,7 @@ import {
   workerSubjectRow,
   ownerContractSubjectId,
   ownerContractUserId,
+  ownerHasContractOutForSignature,
   withCover,
   type SubjectCover,
   type SubjectRow,
@@ -192,6 +193,25 @@ describe("ownerContractUserId", () => {
 
     expect(indexCover(rows, ownerContractUserId).get("user-1")?.phase).toBe("InForce");
     expect(indexCover(rows, ownerContractSubjectId).get("user-1")).toBeUndefined();
+  });
+});
+
+describe("ownerHasContractOutForSignature", () => {
+  const rows = [
+    { ownerProfileId: "p1", ownerUserId: "user-1", eligibleFrom: iso(-10), eligibleTo: iso(20), phase: "InForce" },
+    { ownerProfileId: "p1", ownerUserId: "user-1", eligibleFrom: iso(21), eligibleTo: iso(400), phase: "Sent" },
+    { ownerProfileId: "p2", ownerUserId: "user-2", eligibleFrom: iso(-10), eligibleTo: iso(20), phase: "InForce" },
+  ] as unknown as AdminOwnerContractDto[];
+
+  it("sees a Sent renewal behind a contract in force", () => {
+    // indexCover would answer InForce for user-1 and hide the Sent row.
+    expect(indexCover(rows, ownerContractUserId).get("user-1")?.phase).toBe("InForce");
+    expect(ownerHasContractOutForSignature(rows, "user-1")).toBe(true);
+  });
+
+  it("is false for an owner with no Sent row", () => {
+    expect(ownerHasContractOutForSignature(rows, "user-2")).toBe(false);
+    expect(ownerHasContractOutForSignature([], "user-1")).toBe(false);
   });
 });
 

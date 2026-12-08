@@ -209,7 +209,7 @@
       "licenseExpiry": "Lizenz gültig bis",
       "expired": "Abgelaufen",
       "expiresInDays": "{days} Tage übrig",
-      "readOnlyNote": "Pass- und Firmenangaben kann nur der Kontoinhaber ändern — lehnen Sie zur Korrektur die Einreichung mit einer Begründung ab, damit sie korrigiert und neu eingereicht werden kann. Ein falsch geschriebener Name ist die Ausnahme: Dafür ist keine Ablehnung nötig, er kann korrigiert werden, solange der Kontoinhaber selbst nicht bearbeiten kann.",
+      "readOnlyNote": "Passdaten kann nur der Kontoinhaber ändern — um sie zu korrigieren, lehnen Sie die Einreichung mit Begründung ab, damit er sie bearbeiten und erneut einreichen kann. Ausnahme sind der rechtliche Name und die Firma, sobald er sie nicht mehr bearbeiten kann: Ein Admin korrigiert sie auf der Eigentümerseite, mit Begründung.",
       "incomplete": "Identität unvollständig. Alle vier Passfelder müssen ausgefüllt sein, damit zur Prüfung eingereicht werden kann — das Genehmigen von Dateien hebt das nicht auf."
     },
     "company": {
@@ -413,6 +413,7 @@
       "checkAgainst": "Abgleichen mit",
       "readOnly": "nur lesen",
       "readOnlyNote": "Nur der Kontoinhaber kann diese Angaben ändern — eine falsche Passnummer korrigieren Sie, indem Sie mit Begründung ablehnen.",
+      "readOnlyNoteOwner": "Der Eigentümer ändert diese bis zur Prüfung selbst. Danach korrigieren Sie den rechtlichen Namen oder die Firma auf der Eigentümerseite, mit Begründung. Eine falsche Passnummer erfordert weiterhin eine Ablehnung.",
       "legalName": "Vollständiger Name",
       "legalForm": "Rechtsform",
       "naturalPerson": "Natürliche Person",
@@ -1115,18 +1116,18 @@
       "legalNameNoProfile": "Kein Ausweisdatensatz"
     },
     "edit": {
-      "action": "Rechtlichen Namen ändern",
-      "title": "Rechtlichen Namen korrigieren",
-      "description": "Dies ist der Name im Reisepass des Eigentümers. Er ist getrennt vom selbst gewählten Anzeigenamen; beide werden bewusst nicht abgeglichen.",
+      "action": "Rechtliche Angaben ändern",
+      "title": "Rechtliche Angaben korrigieren",
+      "description": "Der rechtliche Name ist der Name im Reisepass des Eigentümers. Er ist getrennt vom selbst gewählten Anzeigenamen; beide werden bewusst nicht abgeglichen.",
       "firstName": "Rechtlicher Vorname",
       "lastName": "Rechtlicher Nachname",
       "reasonLabel": "Grund",
       "reasonPlaceholder": "Warum wird dies korrigiert? Wird im Audit-Log erfasst.",
       "reasonRequired": "Ein Grund ist erforderlich.",
-      "nothingToSave": "Geben Sie mindestens einen Namen ein.",
+      "nothingToSave": "Ändern Sie mindestens ein Feld.",
       "confirm": "Speichern",
       "locks": {
-        "selfEditable": "In dieser Phase kann der Eigentümer dies selbst korrigieren, daher werden Admin-Änderungen abgelehnt. Bearbeitbar, sobald die Dokumente zur Prüfung gehen.",
+        "selfEditable": "In dieser Phase kann der Eigentümer Namen und Firma selbst korrigieren, daher werden Admin-Änderungen abgelehnt. Bearbeitbar, sobald die Dokumente zur Prüfung gehen.",
         "noProfile": "Dieses Konto hat keinen Identitätsdatensatz, es gibt also keinen rechtlichen Namen zu korrigieren."
       },
       "errors": {
@@ -1135,8 +1136,40 @@
         "canSelfEdit": "Der Eigentümer kann dies derzeit selbst korrigieren, daher wird die Admin-Route abgelehnt.",
         "isSystem": "Das dauerhafte Laufkundschafts-Konto kann nicht bearbeitet werden.",
         "notFound": "Eigentümer nicht gefunden.",
-        "forbidden": "Sie haben keine Berechtigung, Eigentümernamen zu bearbeiten.",
+        "forbidden": "Sie haben keine Berechtigung, Eigentümer zu bearbeiten.",
         "generic": "Änderung konnte nicht gespeichert werden. Bitte erneut versuchen."
+      },
+      "fixFields": "Prüfen Sie die markierten Felder.",
+      "company": {
+        "heading": "Firma",
+        "hint": "Nur geänderte Felder werden gesendet, und der Eigentümer erfährt, welche. Ein ausgefülltes Feld kann hier nicht geleert werden.",
+        "outForSignature": "Ein Vertrag wartet auf die Unterschrift dieses Eigentümers, daher kann die Firma nicht korrigiert werden. Ziehen Sie den Vertrag unter Dokumente zurück, korrigieren Sie die Firma und senden Sie ihn erneut.",
+        "name": "Firmenname",
+        "type": "Rechtsform",
+        "typePlaceholder": "Rechtsform wählen",
+        "typeOther": "Sonstige",
+        "registrationDate": "Eintragungsdatum",
+        "licenseNumber": "Gewerbeschein-Nr.",
+        "licenseExpiry": "Gewerbeschein gültig bis",
+        "registrationAddress": "Straße und Hausnummer",
+        "postalCode": "Postleitzahl",
+        "city": "Ort",
+        "taxNumber": "Steuernummer",
+        "vatNumber": "UID-Nummer",
+        "problems": {
+          "cannotClear": "Ein gespeicherter Wert kann hier nicht geleert werden.",
+          "postalCode": "4 oder 5 Ziffern eingeben.",
+          "tooLong": "Höchstens {max} Zeichen.",
+          "dateRequired": "Diese Rechtsform braucht ein Eintragungsdatum."
+        },
+        "errors": {
+          "postalCode": "Die Postleitzahl muss 4 oder 5 Ziffern haben.",
+          "tooLong": "Ein Feld ist länger als erlaubt.",
+          "dateRequired": "Diese Rechtsform braucht ein Eintragungsdatum.",
+          "invalidType": "Diese Rechtsform wird nicht akzeptiert.",
+          "outForSignature": "Ein Vertrag wartet auf die Unterschrift dieses Eigentümers. Ziehen Sie ihn unter Dokumente zurück, korrigieren Sie die Firma und senden Sie ihn erneut.",
+          "noCompany": "Dieser Eigentümer hat keine Firma zum Korrigieren."
+        }
       }
     },
     "work": {

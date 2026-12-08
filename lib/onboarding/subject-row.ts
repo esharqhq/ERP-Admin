@@ -201,6 +201,22 @@ export const ownerContractUserId = (
   c: AdminOwnerContractDto | AdminWorkerContractDto,
 ) => (c as AdminOwnerContractDto).ownerUserId;
 
+/**
+ * Whether any of this owner's contracts waits for their signature (`Sent`).
+ *
+ * Not read off `indexCover`: that keeps one governing row per subject and ranks
+ * `InForce` above `Sent`, so an owner covered today with a renewal out for
+ * signature would read as "no Sent contract". A Sent row blocks the admin's
+ * company correction (`409 contract_out_for_signature`, `f-02b-7` §4.1) whatever
+ * else the owner holds.
+ */
+export function ownerHasContractOutForSignature(
+  contracts: AdminOwnerContractDto[],
+  ownerUserId: string,
+): boolean {
+  return contracts.some((c) => c.ownerUserId === ownerUserId && c.phase === "Sent");
+}
+
 export const workerContractSubjectId = (
   c: AdminOwnerContractDto | AdminWorkerContractDto,
 ) => (c as AdminWorkerContractDto).workerId;
