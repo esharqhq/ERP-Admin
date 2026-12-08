@@ -9,11 +9,11 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Fact } from "@/components/ui/fact";
+import { InfoHint } from "@/components/ui/info-hint";
 import { Can } from "@/components/auth/can";
 import {
   WorkerEditDialog,
@@ -117,8 +117,10 @@ export function PersonalDetailsCard({ worker }: { worker: WorkerDetailDto }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{t("title")}</CardTitle>
-        <CardDescription>{t("subtitle")}</CardDescription>
+        <CardTitle className="flex items-center gap-1.5 text-base">
+          {t("title")}
+          <InfoHint text={t("subtitle")} />
+        </CardTitle>
         {/* No correction for a deleted account: the read resolves one, the write
             answers `404 worker_not_found`. */}
         {!worker.deletedAt ? (
