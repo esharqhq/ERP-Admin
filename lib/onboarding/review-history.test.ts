@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildHistory } from "@/lib/onboarding/review-history";
+import { buildHistory, buildWorkerHistory } from "@/lib/onboarding/review-history";
 import type { KycDocDto, KycProfileDto } from "@/lib/types/kyc.types";
+import type { WorkerDetailDto, WorkerDocumentDto } from "@/lib/types/worker.types";
 
 function doc(over: Partial<KycDocDto> = {}): KycDocDto {
   return {
@@ -153,5 +154,59 @@ describe("buildHistory", () => {
       profile({ onboardingReviewedAt: "2026-08-26T09:31:00.000Z" }),
     );
     expect(entries[0].id).toBe("submission:p1");
+  });
+});
+
+describe("buildWorkerHistory — the document's own name (2026-12-08)", () => {
+  function worker(documents: WorkerDocumentDto[]): WorkerDetailDto {
+    return {
+      id: "w1",
+      onboardingStatus: "Review",
+      onboardingRejectReason: null,
+      onboardingReviewedAt: null,
+      documents,
+    } as unknown as WorkerDetailDto;
+  }
+
+  it("carries the server's name, which a residence permit sent as Other needs", () => {
+    const [entry] = buildWorkerHistory(
+      worker([
+        {
+          id: "d1",
+          type: "Other",
+          fileName: "front.jpg",
+          fileUrl: "https://x/front.jpg",
+          status: "Approved",
+          rejectReason: null,
+          reviewedAt: "2026-12-08T10:00:00Z",
+          reviewedByAdminId: null,
+          createdAt: "2026-12-08T09:00:00Z",
+          docTypeGroup: "Identity",
+          docTypeNameDe: "Aufenthaltstitel",
+          docTypeNameEn: "Residence permit",
+        },
+      ]),
+    );
+    expect(entry.docType).toBe("Other");
+    expect(entry.docTypeName).toEqual({ de: "Aufenthaltstitel", en: "Residence permit" });
+  });
+
+  it("carries no name for a document read without one", () => {
+    const [entry] = buildWorkerHistory(
+      worker([
+        {
+          id: "d2",
+          type: "Passport",
+          fileName: "p.pdf",
+          fileUrl: "p.pdf",
+          status: "Rejected",
+          rejectReason: "blurred",
+          reviewedAt: "2026-12-01T10:00:00Z",
+          reviewedByAdminId: null,
+          createdAt: "2026-12-01T09:00:00Z",
+        },
+      ]),
+    );
+    expect(entry.docTypeName).toBeNull();
   });
 });

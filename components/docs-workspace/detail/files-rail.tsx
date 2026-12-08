@@ -1,10 +1,11 @@
 "use client";
 
 import { FileText } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   groupDocuments,
   requiredSet,
+  serverTypeName,
   verdictCounts,
   verdictOf,
   type DocGroup,
@@ -42,6 +43,7 @@ const GROUP_KEY: Record<DocGroup, "groupIdentity" | "groupCompany" | "groupOther
 export function FilesRail({
   docs,
   hasCompany,
+  subject = "owner",
   approved,
   selectedId,
   onSelect,
@@ -49,6 +51,12 @@ export function FilesRail({
   docs: ReviewDoc[];
   /** Drives which required set applies — a natural person owes no company file. */
   hasCompany: boolean;
+  /**
+   * Whose bundle this is. A worker's required set is worded for a worker: the
+   * owner's natural-person sentence names an owner, and a worker's identity
+   * document includes the residence permit (2026-12-08).
+   */
+  subject?: "owner" | "worker";
   /**
    * The submission has been approved, so the required-set line has done its job.
    * The rail itself does not move — design §04's *"Nothing moves."* — only the
@@ -59,6 +67,7 @@ export function FilesRail({
   onSelect: (doc: ReviewDoc) => void;
 }) {
   const t = useTranslations("docsWorkspace.detail");
+  const locale = useLocale();
   const counts = verdictCounts(docs);
   const groups = groupDocuments(docs);
   const required = requiredSet(docs, hasCompany);
@@ -122,7 +131,10 @@ export function FilesRail({
                 doc={doc}
                 selected={doc.id === selectedId}
                 onSelect={() => onSelect(doc)}
-                label={t(`type.${doc.type ?? "Other"}` as "type.Passport")}
+                label={
+                  serverTypeName(doc.typeName, locale) ??
+                  t(`type.${doc.type ?? "Other"}` as "type.Passport")
+                }
               />
             ))}
           </div>
@@ -157,7 +169,9 @@ export function FilesRail({
             ? t("stillOpenableBody")
             : hasCompany
               ? t("requiredBodyCompany")
-              : t("requiredBodyPerson")}
+              : subject === "worker"
+                ? t("requiredBodyWorker")
+                : t("requiredBodyPerson")}
         </span>
       </div>
     </aside>

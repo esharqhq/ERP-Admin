@@ -4,14 +4,18 @@ import { describe, expect, it } from "vitest";
 import {
   COMPANY_TYPES,
   IDENTITY_TYPES,
+  docGroupOf,
   firstToRead,
   groupDocuments,
   groupOf,
   requiredSet,
+  serverTypeName,
+  sidesOf,
   verdictCounts,
   viewerKind,
 } from "@/lib/onboarding/doc-set";
 import type { KycDocDto } from "@/lib/types/kyc.types";
+import type { ReviewDoc } from "@/lib/types/review-doc.types";
 
 function doc(over: Partial<KycDocDto> = {}): KycDocDto {
   return {
@@ -220,5 +224,103 @@ describe("every owner document type has a review-workspace label", () => {
   it.each(["en", "de"])("%s has a detail.type label for each", (locale) => {
     const labels = load(locale).docsWorkspace.detail.type as Record<string, string>;
     expect(OWNER_DOC_TYPES.filter((t) => !labels[t])).toEqual([]);
+  });
+});
+
+/**
+ * Worker documents since 2026-12-08 (onboarding-and-active-gate.md §5.3): `type` keeps
+ * the old three-value name, so a residence permit arrives as `Other`. The group and the
+ * name come from `docTypeGroup` and `docTypeNameDe`/`En`, and an ID card has a back.
+ */
+function workerDoc(over: Partial<ReviewDoc> = {}): ReviewDoc {
+  return {
+    id: "w",
+    type: "Other",
+    fileName: "front.jpg",
+    fileUrl: "https://api.uyer.app/files/worker-docs/2026/12/08/a-front.jpg",
+    status: "Pending",
+    rejectReason: null,
+    createdAt: "2026-12-08T09:00:00.000Z",
+    group: "Identity",
+    typeName: { de: "Aufenthaltstitel", en: "Residence permit" },
+    backFileName: "back.jpg",
+    backFileUrl: "https://api.uyer.app/files/worker-docs/2026/12/08/a-back.jpg",
+    ...over,
+  };
+}
+
+describe("worker document group (docTypeGroup over type)", () => {
+  it("files a residence permit sent as type Other under identity", () => {
+    expect(docGroupOf(workerDoc())).toBe("identity");
+    expect(groupDocuments([workerDoc()]).map((g) => g.group)).toEqual(["identity"]);
+  });
+
+  it("files an Other-group document under other even when type says IdCard", () => {
+    // The server's group is the answer; `type` is only the old name.
+    expect(docGroupOf(workerDoc({ type: "IdCard", group: "Other" }))).toBe("other");
+  });
+
+  it("counts a residence permit as the identity document of the required set", () => {
+    expect(requiredSet([workerDoc()], false)).toEqual({ complete: true, missing: [] });
+  });
+
+  it("does not count an E-Card, whose type is also Other", () => {
+    const eCard = workerDoc({ group: "Other", typeName: { de: "E-Card", en: "E-Card" } });
+    expect(requiredSet([eCard], false).missing).toEqual(["identity"]);
+  });
+
+  it("falls back to type when the group is missing or a value it does not know", () => {
+    expect(docGroupOf(workerDoc({ group: null, type: "Passport" }))).toBe("identity");
+    expect(docGroupOf(workerDoc({ group: "Medical", type: "Other" }))).toBe("other");
+    expect(docGroupOf(workerDoc({ group: "Medical", type: "IdCard" }))).toBe("identity");
+  });
+
+  it("leaves an owner document, which has no group, exactly as before", () => {
+    expect(docGroupOf(doc({ type: "CompanyRegistration" }))).toBe("company");
+    expect(docGroupOf(doc({ type: "ResidencePermit" }))).toBe("identity");
+  });
+});
+
+describe("serverTypeName", () => {
+  const names = { de: "Aufenthaltstitel", en: "Residence permit" };
+
+  it("reads the name in the panel's language", () => {
+    expect(serverTypeName(names, "de")).toBe("Aufenthaltstitel");
+    expect(serverTypeName(names, "en")).toBe("Residence permit");
+  });
+
+  it("reads English for any other language", () => {
+    expect(serverTypeName(names, "fr")).toBe("Residence permit");
+  });
+
+  it("takes the other language before giving up", () => {
+    expect(serverTypeName({ de: "Meldezettel", en: null }, "en")).toBe("Meldezettel");
+    expect(serverTypeName({ de: "  ", en: "E-Card" }, "de")).toBe("E-Card");
+  });
+
+  it("is null without a name, so the caller falls back to its own label", () => {
+    expect(serverTypeName(null, "en")).toBeNull();
+    expect(serverTypeName(undefined, "de")).toBeNull();
+    expect(serverTypeName({ de: null, en: "" }, "en")).toBeNull();
+  });
+});
+
+describe("sidesOf", () => {
+  it("gives a two-sided document a front and a back", () => {
+    expect(sidesOf(workerDoc())).toEqual([
+      { side: "front", fileName: "front.jpg", fileUrl: workerDoc().fileUrl },
+      { side: "back", fileName: "back.jpg", fileUrl: workerDoc().backFileUrl },
+    ]);
+  });
+
+  it("gives a one-sided document, or one uploaded before 2026-12-08, its front only", () => {
+    expect(sidesOf(workerDoc({ backFileUrl: null, backFileName: null }))).toHaveLength(1);
+    expect(sidesOf(doc())).toEqual([
+      { side: "front", fileName: "passport.pdf", fileUrl: "passport.pdf" },
+    ]);
+  });
+
+  it("treats a blank back link as no back", () => {
+    expect(sidesOf(workerDoc({ backFileUrl: "  " }))).toHaveLength(1);
   });
 });

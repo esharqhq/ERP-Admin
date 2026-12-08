@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, FileText } from "lucide-react";
+import { ExternalLink, FileText, FlipHorizontal2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ import { CardRowsSkeleton, CardState } from "@/components/detail/card-state";
 import { DocApproveModal } from "@/components/workers/doc-approve-modal";
 import { DocRejectModal } from "@/components/workers/doc-reject-modal";
 import { openableFileUrl, resolveFileUrl } from "@/lib/http/files";
+import { serverTypeName } from "@/lib/onboarding/doc-set";
+import { workerTypeNames } from "@/lib/types/review-doc.types";
 import { normalizeStatus } from "@/lib/types/task.types";
 import { cn } from "@/lib/utils";
 import type { WorkerDocumentDto } from "@/lib/types/worker.types";
@@ -47,11 +49,17 @@ function DocRow({
   // the case where the server enum grew, falling back to the raw name rather
   // than throwing. Same derivation the owner card and the review workspace use —
   // these three lists must read alike.
+  //
+  // ⚠ Since 2026-12-08 the server's own name comes first: `type` reads `Other` for a
+  // residence permit and every admin-added type, so the derived label would call
+  // them all "Other".
   const raw = doc.type ?? "other";
   const typeKey = raw.charAt(0).toLowerCase() + raw.slice(1);
-  const label = tDoc.has(`docType.${typeKey}` as Parameters<typeof tDoc>[0])
-    ? tDoc(`docType.${typeKey}` as Parameters<typeof tDoc>[0])
-    : (doc.type ?? "—");
+  const label =
+    serverTypeName(workerTypeNames(doc), locale) ??
+    (tDoc.has(`docType.${typeKey}` as Parameters<typeof tDoc>[0])
+      ? tDoc(`docType.${typeKey}` as Parameters<typeof tDoc>[0])
+      : (doc.type ?? "—"));
 
   function formatDate(iso: string | null): string {
     if (!iso) return "—";
@@ -63,6 +71,9 @@ function DocRow({
 
   // No link for a type that would open as a live page (`openableFileUrl`).
   const fileHref = openableFileUrl(resolveFileUrl(doc.fileUrl));
+  // The back of an ID card or residence permit (2026-12-08): the verdict below is
+  // for the whole card, so both sides must be one click away.
+  const backHref = openableFileUrl(resolveFileUrl(doc.backFileUrl));
 
   const provenance = pending
     ? t("uploaded", { date: formatDate(doc.createdAt) })
@@ -96,6 +107,18 @@ function DocRow({
               aria-label={t("open", { document: label })}
             >
               <ExternalLink className="size-3" />
+            </a>
+          ) : null}
+          {backHref ? (
+            <a
+              href={backHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 text-muted-foreground hover:text-foreground"
+              aria-label={t("openBack", { document: label })}
+              title={t("openBack", { document: label })}
+            >
+              <FlipHorizontal2 className="size-3" />
             </a>
           ) : null}
         </span>

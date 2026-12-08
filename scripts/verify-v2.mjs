@@ -40,6 +40,10 @@ const EXPECTED_ENUMS = {
   // contract-lifecycle.md §7.8 (2026-12-01): the probation and notice units the
   // contract form offers (`PERIOD_UNITS` in lib/contracts/term.ts).
   ContractPeriodUnit:  ["Weeks", "Months"],
+  // onboarding-and-active-gate.md §5.3 (2026-12-08): a worker document's group. The
+  // review rail groups by it (lib/onboarding/doc-set.ts) — `type` says `Other` for a
+  // residence permit, so a third group would land somewhere this panel never shows.
+  WorkerDocGroup:      ["Identity", "Other"],
 };
 for (const [name, expected] of Object.entries(EXPECTED_ENUMS)) {
   const live = S[name]?.enum;
@@ -257,6 +261,12 @@ const EXPECTED_FIELDS = {
   // list the absolute URL rides in `storageKey`; a rename would blank every tile.
   TaskMediaListItemDto: ["id", "type", "storageKey", "originalFileName", "mimeType",
     "uploadedAt"],
+  // Worker documents (onboarding-and-active-gate.md §5.3, 2026-12-08). The group and the
+  // server's names replace `type`, which reads `Other` for a residence permit; the back
+  // side is what an admin must see before approving an ID card.
+  WorkerDocumentDto: ["id", "type", "fileName", "fileUrl", "status", "rejectReason",
+    "reviewedAt", "createdAt", "docTypeId", "docTypeNameDe", "docTypeNameEn", "docTypeGroup",
+    "backFileName", "backFileUrl"],
 };
 for (const [name, fields] of Object.entries(EXPECTED_FIELDS)) {
   const live = S[name]?.properties;

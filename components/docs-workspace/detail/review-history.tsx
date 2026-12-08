@@ -2,6 +2,7 @@
 
 import { Check, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { serverTypeName } from "@/lib/onboarding/doc-set";
 import type { HistoryEntry, HistoryKind } from "@/lib/onboarding/review-history";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +64,11 @@ export function ReviewHistory({ entries }: { entries: HistoryEntry[] }) {
                           entry.kind === "docApproved"
                             ? "historyDocApproved"
                             : "historyDocRejected",
-                          { type: t(`type.${entry.docType}` as "type.Passport") },
+                          {
+                            type:
+                              serverTypeName(entry.docTypeName, locale) ??
+                              t(`type.${entry.docType}` as "type.Passport"),
+                          },
                         )
                       : t(
                           entry.kind === "submissionApproved"

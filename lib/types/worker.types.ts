@@ -23,12 +23,18 @@ export interface WorkerProfessionDto {
  */
 export interface WorkerDocumentDto {
   id: string;
+  /**
+   * ⚠ The old three-value name, kept for old apps: `Passport`, `IdCard`, and `Other`
+   * for **every** other type, the residence permit included (2026-12-08). Never group
+   * or label by it when `docTypeGroup` / `docTypeName*` are there — `doc-set.ts`.
+   */
   type: string | null;
   fileName: string | null;
   /**
-   * Storage key as posted — **not a URL**. `Worker/src/api/hooks/useUploadWorkerDoc.ts:33`
-   * sends the presign key ("never the publicUrl") and the server echoes it back.
-   * Resolve with `resolveFileUrl` (`lib/http/files.ts`) before rendering it.
+   * The front side, as an absolute, unsigned link that does not expire — on both
+   * `GET /api/admin/workers/{workerId}/docs` and, since 2026-12-08, the worker page's
+   * `documents[]` (which used to answer the storage key). `resolveFileUrl` passes an
+   * `http(s)` value through untouched and still copes with a bare key.
    */
   fileUrl: string | null;
   status: string;
@@ -36,7 +42,28 @@ export interface WorkerDocumentDto {
   reviewedAt: string | null;
   reviewedByAdminId: string | null;
   createdAt: string;
+  /**
+   * The document's type from `GET /api/worker-doc-types` (2026-12-08,
+   * onboarding-and-active-gate.md §5.3). The names are read from the type on every
+   * request, so an admin's rename shows here too. Optional: a document read before
+   * that deploy, or a cached one, may lack them.
+   */
+  docTypeId?: string | null;
+  docTypeNameDe?: string | null;
+  docTypeNameEn?: string | null;
+  /** `Identity` (ID card, passport, residence permit) or `Other`. Open: never switch on it exhaustively. */
+  docTypeGroup?: WorkerDocGroup | null;
+  /**
+   * The back side of a two-sided type (ID card, residence permit), a link like
+   * `fileUrl`. `null` for a one-sided type and for every document uploaded before
+   * 2026-12-08, an ID card included. One `status` covers both sides.
+   */
+  backFileName?: string | null;
+  backFileUrl?: string | null;
 }
+
+/** `WorkerDocGroup` on the wire. Open on purpose: a third value must not break the rail. */
+export type WorkerDocGroup = "Identity" | "Other" | (string & {});
 
 /** One row of `GET /api/admin/workers` (`PagedResult<WorkerRowDto>`). */
 export interface WorkerRowDto {

@@ -62,8 +62,8 @@ import { workerDocumentToReviewDoc, type ReviewDoc } from "@/lib/types/review-do
  * centre column only once approval unlocks it. Workers have no company, so
  * `FactsRail` runs its `kind: "worker"` branch (no legal-form row, licence
  * expiry from `identity` instead of a company record) and `FilesRail` gets
- * `hasCompany={false}` (no required-set line — a worker's required set is the
- * identity document alone).
+ * `hasCompany={false}` with `subject="worker"` (no company line; the identity
+ * document is read by its server group, so a residence permit counts).
  */
 export default function WorkerDocsDetailPage() {
   const params = useParams<{ workerId: string }>();
@@ -279,6 +279,7 @@ export default function WorkerDocsDetailPage() {
         <FilesRail
           docs={reviewDocs}
           hasCompany={false}
+          subject="worker"
           approved={approved}
           selectedId={centre === "file" ? selectedId : null}
           onSelect={(doc: ReviewDoc) => {
