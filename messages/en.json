@@ -2167,6 +2167,13 @@
       },
       "instructions": "Instructions for workers",
       "addOn": "Add-on note",
+      "site": {
+        "title": "Site",
+        "checkinPoint": "The point check-in is tested against",
+        "openMap": "Open in map",
+        "noPoint": "No point on the map: the booking or its property was deleted.",
+        "none": "This order has no location, so check-in will be refused."
+      },
       "days": "Days",
       "tally": "Closed: {accepted} accepted · {auto} auto · {forced} forced · {upheld} upheld",
       "tallyNoReason": "{count} no reason",

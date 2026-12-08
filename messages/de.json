@@ -2167,6 +2167,13 @@
       },
       "instructions": "Hinweise für die Kräfte",
       "addOn": "Zusatznotiz",
+      "site": {
+        "title": "Einsatzort",
+        "checkinPoint": "Gegen diesen Punkt wird der Check-in geprüft",
+        "openMap": "In Karte öffnen",
+        "noPoint": "Kein Punkt auf der Karte: die Buchung oder ihr Objekt wurde gelöscht.",
+        "none": "Dieser Auftrag hat keinen Standort, der Check-in wird daher abgelehnt."
+      },
       "days": "Tage",
       "tally": "Abgeschlossen: {accepted} angenommen · {auto} automatisch · {forced} erzwungen · {upheld} stattgegeben",
       "tallyNoReason": "{count} ohne Grund",

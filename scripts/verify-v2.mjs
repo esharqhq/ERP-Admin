@@ -240,7 +240,9 @@ const EXPECTED_FIELDS = {
     // admin-assign and the tasks nested in a booking serve `null`.
     "complaint",
     // day-close-cancel-facts (§0k·1–2, 2026-10-06) — the timeline and alert read these instead of estimating.
-    "closedAt", "closedByAdminId", "closedByAdminName", "closureNote", "cancelledAt", "cancellationReason"],
+    "closedAt", "closedByAdminId", "closedByAdminName", "closureNote", "cancelledAt", "cancellationReason",
+    // worker-site-location (§0l, 2026-10-06) — Task Detail's site block (lib/tasks/detail/site-location.ts).
+    "siteLat", "siteLng", "propertyAddress"],
   AdminSetSupervisorRequest: ["workerId"],
   TaskSupervisorDto: ["taskId", "supervisorWorkerId"],
   // ⚠ Mandatory. A bodiless request is refused by model binding before the
