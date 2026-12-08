@@ -68,7 +68,7 @@ guide is not current to it. Every row was audited; `—` no longer means "never 
 | `f-02b-7-admin-owner-edit.md` | companion set | 2026-11-29 | **2026-12-08** | ✅ | ✅ D2 the admin's company correction (`PUT /api/owners/{id}` → `company`) and its refusals built 12-08 (§4). Name lock, reason, codes, SUPER_ADMIN gates verified 09-08. |
 | `onboarding-and-active-gate.md` | companion set | 2026-12-08 | 2026-08-11 | ⚠ | WP6 (doc reject ≥ 3 chars), WP9 (KYC picker cap), **D1** (permanent contracts, reminders), **D9** (worker document types). ✅ 11-29 legal form / licence no longer watched, 12-08. ✅ 12-08 §5.3 group, names and back side read (D9). |
 | `f-04a-worker-location.md` | companion set | 2026-11-25 | **2026-12-08** (§6.2, §7) | ⚠ | ✅ §6.2/§7 the edit form, location on detail and the three personal fields built 12-08 (D3). Filters and row names verified. |
-| `f-04b-worker-availability.md` | companion set | 2026-11-25 | — | ⚠ | WP13 (writes, reset, Worker Detail) + **D5** (`edit-access`, `monthly-max`, `dayHours` on writes). ✅ 11-25 read side (whole-day window, day hours) built on the Matrix 12-08 (§4). |
+| `f-04b-worker-availability.md` | companion set | 2026-11-25 | **2026-12-08** (§3–§7) | ✅ | ✅ 11-25 read side built on the Matrix 12-08; ✅ WP13 + D5 — the admin's seven writes, the lock and the monthly maximum on Worker Detail's Availability card 12-08 (§4). |
 | `f-04c-username-at-setup.md` | companion set | 2026-08-19 | — | ⚠ | WP13 (username on detail). |
 | `worker-personal-details.md` | companion set | 2026-11-25 | **2026-12-08** (§3, §4) | ✅ | **New 11-25.** ✅ §3 the nationality list built 12-08; ✅ §4 `personalDetails` and the admin correction built 12-08. `age` removed from our type 12-08. |
 | `analytics-and-hours.md` | companion set | 2026-10-26 | — | ⚠ | **New 10-26.** **D8**: `/api/analytics/admin/hours` unused; admin home's `totals.owners` includes the walk-in owner — check the home tile's wording. |
@@ -158,7 +158,8 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
 - **D5 — Availability writes, edit lock, monthly maximum** · `f-04b` §7 · 11-25 (breaking). ✅ Built 2026-12-08 with
   WP13 on Worker Detail's Availability card: all seven admin writes with `dayHours`/`hours`, the edit lock and the
   monthly maximum, every `availability_*` code mapped; `weeklyHours`, `monthlyMaxHours`, `workerMayEdit` shown. The
-  system setting `availability.worker_edit.enabled` was already editable on Settings. Live write not yet checked.
+  system setting `availability.worker_edit.enabled` was already editable on Settings. Seen live 12-08: the monthly
+  maximum set and cleared ([§4](#2026-12-08--worker-detail-availability-and-the-admins-writes-d5-wp13)).
 - **D6 — Bell** · `notification-bell` · 10-10, 12-07. ✅ Kind 88 `UnsignedContractWithdrawn` (admins, bell only) is
   routed by `metadata.subjectType`/`subjectId` to the subject's docs workspace and marked `warning` (2026-12-08); every
   other contract kind stays non-clickable. Open: `entityType: "Broadcast"` has no route.
@@ -360,6 +361,26 @@ by every document viewer.
 ## 4. Pass log — newest first
 
 The record of what each pass **built** or **established**. What a pass read and did not build is in §3.
+
+### 2026-12-08 — Worker Detail: availability and the admin's writes (D5, WP13)
+
+Read at `769e6e04`: `f-04b-worker-availability.md` §3–§7 (2026-11-25) and the live swagger's eight admin routes and
+`AdminSetAvailability*Request` / `AdminAvailabilityReasonRequest` / `AvailabilityEditAccess` (matching the guide).
+
+| What | Where |
+|---|---|
+| The admin write bodies and `AVAILABILITY_EDIT_ACCESS`; seven service calls (the two `DELETE`s carry `{reason}` as axios `data`); one write hook that re-reads the `["worker-availability", id]` prefix and the audit Log on settle — never `setQueryData`, since a write's exceptions are the default window, not a Matrix week | `lib/types/availability.types.ts`, `lib/services/availability.service.ts`, `hooks/use-worker-availability.ts`, `verify-v2.mjs` (routes, bodies, enum) |
+| Builders refuse what §5/§7 refuses: hours 1–12 in half steps (a comma is a decimal point), window both-or-neither, `HH:mm` → `HH:mm:ss`, end after start, 1–12 h long; an off day sends no hours or times; a date today (UTC) or later and no hours; monthly maximum 1–400 in half steps, empty clears; a reason. A no-op is `nothing` (a schedule write pushes the worker). The base fills from `base`, never `days`; an all-unticked base is left to the server (§5: checked after the skip rule); the hand-set days a base save will skip are named. 17 codes placed beside their field or form-wide | `lib/workers/availability-edit.ts` (tested, 25) |
+| Availability card under the shifts card: weekly hours, monthly maximum and the worker's lock (with `workerMayEdit` as a dot) as one strip; the effective week with a `source` badge on a hand-set day and its reset; the next 90 days' date overrides with add and remove. Seven dialogs, `worker:profile:update_any`, hidden on a deleted worker; each says whether the worker is notified | `components/workers/availability/*`, page, messages (en, de) |
+| `FormField` moved to `components/ui/form-field.tsx` for its second user; the Workers filter hint no longer says availability does not gate | `worker-edit-dialog.tsx`, messages |
+
+Commits `8869bc3`, `0f35f17`, `9337686`. `tsc`, the full suite (1968), lint (the one older warning), `verify:api`
+green. **Seen in a browser:** the card on `[DEMO] Piotr Nowak` (Mon–Sun 07:00–19:00, 12 h, 84 h a week, follows the
+setting, no dates); the base dialog filled from the template, an unchanged save saying so with no request; the lock
+dialog. **Seen live (the user approved it):** Piotr Nowak's monthly maximum `–` → 160 → cleared. Both saves closed
+their dialog, the strip took the new value with no reload, and the Log tab showed two "Schedule changed by an admin"
+rows with their reasons. Two permanent audit rows remain. **Not seen:** a base, day or date write (each pushes the
+worker), the reset, a server refusal.
 
 ### 2026-12-08 — Worker Detail: personal details and the admin's correction (D3)
 
