@@ -126,10 +126,14 @@ export function PersonalDetailsCard({ worker }: { worker: WorkerDetailDto }) {
         {!worker.deletedAt ? (
           <Can permission="worker:profile:update_any">
             <CardAction>
+              {/* Icon-only, as the edit verb on a table row: a labelled outline
+                  button outweighed the card title in a side column. */}
               <Button
-                variant="outline"
-                size="sm"
-                className="gap-1.5"
+                variant="ghost"
+                size="icon-sm"
+                title={t("edit.action")}
+                aria-label={t("edit.action")}
+                className="text-muted-foreground hover:text-foreground"
                 onClick={() => {
                   setEditError(null);
                   update.reset();
@@ -137,7 +141,6 @@ export function PersonalDetailsCard({ worker }: { worker: WorkerDetailDto }) {
                 }}
               >
                 <Pencil className="size-4" />
-                {t("edit.action")}
               </Button>
             </CardAction>
           </Can>

@@ -2,7 +2,6 @@
 
 import { useLocale, useTranslations } from "next-intl";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { SkillRequestStatusBadge } from "@/components/skill-requests/status-badge";
@@ -28,7 +27,7 @@ import { formatDay } from "@/lib/ui/relative-time";
  * absence means the two open states, so a whole history is the bare call plus one
  * per decided status.
  */
-export function WorkerSkillRequestsCard({ workerId }: { workerId: string }) {
+export function WorkerSkillRequestsPanel({ workerId }: { workerId: string }) {
   const t = useTranslations("skillRequests.workerCard");
   const locale = useLocale();
 
@@ -44,14 +43,12 @@ export function WorkerSkillRequestsCard({ workerId }: { workerId: string }) {
     canRead,
   );
 
+  // The tab is absent without the grant (the page asks the same question); the
+  // title rides the tab.
   if (!canRead) return null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{t("title")}</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <div>
         {isLoading ? (
           <div className="flex flex-col gap-2">
             <Skeleton className="h-9 rounded-lg" />
@@ -88,7 +85,6 @@ export function WorkerSkillRequestsCard({ workerId }: { workerId: string }) {
             ))}
           </ul>
         )}
-      </CardContent>
-    </Card>
+    </div>
   );
 }

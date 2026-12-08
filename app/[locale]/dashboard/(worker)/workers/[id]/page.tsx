@@ -1,13 +1,14 @@
 "use client";
 
 import { use, useMemo } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Building2, FileText, GraduationCap, MessagesSquare, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AttentionStrip } from "@/components/detail/attention-strip";
-import { ConversationsCard } from "@/components/detail/conversations-card";
+import { ConversationsPanel } from "@/components/detail/conversations-card";
+import { TabbedCard } from "@/components/detail/tabbed-card";
 import { WorkerActions } from "@/components/workers/worker-actions";
 import {
   pendingDocCount,
@@ -19,9 +20,8 @@ import { PersonalDetailsCard } from "@/components/workers/personal-details-card"
 import { RatingSnapshotPanel } from "@/components/workers/rating-snapshot-card";
 import { AgencyLinkActions } from "@/components/workers/agency-link-actions";
 import { AgencyLinkPanel } from "@/components/workers/agency-link-card";
-import { WorkerRecordsCard } from "@/components/workers/worker-records-card";
 import { agencyLinkTurn } from "@/lib/workers/agency-link";
-import { WorkerSkillRequestsCard } from "@/components/workers/skill-requests-card";
+import { WorkerSkillRequestsPanel } from "@/components/workers/skill-requests-card";
 import { useWorkerDetail, useWorkerRating } from "@/hooks/use-worker-detail";
 import {
   useApproveWorkerDoc,
@@ -29,7 +29,8 @@ import {
   useWorkerDocs,
 } from "@/hooks/use-worker-docs";
 import { useWorkerContractCover } from "@/hooks/use-contracts";
-import { useCurrentPermissions } from "@/hooks/use-current-permissions";
+import { useCurrentPermissions, useHasPermission } from "@/hooks/use-current-permissions";
+import { useSubjectTickets } from "@/hooks/use-subject-tickets";
 import { useWeekNavigation } from "@/hooks/use-week-navigation";
 import { useWorkerShifts, summariseWeek } from "@/hooks/use-worker-shifts";
 import { useToday } from "@/hooks/use-today";
@@ -44,6 +45,8 @@ export default function WorkerDetailPage({
   const { id } = use(params);
   const t = useTranslations("workers");
   const tAttention = useTranslations("workers.attention");
+  const tSkill = useTranslations("skillRequests.workerCard");
+  const tConversations = useTranslations("detail.conversations");
   const today = useToday();
 
   const { data: worker, isLoading, isError } = useWorkerDetail(id);
@@ -77,6 +80,10 @@ export default function WorkerDetailPage({
   );
 
   const contract = useWorkerContractCover(id);
+
+  // The two tab markers below read what their panels read; the queries are shared.
+  const canViewSkillRequests = useHasPermission("worker_profession_request:read");
+  const { openCount: openTickets } = useSubjectTickets(id);
 
   /**
    * The week is owned here because three things read it: the grid, the identity
@@ -240,43 +247,97 @@ export default function WorkerDetailPage({
 
         <div className="flex min-w-0 flex-col gap-5">
           <PersonalDetailsCard worker={worker} />
-          {/* Documents, rating and agency as one tabbed card: three short reads an
-              admin wants one at a time. The rating tab is absent only on a settled
-              refusal; while the grant set is unknown its panel shows a skeleton.
-              `agencyLink` rides the detail response, so that panel has no
-              permission state to be in. */}
-          <WorkerRecordsCard
-            pendingDocs={pendingDocCount(docs)}
-            agencyNeedsAdmin={agencyLinkTurn(worker.agencyLink) === "admin"}
-            documents={
-              <WorkerDocumentsPanel
-                docs={docs}
-                canRead={canViewDocs}
-                isLoading={isLoadingDocs}
-                onApprove={(docId) => approveDoc(docId)}
-                onReject={(docId, reason) => rejectDoc({ docId, reason })}
-                isApproving={isApprovingDoc}
-                isRejecting={isRejectingDoc}
-              />
-            }
-            rating={
-              canViewRating !== false ? (
-                <RatingSnapshotPanel
-                  rating={rating}
-                  isLoading={canViewRating === null || isLoadingRating}
-                />
-              ) : null
-            }
-            agency={
-              <AgencyLinkPanel
-                link={worker.agencyLink}
-                actions={<AgencyLinkActions workerId={id} link={worker.agencyLink} />}
-              />
-            }
+          {/* Rating, agency and documents as one tabbed card: three short reads an
+              admin wants one at a time. Documents answers the attention strip's
+              `#worker-documents`. The rating tab is absent only on a settled
+              refusal; while the grant set is unknown its panel shows a skeleton. */}
+          <TabbedCard
+            anchor={{ id: "worker-documents", tab: "documents" }}
+            tabs={[
+              ...(canViewRating !== false
+                ? [
+                    {
+                      value: "rating",
+                      label: t("rating.title"),
+                      icon: <Star className="size-4" />,
+                      content: (
+                        <RatingSnapshotPanel
+                          rating={rating}
+                          isLoading={canViewRating === null || isLoadingRating}
+                        />
+                      ),
+                    },
+                  ]
+                : []),
+              {
+                value: "agency",
+                label: t("agencyLink.title"),
+                icon: <Building2 className="size-4" />,
+                marker:
+                  agencyLinkTurn(worker.agencyLink) === "admin"
+                    ? { dot: true, tone: "warning" as const, label: t("agencyLink.needsAdmin") }
+                    : null,
+                content: (
+                  <AgencyLinkPanel
+                    link={worker.agencyLink}
+                    actions={<AgencyLinkActions workerId={id} link={worker.agencyLink} />}
+                  />
+                ),
+              },
+              {
+                value: "documents",
+                label: t("docs.title"),
+                icon: <FileText className="size-4" />,
+                marker: pendingDocCount(docs)
+                  ? {
+                      count: pendingDocCount(docs),
+                      tone: "warning" as const,
+                      label: t("docs.pendingCount", { count: pendingDocCount(docs) }),
+                    }
+                  : null,
+                content: (
+                  <WorkerDocumentsPanel
+                    docs={docs}
+                    canRead={canViewDocs}
+                    isLoading={isLoadingDocs}
+                    onApprove={(docId) => approveDoc(docId)}
+                    onReject={(docId, reason) => rejectDoc({ docId, reason })}
+                    isApproving={isApprovingDoc}
+                    isRejecting={isRejectingDoc}
+                  />
+                ),
+              },
+            ]}
           />
-          {/* Gates itself on `worker_profession_request:read`. */}
-          <WorkerSkillRequestsCard workerId={worker.id} />
-          <ConversationsCard userId={worker.id} />
+          {/* Profession requests and conversations, the same way. The first tab is
+              absent without `worker_profession_request:read`. */}
+          <TabbedCard
+            tabs={[
+              ...(canViewSkillRequests
+                ? [
+                    {
+                      value: "professions",
+                      label: tSkill("title"),
+                      icon: <GraduationCap className="size-4" />,
+                      content: <WorkerSkillRequestsPanel workerId={worker.id} />,
+                    },
+                  ]
+                : []),
+              {
+                value: "conversations",
+                label: tConversations("title"),
+                icon: <MessagesSquare className="size-4" />,
+                marker: openTickets
+                  ? {
+                      count: openTickets,
+                      tone: "danger" as const,
+                      label: tConversations("openCount", { count: openTickets }),
+                    }
+                  : null,
+                content: <ConversationsPanel userId={worker.id} />,
+              },
+            ]}
+          />
         </div>
       </div>
     </div>

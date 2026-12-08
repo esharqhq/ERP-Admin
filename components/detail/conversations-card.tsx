@@ -26,24 +26,14 @@ const CLOSED = new Set(["resolved", "closed"]);
  */
 const MAX_ROWS = 6;
 
+/** The card, with its title and open count in the header (owner detail). */
 export function ConversationsCard({
   userId,
 }: {
   userId: string | null | undefined;
 }) {
   const t = useTranslations("detail.conversations");
-  const locale = useLocale();
-  const { tickets, openCount, canRead, isPending, isError } =
-    useSubjectTickets(userId);
-
-  const rows = tickets.slice(0, MAX_ROWS);
-
-  function formatWhen(iso: string): string {
-    return new Date(iso).toLocaleDateString(locale, {
-      day: "2-digit",
-      month: "short",
-    });
-  }
+  const { openCount } = useSubjectTickets(userId);
 
   return (
     <Card>
@@ -57,8 +47,37 @@ export function ConversationsCard({
           </Badge>
         ) : null}
       </CardHeader>
-
       <CardContent>
+        <ConversationsPanel userId={userId} />
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * The list alone, for a tab of a `TabbedCard` (worker detail), where the title and
+ * the open count ride the tab. Same read as the card — the query is shared.
+ */
+export function ConversationsPanel({
+  userId,
+}: {
+  userId: string | null | undefined;
+}) {
+  const t = useTranslations("detail.conversations");
+  const locale = useLocale();
+  const { tickets, canRead, isPending, isError } = useSubjectTickets(userId);
+
+  const rows = tickets.slice(0, MAX_ROWS);
+
+  function formatWhen(iso: string): string {
+    return new Date(iso).toLocaleDateString(locale, {
+      day: "2-digit",
+      month: "short",
+    });
+  }
+
+  return (
+    <div>
         {canRead === null || isPending ? (
           <CardRowsSkeleton rows={2} />
         ) : canRead === false ? (
@@ -135,7 +154,6 @@ export function ConversationsCard({
             ) : null}
           </div>
         )}
-      </CardContent>
-    </Card>
+    </div>
   );
 }

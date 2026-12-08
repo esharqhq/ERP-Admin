@@ -728,7 +728,8 @@
       "empty": "Nothing uploaded yet",
       "emptyHint": "A worker in review with no documents cannot be approved — chase, do not reject.",
       "refused": "You cannot read worker documents",
-      "refusedHint": "The card is not fetched at all rather than 403-ing on load."
+      "refusedHint": "The card is not fetched at all rather than 403-ing on load.",
+      "pendingCount": "{count, plural, one {# waiting on a verdict} other {# waiting on a verdict}}"
     },
     "shifts": {
       "viewGrid": "Shifts",
@@ -4048,7 +4049,8 @@
       "status": {
         "open": "open",
         "closed": "closed"
-      }
+      },
+      "openCount": "{count, plural, one {# open} other {# open}}"
     },
     "log": {
       "refused": "You cannot read the audit log",

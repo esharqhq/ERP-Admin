@@ -728,7 +728,8 @@
       "empty": "Noch nichts hochgeladen",
       "emptyHint": "Ein Mitarbeiter in Prüfung ohne Dokumente kann nicht genehmigt werden — nachfassen, nicht ablehnen.",
       "refused": "Sie können Mitarbeiterdokumente nicht lesen",
-      "refusedHint": "Die Karte wird gar nicht erst geladen, statt beim Öffnen zu 403en."
+      "refusedHint": "Die Karte wird gar nicht erst geladen, statt beim Öffnen zu 403en.",
+      "pendingCount": "{count, plural, one {# wartet auf Entscheidung} other {# warten auf Entscheidung}}"
     },
     "shifts": {
       "viewGrid": "Schichten",
@@ -4048,7 +4049,8 @@
       "status": {
         "open": "offen",
         "closed": "geschlossen"
-      }
+      },
+      "openCount": "{count, plural, one {# offen} other {# offen}}"
     },
     "log": {
       "refused": "Sie können das Audit-Protokoll nicht lesen",
