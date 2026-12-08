@@ -3215,6 +3215,15 @@
     "on": "On",
     "off": "Off",
     "saveFailed": "Couldn't save. Try again.",
+    "errors": {
+      "remindDays": "Use whole days from 1 to 365, separated by commas, e.g. 3,7.",
+      "withdrawDays": "Use one whole number of days from 1 to 365, e.g. 14.",
+      "booleanOnly": "This setting takes only true or false.",
+      "invalidValue": "The server did not accept this value.",
+      "invalidValueDetail": "The server did not accept this value: {detail}",
+      "emptyValue": "A value is required.",
+      "forbidden": "You don't have permission to change settings."
+    },
     "categories": {
       "attachment": "Attachments",
       "task": "Tasks",

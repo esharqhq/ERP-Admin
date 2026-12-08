@@ -18,6 +18,11 @@ export function notificationRoute(
    * not pass it keeps working unchanged.
    */
   type?: string,
+  /**
+   * The row's `metadata`, needed by exactly one kind: 88 `UnsignedContractWithdrawn`
+   * names its subject there, not in `entityId` (see below). Optional, like `type`.
+   */
+  metadata?: Record<string, string> | null,
 ): string | null {
   if (!entityType || !entityId) return null;
   switch (entityType) {
@@ -69,9 +74,16 @@ export function notificationRoute(
     // one, so there is nothing to redirect to rather than a list. Per this file's rule
     // above, that makes the row non-clickable; a link to a deleted route would be the
     // broken route the rule forbids. Restore this the day a contracts screen exists.
+    //
+    // ⚠ One exception: 88 `UnsignedContractWithdrawn` (2026-12-07,
+    // contract-lifecycle.md §7.9). The system put a contract nobody signed back to a
+    // draft, and an admin must resend it. Its `metadata` names the subject —
+    // `subjectType` "Owner" / "Worker" and `subjectId`, the owner's **profile** id or
+    // the worker's id — which is what each docs workspace is keyed on, and its
+    // contract pane is where the draft is edited and sent again.
     case "OwnerContract":
     case "WorkerContract":
-      return null;
+      return type === "UnsignedContractWithdrawn" ? withdrawnContractRoute(metadata) : null;
     // OnboardingRevertedToKyc carries the *subject's* id, which is a worker id or an
     // ownerUserId depending on the side — and neither Docs detail route is keyed on
     // an ownerUserId. Routing it would need the notification to say which side it is,
@@ -96,6 +108,21 @@ export function notificationRoute(
       return type === "TaskComplaintRaised" || type === "TaskComplaintEscalated"
         ? `/dashboard/complaints/${entityId}`
         : `/dashboard/tasks/day/${entityId}`;
+    default:
+      return null;
+  }
+}
+
+function withdrawnContractRoute(
+  metadata: Record<string, string> | null | undefined,
+): string | null {
+  const id = metadata?.subjectId?.trim();
+  if (!id) return null;
+  switch (metadata?.subjectType) {
+    case "Owner":
+      return `/dashboard/owner-documents/${id}`;
+    case "Worker":
+      return `/dashboard/worker-documents/${id}`;
     default:
       return null;
   }

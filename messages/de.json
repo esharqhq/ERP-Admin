@@ -3212,6 +3212,15 @@
     "on": "Ein",
     "off": "Aus",
     "saveFailed": "Konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "errors": {
+      "remindDays": "Ganze Tage von 1 bis 365, durch Kommas getrennt, z. B. 3,7.",
+      "withdrawDays": "Eine ganze Zahl von Tagen von 1 bis 365, z. B. 14.",
+      "booleanOnly": "Diese Einstellung akzeptiert nur true oder false.",
+      "invalidValue": "Der Server hat diesen Wert nicht akzeptiert.",
+      "invalidValueDetail": "Der Server hat diesen Wert nicht akzeptiert: {detail}",
+      "emptyValue": "Ein Wert ist erforderlich.",
+      "forbidden": "Sie haben keine Berechtigung, Einstellungen zu ändern."
+    },
     "editValue": "Bearbeiten",
     "lastUpdated": "Geändert {date}",
     "neverUpdated": "Noch nicht geändert",

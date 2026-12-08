@@ -121,7 +121,7 @@ export default function NotificationsPage() {
           </div>
         ) : (
           notifications.map((n) => {
-            const route = notificationRoute(n.entityType, n.entityId, n.type);
+            const route = notificationRoute(n.entityType, n.entityId, n.type, n.metadata);
             return (
               <div
                 key={n.id}

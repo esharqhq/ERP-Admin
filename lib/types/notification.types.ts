@@ -31,6 +31,9 @@ export type NotificationType =
   | "TaskUnderstaffed"
   | "TaskOverdue"
   | "TaskStuckEscalated"
+  // 88 (2026-12-07) — to every admin, bell only: a contract nobody signed went back to
+  // a draft. Routed by its `metadata` (`notificationRoute`) and marked `warning`.
+  | "UnsignedContractWithdrawn"
   // any type the backend adds later: render the row, do not crash
   | (string & {});
 
