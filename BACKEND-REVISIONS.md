@@ -28,13 +28,13 @@ only for what it says.
 | | |
 |---|---|
 | **Last full pass** | **2026-09-25 — full audit**, every admin-panel guide and every CHANGELOG entry naming one, read at `origin/main` **`692bd26`** ([§4](#2026-09-25--full-audit-of-every-admin-panel-guide)) |
-| **Last catch-up pass** | **2026-12-08** — delta only, every CHANGELOG entry after 2026-10-06 read in full at `origin/main` **`5a010ac0`** ([§4](#2026-12-08--catch-up-pass-changelog-2026-10-06--2026-12-07-and-the-live-silent-fixes)) |
-| **CHANGELOG reviewed through** | **2026-12-07** — read in full (31 entries; 26 name `admin-panel`, none lacks `affects:`). ⚠ **Read is not actioned:** only the live-silent items A2–A6 and the matrix chip were built ([§4](#2026-12-08--catch-up-pass-changelog-2026-10-06--2026-12-07-and-the-live-silent-fixes)); everything else from this delta is open in [§3 → 2026-12-08](#2026-12-08-delta--open-work-changelog-2026-10-09--2026-12-07). |
+| **Last catch-up pass** | **2026-12-08** — delta only, every CHANGELOG entry after 2026-10-06 read in full at `origin/main` **`5a010ac0`** ([§4](#2026-12-08--catch-up-pass-changelog-2026-10-06--2026-12-07-and-the-live-silent-fixes)); then the one later entry (12-08 worker document types) at **`769e6e04`** ([§4](#2026-12-08--worker-documents-the-residence-permit-and-the-back-of-the-card-d9)) |
+| **CHANGELOG reviewed through** | **2026-12-08** — the 12-08 entry (worker document types, breaking, `affects: [worker-app, admin-panel]`) read in full; its live part built, the rest open in §3 D9. Through **2026-12-07**: read in full (31 entries; 26 name `admin-panel`, none lacks `affects:`). ⚠ **Read is not actioned:** only the live-silent items A2–A6 and the matrix chip were built ([§4](#2026-12-08--catch-up-pass-changelog-2026-10-06--2026-12-07-and-the-live-silent-fixes)); everything else from this delta is open in [§3 → 2026-12-08](#2026-12-08-delta--open-work-changelog-2026-10-09--2026-12-07). |
 | **Actioned through** | **Per guide, in §2.** A single date would lie: ten guides are fully absorbed (as of 2026-12-08), the rest carry open packages in §3 (WP2–WP18 and D1–D8). |
 | **Oldest `Absorbed to`** | **2026-07-01** (`support-ticket-followup-fix`, `worker-doc-approved-delete-guard` — both verified, nothing to build). A return pass starts reading the CHANGELOG here. |
 | **Deployed?** | **2026-12-08: yes, all of it.** The live swagger has `/api/nationalities`, `…/availability/edit-access`, `…/grant/bulk`; `AdminOwnerContractDto.isPermanent`, `AdminWorkerContractDto.probation`; `OwnerCompanyDto.vatNumber`; `AdminUpdateOwnerProfileRequest.company`; `WorkerDetailDto.personalDetails` (and no `age`); `WorkerAvailabilityDto.monthlyMaxHours`; `CompanyType` with 14 members; audit actions `NationalityCreated`/`NationalityUpdated`/`WorkerProfessionGranted`. Earlier: the live swagger (`api.uyer.app`, 2026-09-25) matches the guides: `GET /api/admin/owners` takes `CityId`/`CountryId` (no `companyCityId`); `OwnerRowDto` has no `companyCity`; `OwnerCompanyDto` has no city/country names; `AccountStatusFilter` = `Active,Pending,Deleted,Lapsed,Blocked`. ⚠ Swagger's `required` is empty for the whole schema — required-ness comes from source, not swagger. |
-| **Last HEAD check** | 2026-12-08, `origin/main` `5a010ac0` — 1,275 commits after `767b3e6`. |
-| **`verify-v2.mjs`** | ✅ **0 FAIL / 140 PASS (2026-12-08, swagger-only)** after pinning the 11-29 company fields, the 14-member `CompanyType`, the 11-25 availability fields, `AttendanceRowDto`'s refusal fields and the removal of `WorkerDetailDto.age`. ⚠ It was **all green before those pins too**: green does not mean current. 2026-09-25: 0 FAIL / 116 PASS, after WP0–WP2. It was 5 FAIL / 96 PASS before WP0: three were the script's own stale expectations, two were real app bugs (fixed in WP2). The logged-in half needs `ERP_ADMIN_EMAIL`/`ERP_ADMIN_PASSWORD` (WP10). |
+| **Last HEAD check** | 2026-12-08, `origin/main` `769e6e04`. Before it, `5a010ac0` — 1,275 commits after `767b3e6`. |
+| **`verify-v2.mjs`** | ✅ **0 FAIL / 151 PASS (2026-12-08, after D9: `WorkerDocumentDto`'s six fields, `WorkerDocGroup`)**. Before: ✅ **0 FAIL / 140 PASS (2026-12-08, swagger-only)** after pinning the 11-29 company fields, the 14-member `CompanyType`, the 11-25 availability fields, `AttendanceRowDto`'s refusal fields and the removal of `WorkerDetailDto.age`. ⚠ It was **all green before those pins too**: green does not mean current. 2026-09-25: 0 FAIL / 116 PASS, after WP0–WP2. It was 5 FAIL / 96 PASS before WP0: three were the script's own stale expectations, two were real app bugs (fixed in WP2). The logged-in half needs `ERP_ADMIN_EMAIL`/`ERP_ADMIN_PASSWORD` (WP10). |
 
 ---
 
@@ -66,7 +66,7 @@ guide is not current to it. Every row was audited; `—` no longer means "never 
 | `f-02-4-owner-table-filters.md` | companion set | 2026-09-07 | 2026-08-12 | ⚠ | WP14 (sort), WP18 (export). The city filter, column and hint were fixed 2026-09-25 (WP2, §4). lastOrdered/neverOrdered/taskCount verified. |
 | `owner-location-model.md` | companion set | 2026-11-29 | — | ⚠ | **WP2 remainder** (admin location edit). ✅ 11-29 address split (street + postal code + city) shown on the Docs facts rail, 12-08 (§4). |
 | `f-02b-7-admin-owner-edit.md` | companion set | 2026-11-29 | 2026-09-08 | ⚠ | **D2**: the admin's correction of the company block (`PUT /api/owners/{id}` → `company`, 11-29) and its five refusals. Name lock, reason, codes, SUPER_ADMIN gates verified 09-08. |
-| `onboarding-and-active-gate.md` | companion set | 2026-12-07 | 2026-08-11 | ⚠ | WP6 (doc reject ≥ 3 chars), WP9 (KYC picker cap), **D1** (permanent contracts, reminders). ✅ 11-29 legal form / licence no longer watched, 12-08. |
+| `onboarding-and-active-gate.md` | companion set | 2026-12-08 | 2026-08-11 | ⚠ | WP6 (doc reject ≥ 3 chars), WP9 (KYC picker cap), **D1** (permanent contracts, reminders), **D9** (worker document types). ✅ 11-29 legal form / licence no longer watched, 12-08. ✅ 12-08 §5.3 group, names and back side read (D9). |
 | `f-04a-worker-location.md` | companion set | 2026-11-25 | — | ⚠ | WP13 (admin edit form, location on detail) + **D3** (correct `dateOfBirth`/`nationalityId`/`socialSecurityNumber`). Filters and row names verified. |
 | `f-04b-worker-availability.md` | companion set | 2026-11-25 | — | ⚠ | WP13 (writes, reset, Worker Detail) + **D5** (`edit-access`, `monthly-max`, `dayHours` on writes). ✅ 11-25 read side (whole-day window, day hours) built on the Matrix 12-08 (§4). |
 | `f-04c-username-at-setup.md` | companion set | 2026-08-19 | — | ⚠ | WP13 (username on detail). |
@@ -74,15 +74,15 @@ guide is not current to it. Every row was audited; `—` no longer means "never 
 | `analytics-and-hours.md` | companion set | 2026-10-26 | — | ⚠ | **New 10-26.** **D8**: `/api/analytics/admin/hours` unused; admin home's `totals.owners` includes the walk-in owner — check the home tile's wording. |
 | `register-merge.md` | companion set | 2026-11-25 | **2026-11-25** | ✅ | `employeeType`/`address` removed, rows keyed on id. 10-09/11-25 sentences are worker-app or carried by `f-04b`/`worker-personal-details` rows. Export half N/A (no export). |
 | `deleted-account-email-release.md` | companion set | 2026-09-08 | 2026-09-21 | ✅ | ⚠ **Revision older than absorption on purpose:** the restore doors shipped 2026-09-10 as `Kind: fix` without a Revision bump — watching Revisions alone would never have surfaced them. Both built and gated. |
-| `worker-doc-approved-delete-guard.md` | standalone | 2026-10-26 | 2026-07-01 | ✅ | Verified (was "assumed"): the bell row is non-navigable. 10-26: its audit row is `WorkerDocApprovedRemoved`, readable in the audit log. |
+| `worker-doc-approved-delete-guard.md` | standalone | 2026-12-08 | 2026-07-01 | ✅ | Verified (was "assumed"): the bell row is non-navigable. 10-26: its audit row is `WorkerDocApprovedRemoved`, readable in the audit log. 12-08: the body names the type, `metadata.docTypeId` added — server text, read not checked against the bell. |
 | `f-05-0-agency-user-type.md` | companion set | 2026-11-13 | **2026-09-08** | ✅ | Base of the three extensions below. 10-26: eight agency permission codes; delete still on `agency:create`. 11-13: every agency set-password link waiting at that deploy died — an admin re-sends it (operational, no code). |
 | `f-05-a-application-review.md` | extension of `f-05-0` | 2026-09-10 | — | ⚠ | WP16 (expired PDF preview), WP6 (upload refusal codes), WP10 (both reason fields). |
 | `f-05-b-agency-portal.md` | extension of `f-05-0` | 2026-12-03 | **2026-09-20** | ✅ | Both admin levers (confirm before PUT ends access; reject warns of portal loss). Later moves are agency-side (hours wording, `Unavailable` after a last contract ends). |
 | `f-05-c-worker-agency-link.md` | extension of `f-05-0` | 2026-11-25 | **2026-11-25** | ✅ | Dispute queue, overrule, mutual exclusion, reject-then-attach, detail block. 11-25 only renamed what an agency never sees (`age` → personal details). |
 | `profession-fnd1-retrofit.md` | companion set | 2026-11-20 | **2026-11-20** | ✅ | `nameEn`/`nameDe`, deactivate-only, `includeInactive`, GENERAL guard. 11-19 `color` required on create and 11-20 bulk grant built in `c7647d9`. |
-| `f-06-a-skills-request.md` | companion set | 2026-12-06 | 2026-11-20 | ⚠ | WP17 (certificate preview), WP9 (history cap), WP10 (`history.rating` null). 11-19 single grant + `origin`, 11-20 bulk grant built in `c7647d9`. |
-| `contract-lifecycle.md` | companion set | 2026-12-07 | 2026-08-11 | ⚠ | **WP7** (terms read-back, clearing, write gates) + **D1**: ✅ 12-03 permanent, probation, notice, `contract_template_outdated` built 2026-12-08 (template token unverified live); open: 12-07 reminders and auto-withdraw, no contract to a deleted owner. |
-| `f-03-1-structured-document-data.md` | companion set | 2026-12-06 | **2026-09-04** | ⚠ | ✅ 11-29 owner company read side (legal form by `typeDisplayName`, VAT, three-part address, licence no longer watched) built 12-08 (§4). Open: **D2** (company correction), **D3** (worker personal details, §6.2). |
+| `f-06-a-skills-request.md` | companion set | 2026-12-08 | 2026-11-20 | ⚠ | WP17 (certificate preview), WP9 (history cap), WP10 (`history.rating` null). 11-19 single grant + `origin`, 11-20 bulk grant built in `c7647d9`. |
+| `contract-lifecycle.md` | companion set | 2026-12-08 | 2026-08-11 | ⚠ | **WP7** (terms read-back, clearing, write gates) + **D1**: ✅ 12-03 permanent, probation, notice, `contract_template_outdated` built 2026-12-08 (template token unverified live); open: 12-07 reminders and auto-withdraw, no contract to a deleted owner. |
+| `f-03-1-structured-document-data.md` | companion set | 2026-12-08 | **2026-09-04** | ⚠ | ✅ 11-29 owner company read side (legal form by `typeDisplayName`, VAT, three-part address, licence no longer watched) built 12-08 (§4). Open: **D2** (company correction), **D3** (worker personal details, §6.2). |
 | `f-01-a-broadcast-core.md` | companion set | 2026-10-11 | — | ⚠ | **WP8** (send-now polling, unknown-status crash, selection errors). 10-11: a malformed banner `storageKey` answers `500` **after** saving — send exactly the presign's key; `namedCount` already typed. |
 | `fnd-2-admin-initiated-ticket.md` | standalone | 2026-11-21 | **2026-11-21** | ✅ | WP5 (idempotency key) built 09-26 (§4). 11-21: no ticket push to a deactivated admin or one without `conversation:read_any` — no client change. |
 | `support-ticket-followup-fix.md` | standalone | 2026-10-15 | 2026-07-01 | ✅ | Verified: no client change required. 10-15: both doors answer `201`, not `200` — axios treats both as success; not re-checked further. |
@@ -170,6 +170,21 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
 - **D8 — Hours and the admin home** · `analytics-and-hours` · 10-26 (new guide). `/api/analytics/admin/hours` is
   unused (available); admin home `totals.owners` includes the walk-in owner — check the tile's wording. A worker
   marked absent still counts hours (backend gap `G_HoursCountAbsentWorkers`, ruled to change): build nothing on it.
+- **D9 — Worker document types** · `onboarding-and-active-gate` §5.3/§7, `f-03-1`, `worker-doc-approved-delete-guard`,
+  `contract-lifecycle`, `f-06-a` · 12-08 (breaking), at `769e6e04`. Every shape live in the swagger 2026-12-08.
+  - ✅ **Built 2026-12-08** ([§4](#2026-12-08--worker-documents-the-residence-permit-and-the-back-of-the-card-d9)):
+    group by `docTypeGroup` (a residence permit's `type` is `Other`), the server's type names, the back side
+    (`backFileUrl`) in the review viewer and on the worker page's card, verify-v2 pins.
+  - **Drift risk, live:** the worker's required set is checked for the identity document only. Since 12-08 submit
+    also wants every active type with `isRequired: true` (`GET /api/worker-doc-types`); the rail does not read that
+    list, so an admin-required type missing from a bundle is not flagged there. The rail's copy says so.
+  - MISSING: the type list's settings page — `GET/POST/PUT /api/worker-doc-types` (`WorkerDocTypeDto`: `code`,
+    `nameDe`, `nameEn`, `group`, `sides`, `isRequired`, `isLocked`, `canBeRequired`, `isActive`; SUPER_ADMIN writes;
+    `document_type_locked`, `document_type_cannot_be_required`, `invalid_sides`, `invalid_name`,
+    `document_type_not_found`, each with `detail`). ⚠ Making "Other document" two-sided or switching it off refuses
+    every old app's `Other` upload — the page must say so. Same shape as the nationalities page (D3).
+  - Audit labels `WorkerDocTypeCreated`, `WorkerDocTypeUpdated` (new `SuperAdminAuditAction` values).
+  - Certificates no longer appear in the worker page's `documents[]`; nothing here read them there.
 - **Process.** 10-16/10-19: Swagger is now the source for fields (with `x-permission` per route, `ErrorResponse`
   on refusals), the guide for behaviour, and `index/` is no longer a client route; `client-agent-rules.md` is the
   backend's rules file for client agents. The `erp-backend-source` skill and `AGENTS.md` still describe the older
@@ -344,6 +359,25 @@ by every document viewer.
 ## 4. Pass log — newest first
 
 The record of what each pass **built** or **established**. What a pass read and did not build is in §3.
+
+### 2026-12-08 — worker documents: the residence permit and the back of the card (D9)
+
+CHANGELOG 12-08 (breaking, at `769e6e04`). Live before this commit: a worker's `type` reads `Other` for a residence
+permit, so the review rail filed it under "other" and showed "required set incomplete"; every label called it
+"Other"; and the back of an ID card or residence permit was shown nowhere, so an admin approved a card having seen
+only its front.
+
+| What changed | Where |
+|---|---|
+| Group by the server's `docTypeGroup`, `type` only as a fallback (owner docs, unknown group values); the required set counts a residence permit as the identity document | `lib/onboarding/doc-set.ts` `docGroupOf` (tested) |
+| Labels from `docTypeNameDe`/`En` by locale, the i18n `type.*` label as fallback: files rail, viewer header, review history, worker page's document card | `serverTypeName` (tested), `workerTypeNames`, `components/docs-workspace/detail/*`, `components/workers/worker-documents-card.tsx` |
+| Front/Back switch (`ViewSwitch`) in the file viewer when the document has a back; preview kind, broken state and Open original follow the side on screen. The worker card links the back too | `sidesOf` (tested), `file-viewer.tsx` |
+| The worker rail's required-set sentence is a worker's (it read "This owner is a natural person") and names the residence permit and admin-required types | `requiredBodyWorker` (en, de) |
+| `verify-v2.mjs` pins `WorkerDocumentDto`'s six new fields and `WorkerDocGroup` — 0 FAIL / 151 PASS | `scripts/verify-v2.mjs` |
+
+`fileUrl` and `backFileUrl` are absolute, unsigned and non-expiring (`contract-lifecycle` §9.2), so the viewer's
+durable-link assumption holds and no reload path is needed. Commit `bcb3bda`. `tsc`, the full suite (1866), lint
+green.
 
 ### 2026-12-08 — Task Detail: the team's photos (close-out, D7 day-media)
 
