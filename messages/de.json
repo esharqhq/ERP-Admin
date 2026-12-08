@@ -1060,7 +1060,7 @@
         "problems": {
           "cityRequired": "Bitte auch eine Stadt in diesem Land wählen.",
           "cannotClear": "Dieses Feld kann nicht geleert werden. Alten Wert wiederherstellen oder einen neuen eingeben.",
-          "dateFormat": "Datum als JJJJ-MM-TT eingeben.",
+          "dateFormat": "Datum als YYYY-MM-DD eingeben.",
           "dateRange": "Ein Datum zwischen 1900-01-01 und heute verwenden.",
           "ssnFormat": "Genau zehn Ziffern eingeben.",
           "required": "Bitte den Grund angeben."

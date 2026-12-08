@@ -44,8 +44,8 @@ export function useSoftDeleteWorker(workerId: string) {
 
 /**
  * The admin's correction. The answer is the full detail re-read after the save, so
- * it replaces the cached detail directly; the list is invalidated because its rows
- * carry the country and city.
+ * it replaces the cached detail directly (the docs workspace reads the same key); the
+ * list is invalidated because its rows carry the country and city.
  */
 export function useUpdateWorkerProfile(workerId: string) {
   const qc = useQueryClient();
@@ -55,6 +55,8 @@ export function useUpdateWorkerProfile(workerId: string) {
     onSuccess: (data) => {
       qc.setQueryData(["worker", workerId], data);
       qc.invalidateQueries({ queryKey: ["workers"] });
+      // The shifts card's Log tab reads this worker's audit rows; the save wrote one.
+      qc.invalidateQueries({ queryKey: ["audit-log", { targetId: workerId }] });
     },
   });
 }
