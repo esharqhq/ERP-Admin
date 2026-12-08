@@ -375,8 +375,11 @@ nationality and #4's picker has nothing to offer.
 
 Commit `38d0314`. `tsc`, the full suite (1927), lint (the one older warning), `verify:api` green. **Seen in a
 browser:** the empty production list and its empty state beside the skills screen; `a1t ` typed as `AT`; blank
-names refused beside their fields with no request sent. **Not seen:** a create, edit or deactivate — each writes to
-production, and the first entry appears in every worker's picker.
+names refused beside their fields with no request sent. **Seen live (the user approved the writes):** five creates
+through the form — `AT` Österreich/Austria, `DE` Deutschland/Germany, `PL` Polen/Poland, `TR` Türkei/Türkiye,
+`UA` Ukraine/Ukraine — each closing the dialog and listing Active in English order; the density toggle on Compact.
+These five are now what every worker's picker offers. Uzbekistan was left out at the user's word. **Not seen:**
+an edit or deactivate.
 
 ### 2026-12-08 — Owner Detail: the admin's company correction (D2)
 
