@@ -70,7 +70,7 @@ guide is not current to it. Every row was audited; `—` no longer means "never 
 | `f-04a-worker-location.md` | companion set | 2026-11-25 | — | ⚠ | WP13 (admin edit form, location on detail) + **D3** (correct `dateOfBirth`/`nationalityId`/`socialSecurityNumber`). Filters and row names verified. |
 | `f-04b-worker-availability.md` | companion set | 2026-11-25 | — | ⚠ | WP13 (writes, reset, Worker Detail) + **D5** (`edit-access`, `monthly-max`, `dayHours` on writes). ✅ 11-25 read side (whole-day window, day hours) built on the Matrix 12-08 (§4). |
 | `f-04c-username-at-setup.md` | companion set | 2026-08-19 | — | ⚠ | WP13 (username on detail). |
-| `worker-personal-details.md` | companion set | 2026-11-25 | — | ⚠ | **New 11-25.** **D3**: `WorkerDetailDto.personalDetails`, the admin correction, the nationality list. `age` removed from our type 12-08. |
+| `worker-personal-details.md` | companion set | 2026-11-25 | **2026-12-08** (§3) | ⚠ | **New 11-25.** ✅ §3 the nationality list built 12-08. Open **D3**: `WorkerDetailDto.personalDetails` and the admin correction. `age` removed from our type 12-08. |
 | `analytics-and-hours.md` | companion set | 2026-10-26 | — | ⚠ | **New 10-26.** **D8**: `/api/analytics/admin/hours` unused; admin home's `totals.owners` includes the walk-in owner — check the home tile's wording. |
 | `register-merge.md` | companion set | 2026-11-25 | **2026-11-25** | ✅ | `employeeType`/`address` removed, rows keyed on id. 10-09/11-25 sentences are worker-app or carried by `f-04b`/`worker-personal-details` rows. Export half N/A (no export). |
 | `deleted-account-email-release.md` | companion set | 2026-09-08 | 2026-09-21 | ✅ | ⚠ **Revision older than absorption on purpose:** the restore doors shipped 2026-09-10 as `Kind: fix` without a Revision bump — watching Revisions alone would never have surfaced them. Both built and gated. |
@@ -151,8 +151,8 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
 - **D3 — Worker personal details and nationalities** · `worker-personal-details`, `f-04a` §6.2/§7, `fnd-1` ·
   11-25 (breaking). MISSING: `WorkerDetailDto.personalDetails` on Worker Detail; the admin correction of
   `dateOfBirth` / `nationalityId` / `socialSecurityNumber` on `PUT /api/admin/workers/{id}` (with WP13's edit form);
-  the nationality list `GET/POST/PUT /api/nationalities` (`nationality:create`/`update`, deactivate only, with WP15);
-  audit labels `NationalityCreated`, `NationalityUpdated`, `WorkerProfessionGranted`.
+  ✅ the nationality list `GET/POST/PUT /api/nationalities` and the audit labels `NationalityCreated`,
+  `NationalityUpdated`, `WorkerProfessionGranted` (2026-12-08, [§4](#2026-12-08--settings-the-nationality-list-d3-part)).
 - **D4 — Walk-in pin read back** · `f-02b-6`, `f-06-c` §4.2 · 10-06 (additive). ✅ Task Detail shows the site from
   the days' `siteLat`/`siteLng` + `propertyAddress` (2026-12-08, [§4](#2026-12-08--task-detail-the-site-a-check-in-is-tested-against-d4)).
 - **D5 — Availability writes, edit lock, monthly maximum** · `f-04b` §7 · 11-25 (breaking). With WP13: every write
@@ -359,6 +359,24 @@ by every document viewer.
 ## 4. Pass log — newest first
 
 The record of what each pass **built** or **established**. What a pass read and did not build is in §3.
+
+### 2026-12-08 — Settings: the nationality list (D3, part)
+
+`worker-personal-details.md` §3 (2026-11-25). The list starts empty, so until it is filled no worker can pick a
+nationality and #4's picker has nothing to offer.
+
+| What changed | Where |
+|---|---|
+| `NationalityDto`, `CreateNationalityDto`, `UpdateNationalityDto`; the three routes | `lib/types/nationality.types.ts`, `lib/services/nationality.service.ts`, `hooks/use-nationalities.ts` (`includeInactive` in the key), `verify-v2.mjs` |
+| The code normalised as typed (upper case, A–Z, ≤ 3) and checked for 2–3 letters; names required and ≤ 100 on create **and** edit (a blank edit would be stored, `G_LookupUpdateAcceptsBlankName`); an edit sends only the changed name, none closes; the reading locale's order; `invalid_code` / `code_exists` / `not_found` mapped, then problem-details, the bare 403, generic | `lib/nationalities/nationality.ts` (tested) |
+| `/dashboard/settings/nationalities` on the skills screen's `DataTable` shell (client mode, search over both names and the code, state filter, row-cards below 768px, empty state with the one action), a form dialog, deactivate/reactivate through `ConfirmDialog` | page, `components/nationalities/*`, messages (en, de) |
+| Settings nav entry on `nationality:update`; route gate `anyOf` create/update (tested) | `settings-nav.tsx`, `lib/nav-items.ts`, `lib/route-access.test.ts` |
+| Audit labels `NATIONALITY_CREATED`, `NATIONALITY_UPDATED`, `WORKER_PROFESSION_GRANTED` (members checked in `AuthorizationEnums.cs` at `769e6e04`); `OwnerProfileModified` reads "legal details", since #3 corrects the company too | `lib/audit/filters.ts` (+ test), messages |
+
+Commit `38d0314`. `tsc`, the full suite (1927), lint (the one older warning), `verify:api` green. **Seen in a
+browser:** the empty production list and its empty state beside the skills screen; `a1t ` typed as `AT`; blank
+names refused beside their fields with no request sent. **Not seen:** a create, edit or deactivate — each writes to
+production, and the first entry appears in every worker's picker.
 
 ### 2026-12-08 — Owner Detail: the admin's company correction (D2)
 
