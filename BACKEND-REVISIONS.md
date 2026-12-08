@@ -65,7 +65,7 @@ guide is not current to it. Every row was audited; `—` no longer means "never 
 | `fnd-3-table-query.md` | companion set | 2026-12-03 | 2026-08-12 | ⚠ | WP13 (block), WP14 (owner last-seen + sort), WP18 (exports). 12-03: ending someone's last contract makes them `Lapsed` in both tables (display only, no client change). |
 | `f-02-4-owner-table-filters.md` | companion set | 2026-09-07 | 2026-08-12 | ⚠ | WP14 (sort), WP18 (export). The city filter, column and hint were fixed 2026-09-25 (WP2, §4). lastOrdered/neverOrdered/taskCount verified. |
 | `owner-location-model.md` | companion set | 2026-11-29 | — | ⚠ | **WP2 remainder** (admin location edit). ✅ 11-29 address split (street + postal code + city) shown on the Docs facts rail, 12-08 (§4). |
-| `f-02b-7-admin-owner-edit.md` | companion set | 2026-11-29 | 2026-09-08 | ⚠ | **D2**: the admin's correction of the company block (`PUT /api/owners/{id}` → `company`, 11-29) and its five refusals. Name lock, reason, codes, SUPER_ADMIN gates verified 09-08. |
+| `f-02b-7-admin-owner-edit.md` | companion set | 2026-11-29 | **2026-12-08** | ✅ | ✅ D2 the admin's company correction (`PUT /api/owners/{id}` → `company`) and its refusals built 12-08 (§4). Name lock, reason, codes, SUPER_ADMIN gates verified 09-08. |
 | `onboarding-and-active-gate.md` | companion set | 2026-12-08 | 2026-08-11 | ⚠ | WP6 (doc reject ≥ 3 chars), WP9 (KYC picker cap), **D1** (permanent contracts, reminders), **D9** (worker document types). ✅ 11-29 legal form / licence no longer watched, 12-08. ✅ 12-08 §5.3 group, names and back side read (D9). |
 | `f-04a-worker-location.md` | companion set | 2026-11-25 | — | ⚠ | WP13 (admin edit form, location on detail) + **D3** (correct `dateOfBirth`/`nationalityId`/`socialSecurityNumber`). Filters and row names verified. |
 | `f-04b-worker-availability.md` | companion set | 2026-11-25 | — | ⚠ | WP13 (writes, reset, Worker Detail) + **D5** (`edit-access`, `monthly-max`, `dayHours` on writes). ✅ 11-25 read side (whole-day window, day hours) built on the Matrix 12-08 (§4). |
@@ -82,7 +82,7 @@ guide is not current to it. Every row was audited; `—` no longer means "never 
 | `profession-fnd1-retrofit.md` | companion set | 2026-11-20 | **2026-11-20** | ✅ | `nameEn`/`nameDe`, deactivate-only, `includeInactive`, GENERAL guard. 11-19 `color` required on create and 11-20 bulk grant built in `c7647d9`. |
 | `f-06-a-skills-request.md` | companion set | 2026-12-08 | 2026-11-20 | ⚠ | WP17 (certificate preview), WP9 (history cap), WP10 (`history.rating` null). 11-19 single grant + `origin`, 11-20 bulk grant built in `c7647d9`. |
 | `contract-lifecycle.md` | companion set | 2026-12-08 | 2026-08-11 | ⚠ | **WP7** (terms read-back, clearing, write gates) + **D1**: ✅ 12-03 permanent, probation, notice, `contract_template_outdated` built 2026-12-08 (template token unverified live); open: 12-07 reminders and auto-withdraw, no contract to a deleted owner. |
-| `f-03-1-structured-document-data.md` | companion set | 2026-12-08 | **2026-09-04** | ⚠ | ✅ 11-29 owner company read side (legal form by `typeDisplayName`, VAT, three-part address, licence no longer watched) built 12-08 (§4). Open: **D2** (company correction), **D3** (worker personal details, §6.2). |
+| `f-03-1-structured-document-data.md` | companion set | 2026-12-08 | **2026-09-04** | ⚠ | ✅ 11-29 owner company read side (legal form by `typeDisplayName`, VAT, three-part address, licence no longer watched) built 12-08 (§4). ✅ D2 company correction built 12-08. Open: **D3** (worker personal details, §6.2). |
 | `f-01-a-broadcast-core.md` | companion set | 2026-10-11 | — | ⚠ | **WP8** (send-now polling, unknown-status crash, selection errors). 10-11: a malformed banner `storageKey` answers `500` **after** saving — send exactly the presign's key; `namedCount` already typed. |
 | `fnd-2-admin-initiated-ticket.md` | standalone | 2026-11-21 | **2026-11-21** | ✅ | WP5 (idempotency key) built 09-26 (§4). 11-21: no ticket push to a deactivated admin or one without `conversation:read_any` — no client change. |
 | `support-ticket-followup-fix.md` | standalone | 2026-10-15 | 2026-07-01 | ✅ | Verified: no client change required. 10-15: both doors answer `201`, not `200` — axios treats both as success; not re-checked further. |
@@ -142,13 +142,12 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
     generic settings page by themselves; ✅ `400 invalid_setting_value` is mapped per key since 2026-12-08
     ([§4](#2026-12-08--a-refused-setting-says-what-it-takes-bell-88-opens-its-subject-d1-d6)). Write/renew/send to a
     deleted owner is now `404 owner_profile_not_found` (already mapped, `lib/onboarding/errors.ts:68`).
-- **D2 — Owner company correction** · `f-02b-7`, `f-03-1` · 11-29 (breaking). MISSING: `PUT /api/owners/{id}` →
-  `company` (`AdminCorrectOwnerCompanyRequest`, every field optional, blank = unchanged), after review only;
-  refusals `owner_can_self_edit` (mapped), `company_not_found`, `contract_out_for_signature`,
-  `invalid_postal_code`, `field_too_long`, `company_registration_date_required`. When built, the facts rail's
-  `readOnlyNote` ("only the account holder can change these") must change too. Also unread: the KYC queue's
+- **D2 — Owner company correction** · `f-02b-7`, `f-03-1` · 11-29 (breaking). ✅ Built 2026-12-08
+  ([§4](#2026-12-08--owner-detail-the-admins-company-correction-d2)): the company section in Owner Detail's edit
+  dialog, every refusal mapped, the facts rail's owner note rewritten. Not read, on purpose: the KYC queue's
   `companyLegalFormDisplayName` and the approval prefill's `companyTypeDisplayName` / `companyVatNumber` /
-  `companyPostalCode` / `companyCity` / `companyAddressLine`.
+  `companyPostalCode` / `companyCity` / `companyAddressLine` — no screen shows the queue's legal form or the
+  prefill's company, so typing them would add fields nothing reads.
 - **D3 — Worker personal details and nationalities** · `worker-personal-details`, `f-04a` §6.2/§7, `fnd-1` ·
   11-25 (breaking). MISSING: `WorkerDetailDto.personalDetails` on Worker Detail; the admin correction of
   `dateOfBirth` / `nationalityId` / `socialSecurityNumber` on `PUT /api/admin/workers/{id}` (with WP13's edit form);
@@ -360,6 +359,26 @@ by every document viewer.
 ## 4. Pass log — newest first
 
 The record of what each pass **built** or **established**. What a pass read and did not build is in §3.
+
+### 2026-12-08 — Owner Detail: the admin's company correction (D2)
+
+`f-02b-7-admin-owner-edit.md` §4.1, §5, §7 (2026-11-29).
+
+| What changed | Where |
+|---|---|
+| `AdminCorrectOwnerCompanyRequest`; `company` on the request and on `AdminOwnerProfileDto` | `lib/types/owner.types.ts`, `verify-v2.mjs` |
+| The correction: only changed fields go out, dates compared by day and sent as `T00:00:00Z`; an emptied stored value is refused locally (the server keeps it); postal code 4–5 digits, city ≤ 100, tax/VAT ≤ 50; the registration-date rule checked on the company after the edit. The ten Austrian forms plus `Other` offered; a stored legacy form stays selectable under its own `typeDisplayName` | `lib/owners/company-edit.ts` (tested) |
+| `buildOwnerUpdateBody` leaves out a name equal to the stored one, so a company-only correction is just that, and "nothing to save" means nothing differs | `lib/owners/detail-actions.ts` (tested) |
+| A `Sent` contract blocks the company section with the recall → correct → resend note. Read from every owner row, not `indexCover`'s governing one (which ranks `InForce` above `Sent`); unknown blocks nothing | `ownerHasContractOutForSignature` in `lib/onboarding/subject-row.ts` (tested), `useOwnerContractCover().outForSignature` |
+| Refusals in the repo order: company codes beside their field (`field_too_long` placed by its `detail`), the name codes, problem-details (an unknown form name), the bare 403, generic | `owner-actions.tsx`, `getApiErrorDetail` in `lib/http/api-error.ts` (tested) |
+| The edit dialog: a company section (overline, two-column grid, mono numbers, `DayControl` dates, base-ui `Select`), hidden for a private person and under the name lock; the action is now "Edit legal details". The KYC cache takes the response's `company` | `owner-edit-dialog.tsx`, `hooks/use-owners.ts`, messages (en, de) |
+| The facts rail's note is per subject: an owner's legal name and company are corrected on Owner Detail; a worker's note is unchanged. `docsWorkspace.identity.readOnlyNote` (unused) reworded to match | `facts-rail.tsx`, messages |
+
+Commit `c3f7181`. `tsc`, the full suite (1915), lint (one older warning in the worker documents page),
+`verify:api` green. **Seen in a browser:** Felix Wolf's GmbH prefilled; an emptied VAT number and `12a` as postal
+code refused beside their fields with no request sent; the legal-form list; Hans Schmidt and Paul Hartmann (no
+company) show the names only. **Not seen:** any save or server refusal — each would write to production and bell a
+real owner, so none was sent.
 
 ### 2026-12-08 — Task Detail: the site a check-in is tested against (D4)
 
