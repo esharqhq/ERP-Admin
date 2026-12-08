@@ -65,6 +65,23 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
+    id: "worker",
+    label: "Worker",
+    labelKey: "nav.worker",
+    items: [
+      { title: "Workers",     labelKey: "nav.workers",     url: "/dashboard/workers",          icon: Users,         permission: "worker:list", badge: "total" },
+      { title: "Schedule",    labelKey: "nav.tasks",       url: "/dashboard/tasks",            icon: ClipboardList, permission: "task:list_any", badge: "total" },
+      { title: "Dispatching", labelKey: "nav.dispatching", url: "/dashboard/dispatch",         icon: Truck,         permission: "task:assign_worker_any", badge: "expiring" },
+      // F-07 ·5 — disputed days wait here for an admin's ruling. `queue` badge
+      // renders nothing until `navBadgeCounts` is fed by the aggregate endpoint.
+      { title: "Complaints",  labelKey: "nav.complaints",  url: "/dashboard/complaints",      icon: MessageSquareWarning, permission: "task:list_any", badge: "queue" },
+      { title: "Leave",       labelKey: "nav.leave",       url: "/dashboard/leave",            icon: CalendarOff,   permission: "worker_leave_request:list_any", badge: "queue" },
+      { title: "Skill Requests", labelKey: "nav.skillRequests", url: "/dashboard/skill-requests", icon: Award,      permission: "worker_profession_request:read", badge: "queue" },
+      { title: "Attendance",  labelKey: "nav.attendance",  url: "/dashboard/attendance",       icon: CalendarCheck, permission: "system:attendance:read" },
+      { title: "Documents",   labelKey: "nav.documents",   url: "/dashboard/worker-documents", icon: FolderOpen,    permission: "worker:list", badge: "queue" },
+    ],
+  },
+  {
     id: "owner",
     label: "Owner",
     labelKey: "nav.owner",
@@ -79,23 +96,6 @@ export const navGroups: NavGroup[] = [
       // subjects. Contract authoring lives *inside* this screen, which is why the
       // owner group no longer carries a separate Contracts entry.
       { title: "Documents",  labelKey: "nav.documents",  url: "/dashboard/owner-documents", icon: FolderOpen, permission: "kyc:read" },
-    ],
-  },
-  {
-    id: "worker",
-    label: "Worker",
-    labelKey: "nav.worker",
-    items: [
-      { title: "Workers",     labelKey: "nav.workers",     url: "/dashboard/workers",          icon: Users,         permission: "worker:list", badge: "total" },
-      { title: "Tasks",       labelKey: "nav.tasks",       url: "/dashboard/tasks",            icon: ClipboardList, permission: "task:list_any", badge: "total" },
-      { title: "Dispatching", labelKey: "nav.dispatching", url: "/dashboard/dispatch",         icon: Truck,         permission: "task:assign_worker_any", badge: "expiring" },
-      // F-07 ·5 — disputed days wait here for an admin's ruling. `queue` badge
-      // renders nothing until `navBadgeCounts` is fed by the aggregate endpoint.
-      { title: "Complaints",  labelKey: "nav.complaints",  url: "/dashboard/complaints",      icon: MessageSquareWarning, permission: "task:list_any", badge: "queue" },
-      { title: "Leave",       labelKey: "nav.leave",       url: "/dashboard/leave",            icon: CalendarOff,   permission: "worker_leave_request:list_any", badge: "queue" },
-      { title: "Skill Requests", labelKey: "nav.skillRequests", url: "/dashboard/skill-requests", icon: Award,      permission: "worker_profession_request:read", badge: "queue" },
-      { title: "Attendance",  labelKey: "nav.attendance",  url: "/dashboard/attendance",       icon: CalendarCheck, permission: "system:attendance:read" },
-      { title: "Documents",   labelKey: "nav.documents",   url: "/dashboard/worker-documents", icon: FolderOpen,    permission: "worker:list", badge: "queue" },
     ],
   },
   {
