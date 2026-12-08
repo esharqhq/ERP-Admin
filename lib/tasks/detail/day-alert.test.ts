@@ -83,6 +83,22 @@ describe("dayAlert — spec §4.3", () => {
       autoAt: at("2026-10-05T11:52:00") + AUTO_ACCEPT_MS,
     });
   });
+  it("in review on a walk-in order: no owner to wait for, only the timer", () => {
+    const t = day({ status: "InReview", completedAt: "2026-10-05T11:52:00" });
+    expect(dayAlert(t, null, EARLY, true)).toEqual({
+      kind: "walkInReview",
+      tone: "warning",
+      handedAt: at("2026-10-05T11:52:00"),
+      autoAt: at("2026-10-05T11:52:00") + AUTO_ACCEPT_MS,
+    });
+    // Lookup not answered yet → the alert the page always had.
+    expect(dayAlert(t, null, EARLY, null)?.kind).toBe("waitingOwner");
+    expect(dayAlert(t, null, EARLY, false)?.kind).toBe("waitingOwner");
+  });
+  it("walk-in changes nothing outside review", () => {
+    const done = day({ status: "Done", closureReason: "AutoAccepted" });
+    expect(dayAlert(done, null, EARLY, true)).toEqual(dayAlert(done, null, EARLY, false));
+  });
   it("done: one alert per closure reason, none for OwnerAccepted", () => {
     const done = (closureReason: string | null) => dayAlert(day({ status: "Done", closureReason }), null, EARLY);
     expect(done("OwnerAccepted")).toBeNull();

@@ -34,14 +34,16 @@ export function DayAlertBox({
   complaint,
   now,
   locale,
+  walkIn,
 }: {
   task: TaskItemDto;
   complaint: TaskComplaintDto | null;
   now: number;
   locale: string;
+  walkIn: boolean | null;
 }) {
   const t = useTranslations("tasks.detail.alerts");
-  const alert = dayAlert(task, complaint, now);
+  const alert = dayAlert(task, complaint, now, walkIn);
   if (!alert) return null;
 
   const hm = (ms: number | null) => (ms === null ? "–" : formatHm(ms, locale));
@@ -72,6 +74,11 @@ export function DayAlertBox({
         return {
           title: t("waitingOwner.title"),
           text: t("waitingOwner.text", { handed: hm(a.handedAt), auto: hm(a.autoAt) }),
+        };
+      case "walkInReview":
+        return {
+          title: t("walkInReview.title"),
+          text: t("walkInReview.text", { handed: hm(a.handedAt), auto: hm(a.autoAt) }),
         };
       case "upheld": {
         const date = a.at === null ? null : dt(a.at);

@@ -45,6 +45,15 @@ describe("dayNote — spec §4.1", () => {
     const live = day({ status: "CheckedIn", startedAt: "2026-10-05T08:02:00", workers: [worker({ checkinAt: "2026-10-05T08:02:00" })] });
     expect(dayNote(live, at("2026-10-05T08:30:00"))).toEqual({ key: "onSite", at: at("2026-10-05T08:02:00"), tone: "muted" });
   });
+  it("in review on a walk-in order: when it accepts itself", () => {
+    const t = day({ status: "InReview", completedAt: "2026-10-05T11:52:00" });
+    expect(dayNote(t, NOW, true)).toEqual({
+      key: "walkInReview",
+      at: new Date("2026-10-05T11:52:00").getTime() + 5 * 60 * 60 * 1000,
+      tone: "warning",
+    });
+    expect(dayNote(t, NOW, null).key).toBe("waitingOwner");
+  });
   it("in review, disputed, cancelled", () => {
     expect(dayNote(day({ status: "InReview" }), NOW).key).toBe("waitingOwner");
     expect(dayNote(day({ status: "Rejected" }), NOW)).toEqual({ key: "disputed", tone: "danger" });

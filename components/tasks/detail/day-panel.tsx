@@ -3,6 +3,7 @@
 import { LockKeyhole, MessageSquareWarning, ShieldCheck, Star, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DayAlertBox } from "@/components/tasks/detail/day-alert";
+import { DayMedia } from "@/components/tasks/detail/day-media";
 import { DayStateChip } from "@/components/tasks/detail/day-state-chip";
 import { DayTimeline } from "@/components/tasks/detail/day-timeline";
 import { DayWorkers } from "@/components/tasks/detail/day-workers";
@@ -19,7 +20,7 @@ import type { TaskComplaintDto, TaskItemDto } from "@/lib/types/task.types";
 
 /**
  * The selected day: title, buttons (`dayActions`, one solid primary at most),
- * timeline, alert, supervisor + summary, workers.
+ * timeline, alert, supervisor + summary, the team's photos, workers.
  */
 export function DayPanel({
   task,
@@ -27,6 +28,7 @@ export function DayPanel({
   now,
   locale,
   todayKey,
+  walkIn,
   onModal,
 }: {
   task: TaskItemDto;
@@ -34,6 +36,8 @@ export function DayPanel({
   now: number;
   locale: string;
   todayKey: string;
+  /** The booking is a walk-in order; `null` while that is not known yet. */
+  walkIn: boolean | null;
   onModal: (m: Exclude<DetailModal, null>) => void;
 }) {
   const t = useTranslations("tasks.detail");
@@ -129,7 +133,7 @@ export function DayPanel({
       </div>
 
       <DayTimeline task={task} locale={locale} />
-      <DayAlertBox task={task} complaint={complaint} now={now} locale={locale} />
+      <DayAlertBox task={task} complaint={complaint} now={now} locale={locale} walkIn={walkIn} />
 
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div className="flex flex-col gap-1 rounded-xl bg-muted/40 p-3 ring-1 ring-inset ring-border">
@@ -148,6 +152,8 @@ export function DayPanel({
           </span>
         </div>
       </div>
+
+      <DayMedia task={task} />
 
       <DayWorkers
         task={task}

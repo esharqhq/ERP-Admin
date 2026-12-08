@@ -2175,6 +2175,8 @@
         "onSite": "Vor Ort seit {time}",
         "onSiteUnknown": "Vor Ort",
         "waitingOwner": "Wartet auf den Eigentümer",
+        "walkInReview": "Kein Eigentümer · wird um {time} angenommen",
+        "walkInReviewNoTime": "Kein Eigentümer · wird nach 5 Std. angenommen",
         "disputed": "Beschwerde — Entscheidung nötig",
         "noReason": "Abgeschlossen · kein Grund gespeichert",
         "cancelledBooking": "Mit der Buchung",
@@ -2223,6 +2225,10 @@
         "waitingOwner": {
           "title": "Wartet auf den Eigentümer",
           "text": "Abgegeben um {handed}. Nimmt der Eigentümer nicht innerhalb von 5 Stunden an oder beschwert sich, wird der Tag gegen {auto} automatisch angenommen."
+        },
+        "walkInReview": {
+          "title": "Walk-in-Auftrag — kein Eigentümer prüft ihn",
+          "text": "Abgegeben um {handed}. Einen Walk-in-Auftrag kann niemand annehmen oder ablehnen, prüfen Sie daher unten die Fotos des Teams. Er wird gegen {auto} automatisch angenommen; ein Super-Admin kann ihn mit „Zwangsweise abschließen“ früher schließen."
         },
         "upheld": {
           "title": "Beschwerde stattgegeben",
@@ -2280,6 +2286,17 @@
       "summary": "Arbeitsbericht",
       "summaryLater": "Wird von der verantwortlichen Kraft bei der Abgabe geschrieben.",
       "summaryNone": "Es wurde kein Bericht geschrieben.",
+      "media": {
+        "title": "Fotos des Teams",
+        "before": "Vorher",
+        "after": "Nachher",
+        "video": "Video",
+        "other": "Sonstige",
+        "empty": "Das Team hat keine Fotos hochgeladen.",
+        "emptyOpen": "Noch keine Fotos — das Team lädt sie während der Arbeit hoch.",
+        "error": "Die Fotos des Teams konnten nicht geladen werden.",
+        "retry": "Erneut versuchen"
+      },
       "workers": "Kräfte",
       "openCount": "{count} offen",
       "fullyStaffed": "voll besetzt",

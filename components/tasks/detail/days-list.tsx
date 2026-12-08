@@ -23,6 +23,7 @@ export function DaysList({
   now,
   locale,
   group,
+  walkIn,
 }: {
   days: TaskItemDto[];
   selectedId: string | null;
@@ -30,19 +31,25 @@ export function DaysList({
   now: number;
   locale: string;
   group: TaskGroupDto;
+  /** The booking is a walk-in order; `null` while that is not known yet. */
+  walkIn: boolean | null;
 }) {
   const t = useTranslations("tasks.detail");
   const tally = closureTally(group.closed, group.days?.done);
   const count = (key: string) => tally?.rows.find((r) => r.key === key)?.count ?? 0;
 
   const noteText = (task: TaskItemDto) => {
-    const n = dayNote(task, now);
+    const n = dayNote(task, now, walkIn);
     switch (n.key) {
       case "unfilled":
       case "late":
         return t(`notes.${n.key}`, { count: n.count ?? 0 });
       case "onSite":
         return n.at != null ? t("notes.onSite", { time: formatHm(n.at, locale) }) : t("notes.onSiteUnknown");
+      case "walkInReview":
+        return n.at != null
+          ? t("notes.walkInReview", { time: formatHm(n.at, locale) })
+          : t("notes.walkInReviewNoTime");
       case "closure": {
         const l = closureLabel(n.reason ?? null);
         return "raw" in l ? l.raw : t(`closure.${l.key}`);
@@ -82,7 +89,7 @@ export function DaysList({
         {days.map((d) => {
           const { wd, dd } = formatDayParts(d.scheduledDate, locale);
           const selected = d.id === selectedId;
-          const note = dayNote(d, now);
+          const note = dayNote(d, now, walkIn);
           const staff = dayStaffing(d);
           return (
             <button

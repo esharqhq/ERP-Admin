@@ -2175,6 +2175,8 @@
         "onSite": "On site since {time}",
         "onSiteUnknown": "On site",
         "waitingOwner": "Waiting for owner",
+        "walkInReview": "No owner · accepts itself at {time}",
+        "walkInReviewNoTime": "No owner · accepts itself in 5 h",
         "disputed": "Owner complaint — needs ruling",
         "noReason": "Closed · no reason saved",
         "cancelledBooking": "With the booking",
@@ -2223,6 +2225,10 @@
         "waitingOwner": {
           "title": "Waiting for the owner",
           "text": "Handed in at {handed}. If the owner doesn't accept or complain within 5 hours, it accepts itself around {auto}."
+        },
+        "walkInReview": {
+          "title": "Walk-in order — no owner to review it",
+          "text": "Handed in at {handed}. Nobody can accept or reject a walk-in order, so check the team's photos below. It accepts itself around {auto}; a super admin can close it sooner with Force close."
         },
         "upheld": {
           "title": "Complaint upheld",
@@ -2280,6 +2286,17 @@
       "summary": "Work summary",
       "summaryLater": "Written by the supervisor at hand-in.",
       "summaryNone": "No summary was written.",
+      "media": {
+        "title": "Team's photos",
+        "before": "Before",
+        "after": "After",
+        "video": "Video",
+        "other": "Other",
+        "empty": "The team uploaded no photos.",
+        "emptyOpen": "No photos yet — the team adds them while working.",
+        "error": "The team's photos could not be loaded.",
+        "retry": "Try again"
+      },
       "workers": "Workers",
       "openCount": "{count} open",
       "fullyStaffed": "fully staffed",

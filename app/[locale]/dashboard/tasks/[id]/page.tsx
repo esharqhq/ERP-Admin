@@ -190,6 +190,7 @@ export default function TaskGroupDetailPage({ params }: { params: Promise<{ id: 
             now={now}
             locale={locale}
             group={group}
+            walkIn={sourceIsWalkIn}
           />
         ) : null}
         {selected ? (
@@ -199,6 +200,7 @@ export default function TaskGroupDetailPage({ params }: { params: Promise<{ id: 
             now={now}
             locale={locale}
             todayKey={todayKey}
+            walkIn={sourceIsWalkIn}
             onModal={setModal}
           />
         ) : (
