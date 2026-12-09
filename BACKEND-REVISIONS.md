@@ -61,7 +61,7 @@ guide is not current to it. Every row was audited; `—` no longer means "never 
 | `f-02a-1-admin-task-list-filters.md` | standalone | 2026-10-11 | 2026-08-10 | ⚠ | WP9 (no 500/5,000 cap signal). 10-11: `?status=Rejected` binds too. |
 | `f-06-c-checkin-proof.md` | companion set | 2026-10-13 | 2026-09-08 | ⚠ | WP6 (property dialogs skip problem-details — minor). ✅ 10-13 `RemovedFromDay` built 12-08 (§4). Walk-in coordinates are read back on Task Detail (D4, 12-08). |
 | `f-02c-property-rework.md` | companion set | 2026-12-06 | 2026-12-06 | ✅ | WP12 built 09-26. 11-18/12-06 (gallery upload rights, media confirm doors) and 10-24 (membership delete) verified N/A 12-08: the panel calls no media confirm door and no membership delete. |
-| `fnd-1-configurable-lookups.md` | companion set | 2026-11-29 | 2026-08-07 | ❌ | WP15 — Country/City admin CRUD (in the guide since 08-03) was never built. **D3** nationality list (11-25). Category CRUD verified. |
+| `fnd-1-configurable-lookups.md` | companion set | 2026-11-29 | **2026-11-29** | ✅ | ✅ WP15 Country/City admin CRUD built 2026-12-09 (§4) — it had been in the guide since 08-03 and was never built. ✅ D3 nationality list (11-25) built 12-08. Category CRUD verified. Guide gaps: §5. |
 | `fnd-3-table-query.md` | companion set | 2026-12-03 | 2026-08-12 | ⚠ | WP13 (block), WP14 (owner last-seen + sort), WP18 (exports). 12-03: ending someone's last contract makes them `Lapsed` in both tables (display only, no client change). |
 | `f-02-4-owner-table-filters.md` | companion set | 2026-09-07 | 2026-08-12 | ⚠ | WP14 (sort), WP18 (export). The city filter, column and hint were fixed 2026-09-25 (WP2, §4). lastOrdered/neverOrdered/taskCount verified. |
 | `owner-location-model.md` | companion set | 2026-11-29 | — | ⚠ | **WP2 remainder** (admin location edit). ✅ 11-29 address split (street + postal code + city) shown on the Docs facts rail, 12-08 (§4). |
@@ -340,9 +340,9 @@ MISSING: owner `lastSeenFrom`/`lastSeenTo`/`neverLoggedIn` + `lastSeenAt`/`lastL
 (`owner.types.ts:85` still says "no login-recency data"); owner server sort, seven keys — reuse
 `lib/ui/server-sort.ts` (default branch already there).
 
-### WP15 — Country/City management · `fnd-1` §6.3-6.5
+### WP15 — Country/City management · `fnd-1` §6.3-6.5 · ✅ done 2026-12-09 ([§4](#2026-12-09--settings-countries-and-cities-wp15))
 
-MISSING: admin CRUD for countries and cities (`lib/services/lookup.service.ts:61-77` is read-only).
+Settings → Countries and a page per country with its cities. Follow-ups in §6.4.
 
 ### WP16 — Document previews · `f-05-a` §6.2
 
@@ -371,6 +371,35 @@ by every document viewer.
 ## 4. Pass log — newest first
 
 The record of what each pass **built** or **established**. What a pass read and did not build is in §3.
+
+### 2026-12-09 — Settings: countries and cities (WP15)
+
+`fnd-1-configurable-lookups.md` §5–§8 (Revision 2026-11-29), read at `origin/main` `769e6e04`, with the
+`PUT /api/countries/{id}` body from the live swagger and `contract-fields.txt` (the guide only names it).
+Design `docs/superpowers/specs/2026-12-09-countries-cities-design.md`, order
+`docs/superpowers/plans/2026-12-09-countries-cities.md`. Branch `feat/countries-cities`.
+
+| What changed | Where |
+|---|---|
+| `Create/UpdateCountryRequest`, `Create/UpdateCityRequest`; the four writes; `includeInactive` on both reads; `CountryDto`/`CityDto` comments say the reads are public | `lib/types/lookup.types.ts`, `lib/services/lookup.service.ts` |
+| Query keys `["countries", inc]` and `["cities", countryId, inc]`: the screens' inclusive lists never reach a picker; country writes invalidate the prefix, city writes that country's lists, so every picker (owner/worker/agency-request filters, property and walk-in location, agency forms) refreshes | `hooks/use-lookups.ts` |
+| Codes upper-cased, letters only as typed (2 / 3 — letters-only is our call, the server checks length); names required and ≤ 100 on create **and** edit (a blank edit would be stored); edits send changed fields only; reading-locale order; `code_exists` / `name_exists` / `country_not_found` and the **bodiless 404** of a `PUT` on an unknown id | `lib/countries/countries.ts` (+ 21 tests) |
+| `/dashboard/settings/countries` on the nationality screen's `DataTable` shell (row opens the country); `/dashboard/settings/countries/[id]` — header found in the countries list (there is no `GET /api/countries/{id}`), a not-found state, the cities table. Deactivate copy: records keep it, **its cities stay active**, **sign-up does not check the flag** (`fnd-1` §7.2, §9.3) | pages, `components/countries/*`, messages (en, de) |
+| Both pages and the settings nav entry open to any of `country:create`/`country:update`/`city:create`/`city:update`; `DETAIL_ROUTE_GATES` and `SettingsNavItem` accept `anyOf` | `lib/nav-items.ts`, `settings-nav.tsx`, `lib/route-access.test.ts` |
+| Audit labels `COUNTRY_CREATED`, `COUNTRY_UPDATED`, `CITY_CREATED`, `CITY_UPDATED` (members in the live swagger's `SuperAdminAuditAction`) | `lib/audit/filters.ts` (+ test), messages |
+| `verify-v2.mjs`: the six DTOs and five routes — ALL PASS | `scripts/verify-v2.mjs` |
+
+`tsc` clean, the full suite (2023) green, lint (the one older warning), `verify:api` ALL PASS, `npm run build` green
+— after `npm ci`: the local `node_modules` held Next 16.2.9 against the lockfile's 16.4.5, which failed `tsc` and
+`build` on `next.config.ts` (`experimental.agentUpgrade`), not on this work. **Seen in a browser** (production API,
+the user's session): both pages beside Nationalities (same header, card and row style); a row opening its country;
+the not-found guard not reached; German order (Köln after Hamburg, München last) and copy; blank city names and a
+two-letter currency refused beside their fields with no request; the country deactivate dialog's copy (cancelled).
+**Seen live (the user approved edit-and-revert only):** Berlin's English name → "Berlin (check)" → refused as
+"Cologne" (`400 name_exists`, our message) → back to "Berlin"; Germany's English name → "Germany (check)" → back
+to "Germany"; each save refreshed the list and header at once. The audit log shows the four rows as "changed a
+city" / "changed a country". **Not seen:** a create (no live create, by the user's word), a deactivate or
+reactivate, the row-cards below 768px (the browser window would not resize), a city-only admin.
 
 ### 2026-12-08 — Worker Detail: availability and the admin's writes (D5, WP13)
 
@@ -1010,7 +1039,7 @@ record it in `BACKEND-ASKS.md` and delete the row here. ⚑ = changes client beh
 | `f-02b-6-default-owner-walk-in-orders.md` | §4.5 "18 columns" lists 16; §3.3 "four" lists five; §3.4 "no new codes" vs six new on 09-23. |
 | `f-02a-1-admin-task-list-filters.md` | §4 omitted status = "all five" vs `?status=Rejected` binding; §13 "no task guide yet" and cites `docs/mind/`; §5 defers `TaskItemDto` to `index/`. |
 | `f-06-c-checkin-proof.md` | §3.1 example `"status": "Active"` (renamed 09-17); §4.2/§10 "cancel and re-file is the only correction" vs clone (09-24). |
-| `fnd-1-configurable-lookups.md` | §1/§3 "every endpoint requires `[Authorize]`" vs §5 (public); §9 "no consumer endpoint" vs §10; §9.1 lists removed `PUT /api/profile`; §10 `OFFICE` exception vs `f-06-c` §9 (declined). |
+| `fnd-1-configurable-lookups.md` | §1/§3 "every endpoint requires `[Authorize]`" vs §5 (public); §9 "no consumer endpoint" vs §10; §9.1 lists removed `PUT /api/profile`; §10 `OFFICE` exception vs `f-06-c` §9 (declined). **Added 2026-12-09 (WP15):** §6 names the `PUT /api/countries/{id}` body without its fields (`nameDe?`, `nameEn?`, `currencyCode?` = 3, `isActive?` — from swagger); no word on which roles hold `country:*`/`city:*` (SUPER_ADMIN only, per the seeder); `CreateCountryDto.code` checked for length only — letters? ; an edit with a blank name is stored blank (as `G_LookupUpdateAcceptsBlankName`); §8 lists no refusal for a bad `currencyCode` on edit (it is problem-details); whether `code_exists`/`name_exists` count deactivated rows is unstated. |
 | `fnd-3-table-query.md` | §5.1 note 2 `?status=Blocked` "does not return the walk-in" vs a 400; §6.1 omits `agencyId`/`agencySource`; §5.2 "grown four times" lists five. |
 | `f-02-4-owner-table-filters.md` | "Six" sort values / "six query params" above lists of seven. |
 | `f-02b-7-admin-owner-edit.md` | §3/§7 omit the `countryId`/`cityId` fields and three codes `owner-location-model` adds to the same route; `related:` lacks it. |
@@ -1065,3 +1094,16 @@ Fix alongside the package that touches the file: `lib/tasks/dispatch-row.ts:8` (
 `hooks/use-subject-tickets.ts:26-30` (WP13);
 `lib/types/owner.types.ts:85` (WP14); `settings/audit/page.tsx` "casing" rationale (WP4);
 `lib/types/contract.types.ts:87` "else 500".
+
+### 6.4 Left open by WP15 (2026-12-09)
+
+- **The sidebar's Settings entry** (`lib/nav-items.ts`) is gated on five settings grants, none a lookup grant, and
+  links to General. A custom role holding only lookup grants (country/city, nationality, document type) gets no
+  Settings link at all. Cross-screen; needs its own fix (land on the first settings page the admin can open).
+- **Location filters offer active rows only** (Owners, Workers, Agency requests; `owners/page.tsx:166` also drops
+  inactive rows itself). Once a city is deactivated the people still in it cannot be filtered for. The server shows
+  inactive rows only to `country:update` / `city:update`.
+- **Unlabelled lookup audit actions:** `PropertyCategoryCreated/Updated`, `ProfessionCreated/Updated` are members of
+  `SuperAdminAuditAction` with no label, so the log's filter does not offer them.
+- **A stale `node_modules` breaks `tsc` and `build`.** The lockfile pins Next 16.4.5 (`a1e162b`, a security
+  advisory); a checkout still on 16.2.9 fails on `next.config.ts` `experimental.agentUpgrade`. Fix: `npm ci`.
