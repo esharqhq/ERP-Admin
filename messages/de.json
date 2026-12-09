@@ -3208,6 +3208,109 @@
       "toggleGeneric": "Status konnte nicht geändert werden. Bitte erneut versuchen."
     }
   },
+  "countries": {
+    "title": "Länder und Städte",
+    "subtitle": "Wo Eigentümer, Mitarbeiter und Objekte verortet sind, auf Deutsch und Englisch. Ein Mitarbeiter sieht und übernimmt nur Aufträge in seiner eigenen Stadt.",
+    "list": "Länder",
+    "new": "Neues Land",
+    "searchPlaceholder": "Name oder Code suchen",
+    "emptyTitle": "Noch keine Länder",
+    "emptyBody": "Eigentümer und Mitarbeiter können sich erst registrieren, wenn ein Land und eine Stadt angelegt sind.",
+    "back": "Länder",
+    "columns": {
+      "name": "Name",
+      "code": "Code",
+      "currency": "Währung",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "filters": {
+      "status": "Status"
+    },
+    "notFound": {
+      "title": "Land nicht gefunden",
+      "body": "Es wurde vielleicht deaktiviert, oder der Link ist falsch."
+    },
+    "form": {
+      "createTitle": "Land hinzufügen",
+      "editTitle": "Land bearbeiten",
+      "create": "Hinzufügen",
+      "code": "Code",
+      "codeHint": "Zwei Buchstaben, der ISO-Ländercode (FR). Er kann danach nie mehr geändert werden.",
+      "codeImmutable": "Der Code kann nicht geändert werden.",
+      "codePlaceholder": "z. B. FR",
+      "currency": "Währung",
+      "currencyHint": "Drei Buchstaben, der ISO-Währungscode (EUR).",
+      "currencyPlaceholder": "z. B. EUR",
+      "nameDe": "Deutscher Name",
+      "nameEn": "Englischer Name",
+      "nameDePlaceholder": "z. B. Frankreich",
+      "nameEnPlaceholder": "z. B. France",
+      "problems": {
+        "codeInvalid": "Zwei Buchstaben A–Z verwenden.",
+        "currencyInvalid": "Drei Buchstaben A–Z verwenden.",
+        "required": "Pflichtfeld.",
+        "tooLong": "Höchstens 100 Zeichen."
+      }
+    },
+    "deactivate": {
+      "action": "Deaktivieren",
+      "title": "Dieses Land deaktivieren",
+      "confirm": "{name} wird nirgends mehr zur Auswahl angeboten, weder hier noch in den Apps. Eigentümer, Mitarbeiter und Objekte, die es bereits haben, behalten es. Seine Städte bleiben aktiv: Deaktivieren Sie sie einzeln, wenn sie ebenfalls wegfallen sollen. Die Registrierung prüft das nicht: Wer das Formular bereits offen hat, kann es noch absenden."
+    },
+    "activate": {
+      "action": "Reaktivieren",
+      "title": "Dieses Land reaktivieren",
+      "confirm": "{name} wird wieder überall zur Auswahl angeboten."
+    },
+    "errors": {
+      "codeExists": "Ein Land mit diesem Code existiert bereits, eventuell deaktiviert. Reaktivieren Sie stattdessen dieses.",
+      "notFound": "Dieses Land existiert nicht mehr. Laden Sie die Liste neu.",
+      "forbidden": "Sie haben keine Berechtigung, Länder zu ändern.",
+      "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "toggleGeneric": "Status konnte nicht geändert werden. Bitte erneut versuchen."
+    },
+    "cities": {
+      "title": "Städte",
+      "new": "Neue Stadt",
+      "searchPlaceholder": "Name suchen",
+      "emptyTitle": "Noch keine Städte in {country}",
+      "emptyBody": "Eigentümer und Mitarbeiter in {country} haben keine Stadt zur Auswahl, bis eine angelegt ist.",
+      "columns": {
+        "name": "Name",
+        "status": "Status",
+        "actions": "Aktionen"
+      },
+      "form": {
+        "createTitle": "Stadt in {country} hinzufügen",
+        "editTitle": "Stadt bearbeiten",
+        "create": "Hinzufügen",
+        "nameDePlaceholder": "z. B. München",
+        "nameEnPlaceholder": "z. B. Munich",
+        "nameEnHint": "Innerhalb von {country} eindeutig."
+      },
+      "deactivate": {
+        "title": "Diese Stadt deaktivieren",
+        "confirm": "{name} wird nirgends mehr zur Auswahl angeboten, weder hier noch in den Apps. Eigentümer, Mitarbeiter und Objekte, die sie bereits haben, behalten sie. Die Registrierung prüft das nicht: Wer das Formular bereits offen hat, kann sie noch absenden."
+      },
+      "activate": {
+        "title": "Diese Stadt reaktivieren",
+        "confirm": "{name} wird wieder überall zur Auswahl angeboten."
+      },
+      "errors": {
+        "nameExists": "{country} hat bereits eine Stadt mit diesem englischen Namen, eventuell deaktiviert.",
+        "countryNotFound": "Dieses Land existiert nicht mehr. Gehen Sie zurück zur Liste.",
+        "notFound": "Diese Stadt existiert nicht mehr. Laden Sie die Liste neu.",
+        "forbidden": "Sie haben keine Berechtigung, Städte zu ändern.",
+        "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+        "toggleGeneric": "Status konnte nicht geändert werden. Bitte erneut versuchen."
+      }
+    }
+  },
   "skillRequests": {
     "title": "Berufsanträge",
     "subtitle": "Mitarbeiter, die einen Beruf über den bei der Registrierung zugewiesenen hinaus beantragen. Genehmigen, ablehnen oder Informationen anfordern.",

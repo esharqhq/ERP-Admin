@@ -3208,6 +3208,109 @@
       "toggleGeneric": "Could not change the state. Please try again."
     }
   },
+  "countries": {
+    "title": "Countries and cities",
+    "subtitle": "Where owners, workers and properties are placed, in German and English. A worker only sees and takes jobs in their own city.",
+    "list": "Countries",
+    "new": "New country",
+    "searchPlaceholder": "Search name or code",
+    "emptyTitle": "No countries yet",
+    "emptyBody": "Owners and workers can't sign up until a country and a city are added.",
+    "back": "Countries",
+    "columns": {
+      "name": "Name",
+      "code": "Code",
+      "currency": "Currency",
+      "status": "State",
+      "actions": "Actions"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "filters": {
+      "status": "State"
+    },
+    "notFound": {
+      "title": "Country not found",
+      "body": "It may have been deactivated, or the link is wrong."
+    },
+    "form": {
+      "createTitle": "Add a country",
+      "editTitle": "Edit the country",
+      "create": "Add",
+      "code": "Code",
+      "codeHint": "Two letters, the ISO country code (FR). It can never be changed after.",
+      "codeImmutable": "The code can't be changed.",
+      "codePlaceholder": "e.g. FR",
+      "currency": "Currency",
+      "currencyHint": "Three letters, the ISO currency code (EUR).",
+      "currencyPlaceholder": "e.g. EUR",
+      "nameDe": "German name",
+      "nameEn": "English name",
+      "nameDePlaceholder": "e.g. Frankreich",
+      "nameEnPlaceholder": "e.g. France",
+      "problems": {
+        "codeInvalid": "Use two letters A–Z.",
+        "currencyInvalid": "Use three letters A–Z.",
+        "required": "Required.",
+        "tooLong": "At most 100 characters."
+      }
+    },
+    "deactivate": {
+      "action": "Deactivate",
+      "title": "Deactivate this country",
+      "confirm": "{name} is no longer offered wherever a country is picked, here and in the apps. Owners, workers and properties already in it keep it. Its cities stay active: deactivate them one by one if they should go too. Sign-up does not check this, so someone already on the sign-up form can still submit it."
+    },
+    "activate": {
+      "action": "Reactivate",
+      "title": "Reactivate this country",
+      "confirm": "{name} is offered again wherever a country is picked."
+    },
+    "errors": {
+      "codeExists": "A country with this code exists already, perhaps deactivated. Reactivate that one instead.",
+      "notFound": "This country no longer exists. Reload the list.",
+      "forbidden": "You do not have permission to change countries.",
+      "generic": "Could not save. Please try again.",
+      "toggleGeneric": "Could not change the state. Please try again."
+    },
+    "cities": {
+      "title": "Cities",
+      "new": "New city",
+      "searchPlaceholder": "Search name",
+      "emptyTitle": "No cities in {country} yet",
+      "emptyBody": "Owners and workers in {country} have no city to pick until one is added.",
+      "columns": {
+        "name": "Name",
+        "status": "State",
+        "actions": "Actions"
+      },
+      "form": {
+        "createTitle": "Add a city in {country}",
+        "editTitle": "Edit the city",
+        "create": "Add",
+        "nameDePlaceholder": "e.g. München",
+        "nameEnPlaceholder": "e.g. Munich",
+        "nameEnHint": "Unique within {country}."
+      },
+      "deactivate": {
+        "title": "Deactivate this city",
+        "confirm": "{name} is no longer offered wherever a city is picked, here and in the apps. Owners, workers and properties already in it keep it. Sign-up does not check this, so someone already on the sign-up form can still submit it."
+      },
+      "activate": {
+        "title": "Reactivate this city",
+        "confirm": "{name} is offered again wherever a city is picked."
+      },
+      "errors": {
+        "nameExists": "{country} already has a city with this English name, perhaps deactivated.",
+        "countryNotFound": "This country no longer exists. Go back to the list.",
+        "notFound": "This city no longer exists. Reload the list.",
+        "forbidden": "You do not have permission to change cities.",
+        "generic": "Could not save. Please try again.",
+        "toggleGeneric": "Could not change the state. Please try again."
+      }
+    }
+  },
   "skillRequests": {
     "title": "Profession Requests",
     "subtitle": "Workers asking for a profession beyond the one registration gave them. Approve, reject, or ask for more information.",
