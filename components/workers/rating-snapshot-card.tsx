@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { ClipboardCheck, Sparkles, Star, TrendingUp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -8,28 +8,38 @@ import { cn } from "@/lib/utils";
 import type { WorkerRatingDto } from "@/lib/types/worker.types";
 
 /**
- * One cell of the strip: a short label over a mono value. No icon tile — in a
- * side column three of those pushed the labels onto two lines.
+ * One cell of the strip: a small icon tile beside a short label over a mono value.
+ * The tile is 28px, not the DS's 36px, and it shows only when the strip is at
+ * least 30rem wide (a container query): in the ≈400px side column of a wide screen
+ * three tiles cut "Completion rate" and "17 / 17" short, and the numbers matter
+ * more than the pictures.
  */
 function Metric({
+  icon,
   label,
   value,
   muted,
 }: {
+  icon: React.ReactNode;
   label: string;
   value: string;
   muted?: boolean;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 px-3 py-2.5 first:pl-0">
-      <span className="truncate text-[11px] leading-none text-muted-foreground">{label}</span>
-      <span
-        className={cn(
-          "truncate font-mono text-lg font-semibold leading-none tabular-nums",
-          muted && "text-muted-foreground",
-        )}
-      >
-        {value}
+    <div className="flex min-w-0 items-center gap-2.5 px-3 py-2.5 first:pl-0">
+      <span className="hidden size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground ring-1 ring-border @min-[30rem]/strip:flex">
+        {icon}
+      </span>
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="truncate text-[11px] leading-none text-muted-foreground">{label}</span>
+        <span
+          className={cn(
+            "truncate font-mono text-base font-semibold leading-none tabular-nums",
+            muted && "text-muted-foreground",
+          )}
+        >
+          {value}
+        </span>
       </span>
     </div>
   );
@@ -73,19 +83,29 @@ export function RatingSnapshotPanel({
       </div>
 
       {isLoading || !rating ? (
-        <Skeleton className="h-[52px] w-full rounded-lg" />
+        <Skeleton className="h-[50px] w-full rounded-lg" />
       ) : (
-        <div className="grid grid-cols-3 divide-x divide-border border-y border-border">
+        <div className="@container/strip grid grid-cols-3 divide-x divide-border border-y border-border">
           <Metric
+            icon={
+              <Star
+                className={cn(
+                  "size-3.5",
+                  rating.displayRating !== null && "fill-status-pending text-status-pending",
+                )}
+              />
+            }
             label={t("score")}
             value={rating.displayRating === null ? "–" : rating.displayRating.toFixed(2)}
             muted={rating.displayRating === null}
           />
           <Metric
+            icon={<TrendingUp className="size-3.5" />}
             label={t("completionRate")}
             value={`${(rating.completionRate * 100).toFixed(0)}%`}
           />
           <Metric
+            icon={<ClipboardCheck className="size-3.5" />}
             label={t("tasks")}
             value={`${rating.completedTasks} / ${rating.totalTasks}`}
           />

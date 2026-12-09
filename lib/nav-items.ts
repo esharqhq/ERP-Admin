@@ -192,6 +192,8 @@ const EXTRA_ROUTE_GATES: { path: string; permission?: string; anyOf?: string[] }
   { path: "/dashboard/settings/nationalities",       anyOf: ["nationality:create", "nationality:update"] },
   // Same shape: GET /api/worker-doc-types is open to any signed-in caller.
   { path: "/dashboard/settings/document-types",      anyOf: ["worker_doc_type:create", "worker_doc_type:update"] },
+  // Its load request is the worker list; a picked worker's days need worker:read.
+  { path: "/dashboard/settings/availability",        permission: "worker:list" },
 ]
 
 /**
