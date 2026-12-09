@@ -178,6 +178,9 @@ export type RouteGate = { permission?: string; anyOf?: string[] }
  * Gates for pages that are NOT nav items (settings sub-pages). Each one is the
  * permission of the request the page makes on load.
  */
+/** The Countries pages' gate — any one of the four FND-1 country/city write grants. */
+export const COUNTRY_PAGE_GRANTS = ["country:create", "country:update", "city:create", "city:update"]
+
 const EXTRA_ROUTE_GATES: { path: string; permission?: string; anyOf?: string[] }[] = [
   { path: "/dashboard/settings/admins",              permission: "admin:list" },
   { path: "/dashboard/settings/admins/presets",      permission: "system:permission:read" },
@@ -192,6 +195,10 @@ const EXTRA_ROUTE_GATES: { path: string; permission?: string; anyOf?: string[] }
   { path: "/dashboard/settings/nationalities",       anyOf: ["nationality:create", "nationality:update"] },
   // Same shape: GET /api/worker-doc-types is open to any signed-in caller.
   { path: "/dashboard/settings/document-types",      anyOf: ["worker_doc_type:create", "worker_doc_type:update"] },
+  // Both reads (GET /api/countries, …/{id}/cities) are public. The pages manage
+  // the two lists, so any of the four write grants opens them — a city grant
+  // alone must reach a country to add a city to it (fnd-1 §6).
+  { path: "/dashboard/settings/countries",           anyOf: COUNTRY_PAGE_GRANTS },
   // Its load request is the worker list; a picked worker's days need worker:read.
   { path: "/dashboard/settings/availability",        permission: "worker:list" },
 ]
@@ -209,7 +216,7 @@ const EXTRA_ROUTE_GATES: { path: string; permission?: string; anyOf?: string[] }
  * `property:read` scoped to the property and has no global grant to name, so
  * that page is left to the API's 403.
  */
-const DETAIL_ROUTE_GATES: { path: string; permission: string }[] = [
+const DETAIL_ROUTE_GATES: { path: string; permission?: string; anyOf?: string[] }[] = [
   { path: "/dashboard/owners/*",                      permission: "owner:read" },                      // GET /api/owners/{id}
   { path: "/dashboard/owner-documents/*",             permission: "kyc:review" },                      // GET /api/admin/kyc/{ownerProfileId}
   { path: "/dashboard/workers/*",                     permission: "worker:read" },                     // GET /api/admin/workers/{id}
@@ -223,6 +230,8 @@ const DETAIL_ROUTE_GATES: { path: string; permission: string }[] = [
   { path: "/dashboard/notifications/broadcasts/*",    permission: "notification:broadcast" },          // GET /api/broadcasts/{id}
   { path: "/dashboard/notifications/broadcasts/*/edit", permission: "notification:broadcast" },
   { path: "/dashboard/settings/admins/*",             permission: "admin:read" },                      // GET /api/admin/users/{id}
+  // GET /api/countries + …/{id}/cities are public; the page manages a country's cities.
+  { path: "/dashboard/settings/countries/*",          anyOf: COUNTRY_PAGE_GRANTS },
 ]
 
 /**
@@ -262,5 +271,5 @@ export function resolveRouteGate(path: string): RouteGate | null {
   if (entry) return { permission: entry.permission, anyOf: entry.anyOf }
   if (STATIC_SIBLINGS.has(page)) return null
   const detail = DETAIL_ROUTE_GATES.find((e) => matchesPattern(e.path, page))
-  return detail ? { permission: detail.permission } : null
+  return detail ? { permission: detail.permission, anyOf: detail.anyOf } : null
 }

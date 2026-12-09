@@ -116,6 +116,29 @@ describe("document types gate", () => {
   });
 });
 
+describe("countries gates", () => {
+  // Both reads are public, so no load request has a grant to copy; the pages manage
+  // the lists. A city grant alone must reach a country to add a city to it.
+  const FOUR = ["country:create", "country:update", "city:create", "city:update"];
+
+  it("gates the list and a country's page on any of the four write grants", () => {
+    expect(resolveRouteGate("/dashboard/settings/countries")).toEqual({ anyOf: FOUR });
+    expect(resolveRouteGate("/dashboard/settings/countries/0b7c")).toEqual({ anyOf: FOUR });
+  });
+
+  it("opens both pages to a city-only grant set", () => {
+    const cityOnly = new Set(["city:create"]);
+    expect(routeAccess("/dashboard/settings/countries", cityOnly, "server")).toEqual({ kind: "allow" });
+    expect(routeAccess("/dashboard/settings/countries/0b7c", cityOnly, "server")).toEqual({ kind: "allow" });
+  });
+
+  it("denies both pages to an admin with none of the four", () => {
+    const other = new Set(["worker:read"]);
+    expect(routeAccess("/dashboard/settings/countries", other, "server").kind).toBe("deny");
+    expect(routeAccess("/dashboard/settings/countries/0b7c", other, "server").kind).toBe("deny");
+  });
+});
+
 describe("routeAccess", () => {
   it("allows an ungated page without waiting for permissions", () => {
     expect(routeAccess("/dashboard", null, "cache")).toEqual({ kind: "allow" });

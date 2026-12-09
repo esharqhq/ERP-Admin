@@ -3,16 +3,19 @@
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
-import { Settings, UserCog, ShieldCheck, Briefcase, Tag, Flag, FileStack, CalendarClock } from "lucide-react"
+import { Settings, UserCog, ShieldCheck, Briefcase, Tag, Flag, FileStack, CalendarClock, Globe } from "lucide-react"
 import { useCurrentPermissions } from "@/hooks/use-current-permissions"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { COUNTRY_PAGE_GRANTS } from "@/lib/nav-items"
 
 type SettingsNavItem = {
   href: string
   labelKey: string
   icon: React.ElementType
   permission: string
+  /** Shown when ANY of these is held; `permission` is then ignored. */
+  anyOf?: string[]
   exact: boolean
 }
 
@@ -28,6 +31,9 @@ const NAV_ITEMS: SettingsNavItem[] = [
   { href: "/dashboard/settings/nationalities", labelKey: "nationalities", icon: Flag, permission: "nationality:update", exact: false },
   // Gated on :update, as above: it is what shows the switched-off types.
   { href: "/dashboard/settings/document-types", labelKey: "docTypes", icon: FileStack, permission: "worker_doc_type:update", exact: false },
+  // Any of the four country/city write grants, as the page's own gate: a city
+  // grant alone must reach a country to add a city to it.
+  { href: "/dashboard/settings/countries", labelKey: "countries", icon: Globe, permission: "country:update", anyOf: COUNTRY_PAGE_GRANTS, exact: false },
   // The page loads the worker list; the switch on it has its own settings grants.
   { href: "/dashboard/settings/availability", labelKey: "availabilitySettings", icon: CalendarClock, permission: "worker:list", exact: false },
   { href: "/dashboard/settings/audit",       labelKey: "auditLog",    icon: ShieldCheck, permission: "system:audit:read",      exact: false },
@@ -43,7 +49,10 @@ export function SettingsNav() {
   // Fail CLOSED on cold start (null) so a limited admin never flashes settings
   // tabs they can't open; a refresh hydrates the set from cache, so null is
   // rare and rendered as a short skeleton below.
-  const canSee = (perm: string) => permissions?.has(perm) ?? false
+  const canSee = (item: SettingsNavItem) =>
+    item.anyOf
+      ? item.anyOf.some((p) => permissions?.has(p) ?? false)
+      : (permissions?.has(item.permission) ?? false)
 
   if (permissions === null) {
     return (
@@ -57,7 +66,7 @@ export function SettingsNav() {
 
   return (
     <nav className="flex flex-row flex-nowrap gap-1 overflow-x-auto md:flex-col md:gap-0.5 md:overflow-x-visible">
-      {NAV_ITEMS.filter((item) => canSee(item.permission)).map((item) => {
+      {NAV_ITEMS.filter((item) => canSee(item)).map((item) => {
         const isActive = item.exact
           ? pathname === item.href
           : pathname.startsWith(item.href)
