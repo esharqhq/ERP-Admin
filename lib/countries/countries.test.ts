@@ -6,6 +6,7 @@ import {
   buildCountryCreate,
   buildCountryUpdate,
   cityErrorKey,
+  countryPageState,
   countryErrorKey,
   lookupName,
   normalizeCountryCode,
@@ -172,5 +173,29 @@ describe("cityErrorKey", () => {
   it("maps a missing country and a bodiless 404 to not found", () => {
     expect(cityErrorKey(apiError({ error: "country_not_found" }, 404))).toBe("countryNotFound");
     expect(cityErrorKey(apiError(undefined, 404))).toBe("notFound");
+  });
+});
+
+describe("countryPageState", () => {
+  const base = { loading: false, hasData: true, failed: false, found: true, citiesErrorCode: null };
+
+  it("waits while the countries list loads", () => {
+    expect(countryPageState({ ...base, loading: true, hasData: false })).toBe("loading");
+  });
+
+  it("calls a failed first load an error, never a missing country", () => {
+    expect(countryPageState({ ...base, failed: true, hasData: false, found: false })).toBe("error");
+  });
+
+  it("keeps showing the country when only a background refetch failed", () => {
+    expect(countryPageState({ ...base, failed: true })).toBe("ready");
+  });
+
+  it("is not found when the list has no such country", () => {
+    expect(countryPageState({ ...base, found: false })).toBe("notFound");
+  });
+
+  it("is not found when the cities read says the country is gone", () => {
+    expect(countryPageState({ ...base, citiesErrorCode: "country_not_found" })).toBe("notFound");
   });
 });

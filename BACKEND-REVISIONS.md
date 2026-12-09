@@ -1107,3 +1107,8 @@ Fix alongside the package that touches the file: `lib/tasks/dispatch-row.ts:8` (
   `SuperAdminAuditAction` with no label, so the log's filter does not offer them.
 - **A stale `node_modules` breaks `tsc` and `build`.** The lockfile pins Next 16.4.5 (`a1e162b`, a security
   advisory); a checkout still on 16.2.9 fails on `next.config.ts` `experimental.agentUpgrade`. Fix: `npm ci`.
+- **Review minors, deferred:** after `code_exists` / `name_exists` / a bare 404 the lists are not refetched, so
+  "reactivate that one" or "reload the list" can point at a row an hour-cached list lacks; a `country_not_found` on
+  city create leaves the country page up behind the dialog; the doc comment above `COUNTRY_PAGE_GRANTS` in
+  `lib/nav-items.ts` belongs to `EXTRA_ROUTE_GATES`; a legacy row with one blank name shows the other twice; the
+  actions cell is blank, not `–`, for an admin with no write grant.

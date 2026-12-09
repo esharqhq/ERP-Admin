@@ -3235,6 +3235,11 @@
       "title": "Country not found",
       "body": "It may have been deactivated, or the link is wrong."
     },
+    "loadError": {
+      "title": "Countries could not be loaded",
+      "body": "The request failed, so this country can't be shown yet.",
+      "retry": "Try again"
+    },
     "form": {
       "createTitle": "Add a country",
       "editTitle": "Edit the country",

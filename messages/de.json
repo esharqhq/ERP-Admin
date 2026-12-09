@@ -3235,6 +3235,11 @@
       "title": "Land nicht gefunden",
       "body": "Es wurde vielleicht deaktiviert, oder der Link ist falsch."
     },
+    "loadError": {
+      "title": "Länder konnten nicht geladen werden",
+      "body": "Die Anfrage ist fehlgeschlagen, daher kann dieses Land noch nicht angezeigt werden.",
+      "retry": "Erneut versuchen"
+    },
     "form": {
       "createTitle": "Land hinzufügen",
       "editTitle": "Land bearbeiten",

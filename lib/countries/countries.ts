@@ -168,3 +168,22 @@ export function cityErrorKey(err: unknown): "nameExists" | "countryNotFound" | "
   if (isBareNotFound(err)) return "notFound";
   return null;
 }
+
+/**
+ * What a country's page shows. There is no `GET /api/countries/{id}`: the page
+ * finds its row in the countries list, so a failed **first** load of that list is
+ * an error to retry — never "not found", which would claim the country is gone. A
+ * background refetch that fails keeps the data, and the page keeps showing it.
+ */
+export function countryPageState(input: {
+  loading: boolean;
+  hasData: boolean;
+  failed: boolean;
+  found: boolean;
+  citiesErrorCode: string | null;
+}): "loading" | "error" | "notFound" | "ready" {
+  if (input.loading) return "loading";
+  if (input.failed && !input.hasData) return "error";
+  if (!input.found || input.citiesErrorCode === "country_not_found") return "notFound";
+  return "ready";
+}

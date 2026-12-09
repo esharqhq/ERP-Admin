@@ -2,7 +2,7 @@
 
 import { use, useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, EyeOff, Globe, MapPin, Pencil, Plus, RotateCcw } from "lucide-react";
+import { AlertTriangle, ArrowLeft, EyeOff, Globe, MapPin, Pencil, Plus, RotateCcw } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -19,7 +19,7 @@ import { useCities, useCountries } from "@/hooks/use-lookups";
 import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { getApiErrorCode } from "@/lib/http/api-error";
 import { isPermissionDenied } from "@/lib/onboarding/errors";
-import { lookupName, orderByName } from "@/lib/countries/countries";
+import { countryPageState, lookupName, orderByName } from "@/lib/countries/countries";
 import { looseIncludes } from "@/lib/ui/table-rows";
 import type { CityDto } from "@/lib/types/lookup.types";
 
@@ -115,7 +115,15 @@ export default function CountryPage({ params }: { params: Promise<{ id: string }
     </Button>
   );
 
-  if (countries.isLoading) {
+  const view = countryPageState({
+    loading: countries.isLoading,
+    hasData: countries.data !== undefined,
+    failed: countries.isError,
+    found: country !== null,
+    citiesErrorCode: getApiErrorCode(cities.error),
+  });
+
+  if (view === "loading") {
     return (
       <div className="flex grow flex-col gap-5">
         {backLink}
@@ -128,17 +136,33 @@ export default function CountryPage({ params }: { params: Promise<{ id: string }
     );
   }
 
-  const gone = !country || getApiErrorCode(cities.error) === "country_not_found";
-  if (gone) {
+  // A failed first load of the list is not a missing country: say so, and retry.
+  if (view === "error") {
     return (
       <div className="flex grow flex-col gap-5">
         {backLink}
         <Card>
           <TableEmpty
-            title={countries.isError ? tCommon("notFound") : t("notFound.title")}
-            body={t("notFound.body")}
-            icon={<Globe className="size-4" />}
+            title={t("loadError.title")}
+            body={t("loadError.body")}
+            icon={<AlertTriangle className="size-4" />}
+            action={
+              <Button size="sm" variant="outline" onClick={() => void countries.refetch()}>
+                {t("loadError.retry")}
+              </Button>
+            }
           />
+        </Card>
+      </div>
+    );
+  }
+
+  if (view === "notFound" || !country) {
+    return (
+      <div className="flex grow flex-col gap-5">
+        {backLink}
+        <Card>
+          <TableEmpty title={t("notFound.title")} body={t("notFound.body")} icon={<Globe className="size-4" />} />
         </Card>
       </div>
     );
