@@ -3585,7 +3585,11 @@
       "NATIONALITY_UPDATED": "changed a nationality",
       "WORKER_PROFESSION_GRANTED": "gave a worker a skill",
       "WORKER_DOC_TYPE_CREATED": "added a document type",
-      "WORKER_DOC_TYPE_UPDATED": "changed a document type"
+      "WORKER_DOC_TYPE_UPDATED": "changed a document type",
+      "COUNTRY_CREATED": "added a country",
+      "COUNTRY_UPDATED": "changed a country",
+      "CITY_CREATED": "added a city",
+      "CITY_UPDATED": "changed a city"
     },
     "details": {
       "overrode": "Overrode: {list}",

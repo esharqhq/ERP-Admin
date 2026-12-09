@@ -86,6 +86,12 @@ describe("the offered actions", () => {
     expect(AUDIT_LABELLED_ACTIONS).toContain("PROPERTY_DOCS_REJECTED");
   });
 
+  it("offers the country and city list's four actions (WP15)", () => {
+    for (const action of ["COUNTRY_CREATED", "COUNTRY_UPDATED", "CITY_CREATED", "CITY_UPDATED"]) {
+      expect(AUDIT_FILTER_ACTIONS, action).toContain(action);
+    }
+  });
+
   it("has a label in both languages for every labelled action", () => {
     for (const action of AUDIT_LABELLED_ACTIONS) {
       expect(en.audit.actions, action).toHaveProperty(action);

@@ -3585,7 +3585,11 @@
       "NATIONALITY_UPDATED": "hat eine Staatsangehörigkeit geändert",
       "WORKER_PROFESSION_GRANTED": "hat einer Arbeitskraft eine Fähigkeit gegeben",
       "WORKER_DOC_TYPE_CREATED": "hat eine Dokumentart angelegt",
-      "WORKER_DOC_TYPE_UPDATED": "hat eine Dokumentart geändert"
+      "WORKER_DOC_TYPE_UPDATED": "hat eine Dokumentart geändert",
+      "COUNTRY_CREATED": "hat ein Land angelegt",
+      "COUNTRY_UPDATED": "hat ein Land geändert",
+      "CITY_CREATED": "hat eine Stadt angelegt",
+      "CITY_UPDATED": "hat eine Stadt geändert"
     },
     "details": {
       "overrode": "Übergangen: {list}",
