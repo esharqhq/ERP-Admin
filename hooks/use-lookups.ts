@@ -3,7 +3,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { lookupService } from "@/lib/services/lookup.service";
 import type {
+  CreateCityRequest,
+  CreateCountryRequest,
   CreatePropertyCategoryRequest,
+  UpdateCityRequest,
+  UpdateCountryRequest,
   UpdatePropertyCategoryRequest,
 } from "@/lib/types/lookup.types";
 
@@ -52,14 +56,20 @@ export function useUpdatePropertyCategory() {
   });
 }
 
+const COUNTRY_KEY = ["countries"] as const;
+const CITY_KEY = ["cities"] as const;
+
 /**
- * Countries, for scoping the owner company-city filter. Held for an hour like the
- * categories above — reference data that changes rarely and is read per screen.
+ * Countries — every location picker and filter, and the Countries settings screen.
+ * Held for an hour like the categories above.
+ *
+ * `includeInactive` is part of the key, for the same reason as the categories: the
+ * management screen's inclusive list must never leak deactivated rows into a picker.
  */
-export function useCountries() {
+export function useCountries(includeInactive = false) {
   return useQuery({
-    queryKey: ["countries"],
-    queryFn: () => lookupService.getCountries(),
+    queryKey: [...COUNTRY_KEY, includeInactive],
+    queryFn: () => lookupService.getCountries(includeInactive),
     staleTime: 60 * 60 * 1000,
   });
 }
@@ -69,14 +79,58 @@ export function useCountries() {
  * endpoint that returns cities without one, and calling with `undefined` would
  * request `/api/countries/undefined/cities` and take a 404.
  *
- * `countryId` is part of the key, so switching country serves that country's list
- * rather than the previous one.
+ * Key `["cities", countryId, includeInactive]`: switching country serves that
+ * country's list, and a city write invalidates `["cities", countryId]` — both
+ * variants of that one country.
  */
-export function useCities(countryId?: string) {
+export function useCities(countryId?: string, includeInactive = false) {
   return useQuery({
-    queryKey: ["cities", countryId ?? null],
-    queryFn: () => lookupService.getCities(countryId as string),
+    queryKey: [...CITY_KEY, countryId ?? null, includeInactive],
+    queryFn: () => lookupService.getCities(countryId as string, includeInactive),
     enabled: Boolean(countryId),
     staleTime: 60 * 60 * 1000,
+  });
+}
+
+/**
+ * Country writes invalidate the **prefix**, so every picker's active-only list
+ * refreshes with the management screen's. A rename does not refresh names the
+ * server already resolved into owner, worker or property responses — those refetch
+ * on their own schedule.
+ */
+export function useCreateCountry() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateCountryRequest) => lookupService.createCountry(body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: COUNTRY_KEY }),
+  });
+}
+
+/** Also the deactivate/reactivate path. */
+export function useUpdateCountry() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: UpdateCountryRequest }) =>
+      lookupService.updateCountry(id, body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: COUNTRY_KEY }),
+  });
+}
+
+/** City writes invalidate that one country's lists (both `includeInactive` variants). */
+export function useCreateCity(countryId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateCityRequest) => lookupService.createCity(countryId, body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...CITY_KEY, countryId] }),
+  });
+}
+
+/** Also the deactivate/reactivate path. */
+export function useUpdateCity(countryId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: UpdateCityRequest }) =>
+      lookupService.updateCity(id, body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...CITY_KEY, countryId] }),
   });
 }

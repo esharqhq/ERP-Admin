@@ -75,11 +75,12 @@ export interface UpdatePropertyCategoryRequest {
   isActive?: boolean | null;
 }
 
-// ── Country and City (FND-1 §5.2–5.3) — for the owner company-city filter ──
+// ── Country and City (FND-1 §5.2–5.3, admin CRUD §6.3–6.5) ──
 
 /**
- * `GET /api/countries`. The read carries no `[RequirePermission]` — any
- * authenticated user may call it.
+ * `GET /api/countries`. **Public** — no token needed since 2026-08-17 (the
+ * registration forms read it). Active rows only unless `includeInactive=true`,
+ * which the server honours only for a caller holding `country:update`.
  *
  * ⚠ Seeded with Germany (`DE`) and Austria (`AT`) **today**. Do not build against
  * that count or those codes: this is reference data an admin can add to, and a
@@ -95,7 +96,8 @@ export interface CountryDto {
 }
 
 /**
- * `GET /api/countries/{countryId}/cities`.
+ * `GET /api/countries/{countryId}/cities`. **Public**, like the countries list;
+ * `includeInactive` is honoured only for `city:update`.
  *
  * ⚠ **There is no flat "all cities" endpoint.** Cities are always fetched scoped
  * to a country, which is why a city filter needs a country control beside it. An
@@ -111,4 +113,53 @@ export interface CityDto {
   nameDe: string;
   nameEn: string;
   isActive: boolean;
+}
+
+/**
+ * Body for `POST /api/countries` (`country:create`, 160011). The server trims and
+ * upper-cases `code` and `currencyCode`; `code` is exactly 2 and immutable once
+ * created, `currencyCode` exactly 3 (ISO 4217). A taken code — deactivated rows
+ * included — is `400 code_exists`.
+ */
+export interface CreateCountryRequest {
+  code: string;
+  nameDe: string;
+  nameEn: string;
+  currencyCode: string;
+}
+
+/**
+ * Body for `PUT /api/countries/{id}` (`country:update`, 160012). A patch: an
+ * omitted field keeps its value. `code` is not accepted. `isActive` is the only
+ * lifecycle lever — there is no DELETE. An unknown id is a `404` with **no body**.
+ *
+ * The guide only names this body (`fnd-1` §6); the fields are from the swagger
+ * and `contract-fields.txt`.
+ */
+export interface UpdateCountryRequest {
+  nameDe?: string;
+  nameEn?: string;
+  currencyCode?: string;
+  isActive?: boolean;
+}
+
+/**
+ * Body for `POST /api/countries/{countryId}/cities` (`city:create`, 160021). The
+ * country comes from the route. `(countryId, nameEn)` is unique: a clash is
+ * `400 name_exists`; an unknown country `404 country_not_found`.
+ */
+export interface CreateCityRequest {
+  nameDe: string;
+  nameEn: string;
+}
+
+/**
+ * Body for `PUT /api/cities/{id}` (`city:update`, 160022). A patch; a city can
+ * never move to another country. A rename onto a taken English name in the same
+ * country is `400 name_exists`; an unknown id a `404` with no body.
+ */
+export interface UpdateCityRequest {
+  nameDe?: string;
+  nameEn?: string;
+  isActive?: boolean;
 }

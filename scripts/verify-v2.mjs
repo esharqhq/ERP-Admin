@@ -197,6 +197,13 @@ const EXPECTED_FIELDS = {
   NationalityDto: ["id", "code", "nameDe", "nameEn", "isActive"],
   CreateNationalityDto: ["code", "nameDe", "nameEn"],
   UpdateNationalityDto: ["nameDe", "nameEn", "isActive"],
+  // fnd-1 §5.2–§6.5 (WP15): the country and city lists and their admin writes.
+  CountryDto: ["id", "code", "nameDe", "nameEn", "currencyCode", "isActive"],
+  CityDto: ["id", "countryId", "nameDe", "nameEn", "isActive"],
+  CreateCountryDto: ["code", "nameDe", "nameEn", "currencyCode"],
+  UpdateCountryDto: ["nameDe", "nameEn", "currencyCode", "isActive"],
+  CreateCityDto: ["nameDe", "nameEn"],
+  UpdateCityDto: ["nameDe", "nameEn", "isActive"],
   // worker-personal-details §4 + f-04a §6.2/§7: the Personal details card and its
   // correction (PersonalDetailsCard, lib/workers/profile-edit.ts). ⚠ The SSN and
   // IBAN are read there only — never add them to a table or export pin.
@@ -382,6 +389,13 @@ for (const [route, method] of [
   ["/api/nationalities", "get"],
   ["/api/nationalities", "post"],
   ["/api/nationalities/{id}", "put"],
+  // fnd-1 §5.2–§6.5 (WP15) — Settings → Countries and a country's cities.
+  ["/api/countries", "get"],
+  ["/api/countries", "post"],
+  ["/api/countries/{id}", "put"],
+  ["/api/countries/{countryId}/cities", "get"],
+  ["/api/countries/{countryId}/cities", "post"],
+  ["/api/cities/{id}", "put"],
   // f-04a §7 — the worker correction (location + the three fixed personal details).
   ["/api/admin/workers/{id}", "put"],
   // f-04b §7 — the admin's availability writes (Worker Detail's Availability card).
