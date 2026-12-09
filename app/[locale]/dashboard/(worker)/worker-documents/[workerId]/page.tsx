@@ -45,6 +45,7 @@ import {
 } from "@/hooks/use-contracts";
 import { useCurrentPermissions } from "@/hooks/use-current-permissions";
 import { useToday } from "@/hooks/use-today";
+import { useWorkerDocTypes } from "@/hooks/use-worker-doc-types";
 import { useUpload } from "@/hooks/use-upload";
 import { newIdempotencyKey } from "@/lib/http/idempotency";
 import { firstToRead } from "@/lib/onboarding/doc-set";
@@ -52,6 +53,7 @@ import { canAuthorContract } from "@/lib/onboarding/status";
 import { describeApiError, isPermissionDenied } from "@/lib/onboarding/errors";
 import { buildWorkerHistory } from "@/lib/onboarding/review-history";
 import { workerToFactsData } from "@/lib/types/facts.types";
+import { docTypeName, requiredDocTypes } from "@/lib/worker-doc-types/doc-type";
 import { workerDocumentToReviewDoc, type ReviewDoc } from "@/lib/types/review-doc.types";
 
 /**
@@ -103,6 +105,15 @@ export default function WorkerDocsDetailPage() {
 
   const renewKey = useRef<string | null>(null);
   const [renewing, setRenewing] = useState(false);
+
+  // The admin-required types, for the rail's required set. Any signed-in caller may
+  // read the list; while it loads the rail checks the identity document alone.
+  const { data: docTypes } = useWorkerDocTypes();
+  const requiredTypes = useMemo(
+    () =>
+      requiredDocTypes(docTypes ?? []).map((t) => ({ id: t.id, name: docTypeName(t, locale) })),
+    [docTypes, locale],
+  );
 
   const reviewDocs = useMemo(
     () => (worker?.documents ?? []).map(workerDocumentToReviewDoc),
@@ -280,6 +291,7 @@ export default function WorkerDocsDetailPage() {
           docs={reviewDocs}
           hasCompany={false}
           subject="worker"
+          requiredTypes={requiredTypes}
           approved={approved}
           selectedId={centre === "file" ? selectedId : null}
           onSelect={(doc: ReviewDoc) => {

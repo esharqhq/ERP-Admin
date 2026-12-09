@@ -92,6 +92,7 @@ describe("requiredSet", () => {
     expect(requiredSet([doc({ type: "TaxCertificate" })], false)).toEqual({
       complete: false,
       missing: ["identity"],
+      missingTypes: [],
     });
   });
 
@@ -102,6 +103,7 @@ describe("requiredSet", () => {
     expect(requiredSet(withLicence, true)).toEqual({
       complete: false,
       missing: ["companyRegistration"],
+      missingTypes: [],
     });
     expect(
       requiredSet([...withLicence, doc({ type: "CompanyRegistration" })], true).complete,
@@ -261,7 +263,17 @@ describe("worker document group (docTypeGroup over type)", () => {
   });
 
   it("counts a residence permit as the identity document of the required set", () => {
-    expect(requiredSet([workerDoc()], false)).toEqual({ complete: true, missing: [] });
+    expect(requiredSet([workerDoc()], false)).toEqual({ complete: true, missing: [], missingTypes: [] });
+  });
+
+  it("wants one document of every admin-required type, matched by docTypeId", () => {
+    const eCard = workerDoc({ group: "Other", docTypeId: "e-card" });
+    expect(requiredSet([workerDoc()], false, ["e-card", "permit"])).toEqual({
+      complete: false,
+      missing: [],
+      missingTypes: ["e-card", "permit"],
+    });
+    expect(requiredSet([workerDoc(), eCard], false, ["e-card"]).complete).toBe(true);
   });
 
   it("does not count an E-Card, whose type is also Other", () => {

@@ -84,6 +84,8 @@ export type MissingDoc = "identity" | "companyRegistration";
 export interface RequiredSet {
   complete: boolean;
   missing: MissingDoc[];
+  /** The ids of the admin-required types (worker side) with no document in the bundle. */
+  missingTypes: string[];
 }
 
 /**
@@ -92,14 +94,17 @@ export interface RequiredSet {
  * `hasCompany` comes from the profile's `company` being non-null — for a natural
  * person the required set is the identity document alone.
  *
- * ⚠ **Worker side: identity only, which is not the whole server rule.** Since
- * 2026-12-08 the worker's submit also wants one of every active type an admin marked
- * `isRequired` (`GET /api/worker-doc-types`, onboarding guide §7.3). This panel does
- * not read that list yet, so an admin-required type is not checked here — a drift
- * risk recorded in `BACKEND-REVISIONS.md` §3. A bundle at Review has passed the
- * server's full check either way.
+ * Worker side, since 2026-12-08: one identity document of any type, **plus** one of
+ * every active type an admin marked `isRequired` (onboarding guide §7.3) — passed in
+ * as `requiredTypeIds` from `GET /api/worker-doc-types` (`requiredDocTypes`), matched
+ * on each document's `docTypeId`. A bundle at Review has passed the server's full
+ * check either way; this line is for one still being assembled.
  */
-export function requiredSet(docs: ReviewDoc[], hasCompany: boolean): RequiredSet {
+export function requiredSet(
+  docs: ReviewDoc[],
+  hasCompany: boolean,
+  requiredTypeIds: readonly string[] = [],
+): RequiredSet {
   const types = new Set(docs.map((d) => d.type).filter(Boolean) as string[]);
   const missing: MissingDoc[] = [];
 
@@ -110,7 +115,10 @@ export function requiredSet(docs: ReviewDoc[], hasCompany: boolean): RequiredSet
     missing.push("companyRegistration");
   }
 
-  return { complete: missing.length === 0, missing };
+  const present = new Set(docs.map((d) => d.docTypeId).filter(Boolean) as string[]);
+  const missingTypes = requiredTypeIds.filter((id) => !present.has(id));
+
+  return { complete: missing.length === 0 && missingTypes.length === 0, missing, missingTypes };
 }
 
 export interface VerdictCounts {

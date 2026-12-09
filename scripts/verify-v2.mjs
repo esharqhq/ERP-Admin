@@ -68,6 +68,11 @@ const EXPECTED_FIELDS = {
   AdminSetAvailabilityDayRequest: ["isAvailable", "hours", "startTime", "endTime", "reason"],
   AdminSetAvailabilityExceptionRequest: ["isAvailable", "startTime", "endTime", "reason"],
   AdminAvailabilityReasonRequest: ["reason"],
+  // CHANGELOG 2026-12-08 — the document type list (settings page, the rail's required set).
+  WorkerDocTypeDto: ["id", "code", "nameDe", "nameEn", "group", "sides", "isRequired",
+    "isLocked", "canBeRequired", "isActive"],
+  CreateWorkerDocTypeRequest: ["nameDe", "nameEn", "sides", "isRequired"],
+  UpdateWorkerDocTypeRequest: ["nameDe", "nameEn", "sides", "isRequired", "isActive"],
   AdminSetAvailabilityEditAccessRequest: ["workerEditAccess", "reason"],
   AdminSetAvailabilityMonthlyMaxRequest: ["monthlyMaxHours", "reason"],
   // f-06-c §6: the refused check-in summary. `lastRefusalReason` is a plain string in
@@ -387,6 +392,10 @@ for (const [route, method] of [
   ["/api/admin/workers/{workerId}/availability/exceptions/{date}", "delete"],
   ["/api/admin/workers/{workerId}/availability/edit-access", "put"],
   ["/api/admin/workers/{workerId}/availability/monthly-max", "put"],
+  // CHANGELOG 2026-12-08 — the worker document type list.
+  ["/api/worker-doc-types", "get"],
+  ["/api/worker-doc-types", "post"],
+  ["/api/worker-doc-types/{id}", "put"],
 ]) {
   if (swagger.paths[route]?.[method]) ok(`route ${method.toUpperCase()} ${route}`);
   else bad(`route ${method.toUpperCase()} ${route} missing`);

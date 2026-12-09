@@ -44,10 +44,16 @@ export function FilesRail({
   docs,
   hasCompany,
   subject = "owner",
+  requiredTypes = [],
   approved,
   selectedId,
   onSelect,
 }: {
+  /**
+   * Worker side: the types an admin marked required (`requiredDocTypes`), each with
+   * its name in the reading locale. The bundle needs one document of each.
+   */
+  requiredTypes?: { id: string; name: string }[];
   docs: ReviewDoc[];
   /** Drives which required set applies — a natural person owes no company file. */
   hasCompany: boolean;
@@ -70,7 +76,15 @@ export function FilesRail({
   const locale = useLocale();
   const counts = verdictCounts(docs);
   const groups = groupDocuments(docs);
-  const required = requiredSet(docs, hasCompany);
+  const required = requiredSet(
+    docs,
+    hasCompany,
+    requiredTypes.map((r) => r.id),
+  );
+  const listFormat = new Intl.ListFormat(locale, { type: "conjunction" });
+  const missingNames = requiredTypes
+    .filter((r) => required.missingTypes.includes(r.id))
+    .map((r) => r.name);
 
   /**
    * Composed from parts rather than one message with three plural blocks. A
@@ -170,9 +184,18 @@ export function FilesRail({
             : hasCompany
               ? t("requiredBodyCompany")
               : subject === "worker"
-                ? t("requiredBodyWorker")
+                ? requiredTypes.length > 0
+                  ? t("requiredBodyWorkerTypes", {
+                      types: listFormat.format(requiredTypes.map((r) => r.name)),
+                    })
+                  : t("requiredBodyWorker")
                 : t("requiredBodyPerson")}
         </span>
+        {!approved && missingNames.length > 0 ? (
+          <span className="text-[10.5px] font-medium leading-snug text-destructive text-pretty">
+            {t("requiredMissingTypes", { types: listFormat.format(missingNames) })}
+          </span>
+        ) : null}
       </div>
     </aside>
   );

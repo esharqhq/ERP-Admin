@@ -24,6 +24,8 @@ export interface ReviewDoc {
   group?: string | null;
   /** The server's own name for the type, when it sends one (worker side). See `serverTypeName`. */
   typeName?: TypeNames | null;
+  /** The server's type id (worker side, 2026-12-08) — what the required set matches on. */
+  docTypeId?: string | null;
   /** The back side of a two-sided document; absent or `null` otherwise. See `sidesOf`. */
   backFileName?: string | null;
   backFileUrl?: string | null;
@@ -64,6 +66,7 @@ export function workerDocumentToReviewDoc(doc: WorkerDocumentDto): ReviewDoc {
     rejectReason: doc.rejectReason,
     createdAt: doc.createdAt,
     group: doc.docTypeGroup ?? null,
+    docTypeId: doc.docTypeId ?? null,
     typeName: workerTypeNames(doc),
     backFileName: doc.backFileName ?? null,
     backFileUrl: doc.backFileUrl ?? null,
