@@ -48,7 +48,28 @@ export const SETTINGS_DEEP_LINK = "/dashboard/settings?highlight=";
 export const SETTINGS_LINK_TARGET: Record<string, string> = {
   contract_template_not_approved: "contract.template.approved",
   contract_template_missing: "contract.template.owner.en",
+  contract_template_outdated: "contract.template.owner.en",
 };
+
+/**
+ * The codes whose setting is the **template of one side**: which template is
+ * missing or out of date depends on whose contract was being sent, and the
+ * table above can only name the owner's.
+ */
+const TEMPLATE_CODES = new Set(["contract_template_missing", "contract_template_outdated"]);
+
+/**
+ * Where a `settings-link` error should send the admin. `side` is whose
+ * contract the failing call was for; without it the owner template is named,
+ * as before.
+ */
+export function settingsLinkTarget(
+  code: string,
+  side?: "owner" | "worker",
+): string | undefined {
+  if (side && TEMPLATE_CODES.has(code)) return `contract.template.${side}.en`;
+  return SETTINGS_LINK_TARGET[code];
+}
 
 /**
  * Every code this app can receive from the onboarding, contract, table, lookup and
@@ -95,7 +116,18 @@ const CATALOG: Record<string, Omit<ApiErrorInfo, "code">> = {
   contract_already_sent: { labelKey: "contractAlreadySent", reaction: "toast" },
   contract_template_not_approved: { labelKey: "contractTemplateNotApproved", reaction: "settings-link" },
   contract_template_missing: { labelKey: "contractTemplateMissing", reaction: "settings-link" },
+  // 409 at send (2026-12-01): the stored template lacks a token this contract
+  // needs — the term sentence, the probation, the notice periods or their note.
+  // Every worker's first contract has a probation by default, so this can meet
+  // the very first send. The fix is in the template setting, not the contract.
+  contract_template_outdated: { labelKey: "contractTemplateOutdated", reaction: "settings-link" },
   invalid_contract_period: { labelKey: "invalidContractPeriod", reaction: "inline-period" },
+  // Worker create, renew and draft edit (2026-12-01), each `{ error }` with no
+  // detail. The form checks the same rules first (`termBlocker`), so these are
+  // what a stale screen or a changed server rule produces.
+  invalid_probation: { labelKey: "invalidProbation", reaction: "inline-period" },
+  invalid_notice_period: { labelKey: "invalidNoticePeriod", reaction: "inline-period" },
+  notice_note_too_long: { labelKey: "noticeNoteTooLong", reaction: "inline-period" },
   contract_period_overlaps: { labelKey: "contractPeriodOverlaps", reaction: "inline-period" },
   contract_period_gap: { labelKey: "contractPeriodGap", reaction: "inline-period" },
   no_active_contract_to_renew: { labelKey: "noActiveContractToRenew", reaction: "toast" },

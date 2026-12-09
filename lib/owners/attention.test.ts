@@ -288,4 +288,9 @@ describe("deriveOwnerAttention", () => {
     }).sources;
     expect(healthy.state).toBe("clear");
   });
+
+  it("says nothing about a permanent contract — it has no end to warn of", () => {
+    const [, , permanent] = derive({ contract: { cover: cover({ to: null }) } }).sources;
+    expect(permanent.state).toBe("clear");
+  });
 });

@@ -1,8 +1,13 @@
 "use client";
 
-import { AlertTriangle, MapPin } from "lucide-react";
+import { AlertTriangle, MapPin, UserX } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { lateBy, refusalReasonKey, type AttendanceRow } from "@/lib/attendance/status";
+import {
+  isLocationRefusal,
+  lateBy,
+  refusalReasonKey,
+  type AttendanceRow,
+} from "@/lib/attendance/status";
 import { EMPTY, hhmm, metres } from "@/lib/attendance/format";
 import { coordsAreScanners } from "@/lib/attendance/checkin-door";
 import { CheckinDoorLabel } from "@/components/attendance/checkin-door-label";
@@ -135,26 +140,36 @@ function DeltaChip({ minutes, kind }: { minutes: number; kind: AttendanceRow["ki
  *   the backend deduplicates to one per (task, worker) per fifteen minutes — so the
  *   wording is "refused", never "failed requests": a worker fighting poor signal
  *   who retries ten times in a minute produces `1`.
- * - The **reason** is dropped when it is not one of the three the DTO documents.
+ * - The **reason** is dropped when it is not one of the four the DTO documents.
  *   The field is a plain `string` on the wire and the union is our assertion about
  *   it, so an unrecognised value must not leave a dangling separator behind.
- * - The **metres** exist only for `OutsideGeofence`. The other two reasons refuse
- *   before any distance can be computed, so the line simply ends — never `0 m`,
- *   which would read as standing on the target. A chip without a number is a
- *   normal case here, not missing data.
+ * - The **metres** exist for `OutsideGeofence`, and for `RemovedFromDay` when a
+ *   location was sent. `GpsRequired` and `GeofenceTargetMissing` refuse before any
+ *   distance can be computed, so the line simply ends — never `0 m`, which would
+ *   read as standing on the target. A chip without a number is a normal case here.
+ * - **`RemovedFromDay` is drawn neutral**, with its own icon: the worker's place on
+ *   the day was taken away, which is not a location problem (`isLocationRefusal`).
  */
 function RefusalLine({ row }: { row: AttendanceRow }) {
   const t = useTranslations("attendance.refusal");
   const reason = refusalReasonKey(row.lastRefusalReason);
   const distance = metres(row.lastRefusalDistanceMeters);
 
+  const location = isLocationRefusal(row.lastRefusalReason);
+  const Icon = location ? AlertTriangle : UserX;
+
   const parts = [t("count", { count: row.refusedCheckinCount })];
   if (reason) parts.push(t(`reason.${reason}`));
   if (distance != null) parts.push(t("distance", { meters: distance }));
 
   return (
-    <span className="flex items-center gap-1 text-[10.5px] font-medium text-status-cancelled-deep">
-      <AlertTriangle className="size-2.5 flex-none" />
+    <span
+      className={cn(
+        "flex items-center gap-1 text-[10.5px] font-medium",
+        location ? "text-status-cancelled-deep" : "text-ink-soft",
+      )}
+    >
+      <Icon className="size-2.5 flex-none" />
       <span className="truncate">{parts.join(" · ")}</span>
     </span>
   );

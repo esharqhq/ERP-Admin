@@ -168,4 +168,43 @@ describe("buildOwnerUpdateBody", () => {
       buildOwnerUpdateBody({ firstName: "", lastName: "", reason: "typo" }),
     ).toBeNull();
   });
+
+  const stored = { firstName: "Hans", lastName: "Schmidt" };
+
+  it("leaves out a name equal to the stored one", () => {
+    expect(
+      buildOwnerUpdateBody({ firstName: "Hans", lastName: "Schmidt-Weber", reason: "typo", stored }),
+    ).toEqual({ lastName: "Schmidt-Weber", reason: "typo" });
+  });
+
+  it("refuses when nothing differs from what is stored", () => {
+    // Prefilled names that were never touched are not a correction.
+    expect(
+      buildOwnerUpdateBody({ firstName: "Hans ", lastName: "Schmidt", reason: "typo", stored }),
+    ).toBeNull();
+  });
+
+  it("sends a company-only correction without the names", () => {
+    expect(
+      buildOwnerUpdateBody({
+        firstName: "Hans",
+        lastName: "Schmidt",
+        reason: "Register extract",
+        stored,
+        company: { vatNumber: "ATU1" },
+      }),
+    ).toEqual({ company: { vatNumber: "ATU1" }, reason: "Register extract" });
+  });
+
+  it("still refuses a blank reason with a company change", () => {
+    expect(
+      buildOwnerUpdateBody({
+        firstName: "Hans",
+        lastName: "Schmidt",
+        reason: " ",
+        stored,
+        company: { vatNumber: "ATU1" },
+      }),
+    ).toBeNull();
+  });
 });

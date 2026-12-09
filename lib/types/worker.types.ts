@@ -23,12 +23,18 @@ export interface WorkerProfessionDto {
  */
 export interface WorkerDocumentDto {
   id: string;
+  /**
+   * ⚠ The old three-value name, kept for old apps: `Passport`, `IdCard`, and `Other`
+   * for **every** other type, the residence permit included (2026-12-08). Never group
+   * or label by it when `docTypeGroup` / `docTypeName*` are there — `doc-set.ts`.
+   */
   type: string | null;
   fileName: string | null;
   /**
-   * Storage key as posted — **not a URL**. `Worker/src/api/hooks/useUploadWorkerDoc.ts:33`
-   * sends the presign key ("never the publicUrl") and the server echoes it back.
-   * Resolve with `resolveFileUrl` (`lib/http/files.ts`) before rendering it.
+   * The front side, as an absolute, unsigned link that does not expire — on both
+   * `GET /api/admin/workers/{workerId}/docs` and, since 2026-12-08, the worker page's
+   * `documents[]` (which used to answer the storage key). `resolveFileUrl` passes an
+   * `http(s)` value through untouched and still copes with a bare key.
    */
   fileUrl: string | null;
   status: string;
@@ -36,7 +42,28 @@ export interface WorkerDocumentDto {
   reviewedAt: string | null;
   reviewedByAdminId: string | null;
   createdAt: string;
+  /**
+   * The document's type from `GET /api/worker-doc-types` (2026-12-08,
+   * onboarding-and-active-gate.md §5.3). The names are read from the type on every
+   * request, so an admin's rename shows here too. Optional: a document read before
+   * that deploy, or a cached one, may lack them.
+   */
+  docTypeId?: string | null;
+  docTypeNameDe?: string | null;
+  docTypeNameEn?: string | null;
+  /** `Identity` (ID card, passport, residence permit) or `Other`. Open: never switch on it exhaustively. */
+  docTypeGroup?: WorkerDocGroup | null;
+  /**
+   * The back side of a two-sided type (ID card, residence permit), a link like
+   * `fileUrl`. `null` for a one-sided type and for every document uploaded before
+   * 2026-12-08, an ID card included. One `status` covers both sides.
+   */
+  backFileName?: string | null;
+  backFileUrl?: string | null;
 }
+
+/** `WorkerDocGroup` on the wire. Open on purpose: a third value must not break the rail. */
+export type WorkerDocGroup = "Identity" | "Other" | (string & {});
 
 /** One row of `GET /api/admin/workers` (`PagedResult<WorkerRowDto>`). */
 export interface WorkerRowDto {
@@ -229,7 +256,8 @@ export interface WorkerDetailDto {
   fullName: string | null;
   email: string | null;
   phoneNumber: string | null;
-  age: number | null;
+  // `age` was removed by the backend on 2026-11-25: the date of birth is in
+  // `personalDetails` now.
   gender: string | null;
   experience: number | null;
   onboardingStatus: OnboardingStatus;
@@ -261,6 +289,77 @@ export interface WorkerDetailDto {
    * from pending precisely so a table cannot draw both.
    */
   agencyLink: WorkerAgencyLinkDto | null;
+  /**
+   * The service location (`f-04a-worker-location.md` §6.2): ids to pre-fill the edit
+   * form, `NameEn` words to display. `null` for a worker who registered before F-04a.
+   * A name may be a lookup deactivated since — correct, not stale.
+   */
+  countryId: string | null;
+  cityId: string | null;
+  country: string | null;
+  city: string | null;
+  /**
+   * Set on a soft-deleted worker: this read resolves one (so the deleted list links
+   * somewhere), but `PUT /api/admin/workers/{id}` answers `404 worker_not_found`.
+   */
+  deletedAt: string | null;
+  /**
+   * The worker's personal and payroll details (`worker-personal-details.md` §4), the
+   * same shape the worker reads. ⚠ The social security number and bank details are on
+   * no other admin answer — never copy them into a table, an export or a log.
+   * Typed nullable as the record is; the server fills it on this page.
+   */
+  personalDetails: WorkerPersonalDetailsDto | null;
+}
+
+/** A nationality as the worker page sees it: the id and the two words, no code. */
+export interface WorkerNationalityDto {
+  id: string;
+  nameDe: string;
+  nameEn: string;
+}
+
+/** The four answers; widened, because an enum is never exhaustive (`default` branch). */
+export const MARITAL_STATUSES = ["Single", "Married", "Divorced", "Widowed"] as const;
+export type MaritalStatus = (typeof MARITAL_STATUSES)[number] | (string & {});
+
+/**
+ * `WorkerPersonalDetailsDto` (`worker-personal-details.md` §2.1). Every field is
+ * `null` until filled.
+ */
+export interface WorkerPersonalDetailsDto {
+  /** `YYYY-MM-DD` (a `DateOnly`). */
+  dateOfBirth: string | null;
+  /** May name a nationality deactivated since: the worker keeps it. */
+  nationality: WorkerNationalityDto | null;
+  /** Ten digits, stored without spaces. */
+  socialSecurityNumber: string | null;
+  homeStreet: string | null;
+  homePostalCode: string | null;
+  homeCity: string | null;
+  /** Stored without spaces, in capitals. */
+  iban: string | null;
+  accountHolder: string | null;
+  /** `null` = not answered. */
+  maritalStatus: MaritalStatus | null;
+  /** `null` = not answered; `0` = "none". */
+  childrenCount: number | null;
+}
+
+/**
+ * `PUT /api/admin/workers/{id}` (`f-04a-worker-location.md` §7). Every field but
+ * `reason` is optional, and **omitted or `null` means "leave unchanged"** — there is
+ * no "clear". Built only by `buildWorkerProfileEdit`.
+ */
+export interface AdminUpdateWorkerProfileRequest {
+  countryId?: string;
+  cityId?: string;
+  /** `YYYY-MM-DD`, never a timestamp: the server binds a `DateOnly`. */
+  dateOfBirth?: string;
+  nationalityId?: string;
+  /** Ten digits; `""` is refused, never read as "clear". */
+  socialSecurityNumber?: string;
+  reason: string;
 }
 
 /**

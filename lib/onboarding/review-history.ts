@@ -1,5 +1,6 @@
 import { verdictOf } from "@/lib/onboarding/doc-set";
 import type { KycProfileDto } from "@/lib/types/kyc.types";
+import { workerTypeNames, type TypeNames } from "@/lib/types/review-doc.types";
 import type { WorkerDetailDto } from "@/lib/types/worker.types";
 
 /**
@@ -33,6 +34,11 @@ export interface HistoryEntry {
   at: string;
   /** Wire `OwnerKYCDocType` name, for the document entries. */
   docType?: string | null;
+  /**
+   * The server's name for a worker document's type (2026-12-08). Read it before
+   * `docType`, which says `Other` for a residence permit — `serverTypeName`.
+   */
+  docTypeName?: TypeNames | null;
   reason?: string | null;
 }
 
@@ -86,6 +92,7 @@ export function buildWorkerHistory(
       kind: verdict === "approved" ? "docApproved" : "docRejected",
       at: doc.reviewedAt,
       docType: doc.type,
+      docTypeName: workerTypeNames(doc),
       reason: verdict === "rejected" ? doc.rejectReason : null,
     });
   }

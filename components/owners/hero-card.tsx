@@ -143,6 +143,7 @@ export function OwnerHeroCard({
     note: (note: CoverNote) =>
       tDocs(note.key as Parameters<typeof tDocs>[0], note.values),
     formatDate,
+    noEnd: () => tDocs("cover.noEnd"),
   });
 
   // `OwnerSummaryDto` does not carry `profilePictureUrl` yet: GET /api/owners/{id}

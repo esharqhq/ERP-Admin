@@ -9,10 +9,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import {
   ContractPanel,
-  toUtcIso,
   type ContractFormValues,
   type ContractSummary,
 } from "@/components/docs-workspace/contract-panel";
+import { buildTermBody, buildWorkerExtras, isFirstContract } from "@/lib/contracts/term";
 import { ContractLockHint } from "@/components/docs-workspace/detail/contract-lock-hint";
 import { DecisionBlock } from "@/components/docs-workspace/detail/decision-block";
 import { DetailHeader } from "@/components/docs-workspace/detail/detail-header";
@@ -45,6 +45,7 @@ import {
 } from "@/hooks/use-contracts";
 import { useCurrentPermissions } from "@/hooks/use-current-permissions";
 import { useToday } from "@/hooks/use-today";
+import { useWorkerDocTypes } from "@/hooks/use-worker-doc-types";
 import { useUpload } from "@/hooks/use-upload";
 import { newIdempotencyKey } from "@/lib/http/idempotency";
 import { firstToRead } from "@/lib/onboarding/doc-set";
@@ -52,6 +53,7 @@ import { canAuthorContract } from "@/lib/onboarding/status";
 import { describeApiError, isPermissionDenied } from "@/lib/onboarding/errors";
 import { buildWorkerHistory } from "@/lib/onboarding/review-history";
 import { workerToFactsData } from "@/lib/types/facts.types";
+import { docTypeName, requiredDocTypes } from "@/lib/worker-doc-types/doc-type";
 import { workerDocumentToReviewDoc, type ReviewDoc } from "@/lib/types/review-doc.types";
 
 /**
@@ -62,8 +64,8 @@ import { workerDocumentToReviewDoc, type ReviewDoc } from "@/lib/types/review-do
  * centre column only once approval unlocks it. Workers have no company, so
  * `FactsRail` runs its `kind: "worker"` branch (no legal-form row, licence
  * expiry from `identity` instead of a company record) and `FilesRail` gets
- * `hasCompany={false}` (no required-set line — a worker's required set is the
- * identity document alone).
+ * `hasCompany={false}` with `subject="worker"` (no company line; the identity
+ * document is read by its server group, so a residence permit counts).
  */
 export default function WorkerDocsDetailPage() {
   const params = useParams<{ workerId: string }>();
@@ -104,6 +106,15 @@ export default function WorkerDocsDetailPage() {
   const renewKey = useRef<string | null>(null);
   const [renewing, setRenewing] = useState(false);
 
+  // The admin-required types, for the rail's required set. Any signed-in caller may
+  // read the list; while it loads the rail checks the identity document alone.
+  const { data: docTypes } = useWorkerDocTypes();
+  const requiredTypes = useMemo(
+    () =>
+      requiredDocTypes(docTypes ?? []).map((t) => ({ id: t.id, name: docTypeName(t, locale) })),
+    [docTypes, locale],
+  );
+
   const reviewDocs = useMemo(
     () => (worker?.documents ?? []).map(workerDocumentToReviewDoc),
     [worker?.documents],
@@ -131,6 +142,9 @@ export default function WorkerDocsDetailPage() {
           phase: newest.phase,
           eligibleFrom: newest.eligibleFrom,
           eligibleTo: newest.eligibleTo,
+          isPermanent: newest.isPermanent,
+          probation: newest.probation ?? null,
+          notice: newest.notice ?? null,
           previewUrl: newest.previewUrl,
           documentUrl: newest.documentUrl,
           revisionReason: newest.revisionReason,
@@ -140,6 +154,13 @@ export default function WorkerDocsDetailPage() {
         }
       : null;
   }, [contracts.data, workerId]);
+
+  /** Never signed one: the server's default probation is one month (§7.8). */
+  const firstContract = useMemo(
+    () =>
+      isFirstContract((contracts.data ?? []).filter((c) => c.workerId === workerId)),
+    [contracts.data, workerId],
+  );
 
   const reviewError =
     approveDoc.error ??
@@ -179,20 +200,27 @@ export default function WorkerDocsDetailPage() {
 
   /**
    * Rejections are swallowed on purpose — see the owner page's `saveDraft` for
-   * why. Worker contracts have no term fields (`generalTerms`/`extraClauses`
-   * are owner-only), so the body stays two fields shorter than the owner side's.
+   * why. Worker contracts have no clause text (`generalTerms`/`extraClauses`
+   * are owner-only) but carry a probation and notice periods instead.
    */
   async function saveDraft(values: ContractFormValues, file: File | null) {
     try {
       const fileUrl = file ? await upload.mutateAsync(file) : "";
+      const mode = renewing
+        ? "renew"
+        : contract && contract.phase === "Draft"
+          ? "edit"
+          : "create";
+      // Probation and notice are always sent as the form shows them: left out,
+      // the server would apply a different default on each route (§7.8).
       const body = {
-        eligibleFrom: toUtcIso(values.eligibleFrom),
-        eligibleTo: toUtcIso(values.eligibleTo, true),
+        ...buildTermBody(values),
+        ...buildWorkerExtras(values, mode, mode === "edit" && contract?.notice != null),
         fileName: file?.name ?? "",
         fileUrl,
       };
 
-      if (renewing) {
+      if (mode === "renew") {
         renewKey.current ??= newIdempotencyKey();
         await renew.mutateAsync({
           workerId,
@@ -204,7 +232,7 @@ export default function WorkerDocsDetailPage() {
         return;
       }
 
-      if (contract && contract.phase === "Draft") {
+      if (mode === "edit" && contract) {
         await updateDraft.mutateAsync({ contractId: contract.id, body });
         return;
       }
@@ -262,6 +290,8 @@ export default function WorkerDocsDetailPage() {
         <FilesRail
           docs={reviewDocs}
           hasCompany={false}
+          subject="worker"
+          requiredTypes={requiredTypes}
           approved={approved}
           selectedId={centre === "file" ? selectedId : null}
           onSelect={(doc: ReviewDoc) => {
@@ -282,6 +312,7 @@ export default function WorkerDocsDetailPage() {
                 subjectContact={contact}
                 canAuthor={canAuthorContract(worker.onboardingStatus) || renewing}
                 contract={renewing ? null : contract}
+                firstContract={!renewing && firstContract}
                 locale={locale}
                 saving={
                   createContract.isPending ||
@@ -291,7 +322,7 @@ export default function WorkerDocsDetailPage() {
                 }
                 sending={send.isPending}
                 terminating={terminate.isPending}
-                error={<ErrorNotice error={contractError} />}
+                error={<ErrorNotice error={contractError} side="worker" />}
                 onSaveDraft={saveDraft}
                 onSend={(contractId) => send.mutate(contractId)}
                 onRecall={(contractId, reason) =>

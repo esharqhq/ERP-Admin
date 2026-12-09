@@ -188,6 +188,7 @@ export function WorkerHeroCard({
     note: (note: CoverNote) =>
       tDocs(note.key as Parameters<typeof tDocs>[0], note.values),
     formatDate,
+    noEnd: () => tDocs("cover.noEnd"),
   });
 
   // Never `0.0`. An unrated worker is not a bad one — the snapshot says so with

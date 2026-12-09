@@ -21,6 +21,7 @@ import { isWalkInSource } from "@/lib/tasks/clone-order";
 import { bookingCancelledAt, headerPlace, isNothingLeftToRun, isSingleDay } from "@/lib/tasks/detail/booking-facts";
 import { classifyGroupLoad } from "@/lib/tasks/detail/page-state";
 import { dayToPin, resolveSelectedDay, sortDays } from "@/lib/tasks/detail/select-day";
+import { bookingSite } from "@/lib/tasks/detail/site-location";
 import { isGroupActive } from "@/lib/tasks/staffing";
 import { canonicalTaskStatus } from "@/lib/tasks/status-vocab";
 
@@ -124,6 +125,10 @@ export default function TaskGroupDetailPage({ params }: { params: Promise<{ id: 
     propertyName: group.propertyName ?? days[0]?.propertyName,
   });
   const ownerName = group.bossOwnerName?.trim() || null;
+  // §0l: where the job is. Shown once on the booking when every day shares it (one
+  // property, or one walk-in order's pin); a booking whose days disagree shows each
+  // day's own in the day panel instead.
+  const site = bookingSite(days, sourceIsWalkIn);
 
   return (
     <div className="flex flex-col gap-4">
@@ -178,6 +183,8 @@ export default function TaskGroupDetailPage({ params }: { params: Promise<{ id: 
         single={single}
         ownerName={ownerName}
         place={place}
+        site={site.kind === "same" ? site.site : null}
+        walkIn={sourceIsWalkIn}
         locale={locale}
       />
 
@@ -190,6 +197,7 @@ export default function TaskGroupDetailPage({ params }: { params: Promise<{ id: 
             now={now}
             locale={locale}
             group={group}
+            walkIn={sourceIsWalkIn}
           />
         ) : null}
         {selected ? (
@@ -199,6 +207,8 @@ export default function TaskGroupDetailPage({ params }: { params: Promise<{ id: 
             now={now}
             locale={locale}
             todayKey={todayKey}
+            walkIn={sourceIsWalkIn}
+            showSite={site.kind === "varies"}
             onModal={setModal}
           />
         ) : (

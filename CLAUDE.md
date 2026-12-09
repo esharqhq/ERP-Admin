@@ -77,9 +77,24 @@ retry into a duplicate.
 There are two built-in roles plus custom ones: `SUPER_ADMIN`, `MODERATOR` (a subset) and
 `custom_<uuid>`. Never assume a moderator can write.
 
-Nav entries in `lib/nav-items.ts` carry their permission code, and route gating reuses the same codes:
-`resolveRouteGate` matches by path prefix, so a detail route is covered by its list's gate. An entry the
-admin lacks is shown dimmed with a lock and links to `/forbidden?permission=<code>`. It is never hidden.
+Nav entries in `lib/nav-items.ts` carry their permission code. An entry the admin lacks is **hidden**
+(`visibleNavGroups`), and so is a group left with no entries. This was the product owner's choice on
+2026-10-08, and it matches design decision #05; before that, entries were dimmed with a lock. Hiding is
+UX, not protection: the API answers 403 either way.
+
+`RouteGuard` (`components/auth/route-guard.tsx`, in the dashboard layout) sends an admin who opens a
+page without its grant to `/forbidden?permission=<code>`:
+- It gates list and detail pages, never by prefix. A list page matches its exact URL (its nav entry or
+  `EXTRA_ROUTE_GATES`). A detail page matches its own pattern in `DETAIL_ROUTE_GATES`, with the
+  permission of its own load request, not its list's (task detail needs `task_group:read_any`, the list
+  `task:list_any`). A static page where an id would be (`workers/deleted`) is listed in `STATIC_SIBLINGS`
+  so a `*` cannot claim it. Property detail is not gated: its route checks a property-scoped grant.
+- A new detail page needs a `DETAIL_ROUTE_GATES` line, taken from the swagger `x-permission` of the
+  request it loads.
+- It redirects only on a grant set the server sent this session (`routeAccess`). On cached grants it
+  waits, and if the fetch fails it lets the page render.
+- A page's gate must be the permission of the request the page makes on load. A stricter gate locks out
+  admins the API would serve.
 
 ⚠ Some comments cite `lib/http/on-forbidden.ts` (a 403-triggered refetch). That file never existed; see
 `BACKEND-REVISIONS.md` §6.1.

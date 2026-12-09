@@ -135,8 +135,8 @@
       "contractAlreadySent": "A contract is already out for signature. Recall it before sending another.",
       "contractTemplateNotApproved": "The contract template has not been approved yet — no contract can be sent until it is.",
       "contractTemplateMissing": "The contract template setting is missing.",
-      "invalidContractPeriod": "Check the contract period: the end date must be after the start date and in the future.",
-      "contractPeriodOverlaps": "This period starts before the current contract ends.",
+      "invalidContractPeriod": "Check the contract period: give an end date or choose no end date, and an end date must be after the start and in the future.",
+      "contractPeriodOverlaps": "This start clashes with the current contract. After a fixed term, start when it ends; after a permanent contract, start later than its start and not in the past.",
       "contractPeriodGap": "This period starts more than a day after the current contract ends.",
       "noActiveContractToRenew": "There is no active contract to renew.",
       "invalidContractTransition": "This contract can no longer be changed in its current state.",
@@ -183,7 +183,11 @@
       "deadlineNotAfterStart": "The deadline must be after the start time.",
       "walkinCityRequired": "A walk-in order needs a city. File it from the Walk-in page.",
       "groupCityNotAllowed": "Only a walk-in order carries its own city — this property's city is used instead.",
-      "cityInactive": "That city has been deactivated. Choose another."
+      "cityInactive": "That city has been deactivated. Choose another.",
+      "contractTemplateOutdated": "The contract template lacks a field this contract needs — its term, probation or notice periods. Update the template in Settings, then send again.",
+      "invalidProbation": "The probation was refused: it must be 1 to 52 weeks or 1 to 12 months.",
+      "invalidNoticePeriod": "The notice periods were refused: give both sides, each 1 to 52 weeks or 1 to 12 months.",
+      "noticeNoteTooLong": "The note on notice is longer than 500 characters."
     }
   },
   "docsWorkspace": {
@@ -205,7 +209,7 @@
       "licenseExpiry": "Licence expires",
       "expired": "Expired",
       "expiresInDays": "{days} days left",
-      "readOnlyNote": "Passport and company details can only be changed by the account holder — to correct one, reject the submission with a reason so they can edit and re-submit. A misspelled legal name is the exception: it needs no rejection, and can be corrected while the account holder is locked out of editing.",
+      "readOnlyNote": "Passport details can only be changed by the account holder — to correct one, reject the submission with a reason so they can edit and re-submit. The legal name and the company are the exception once they are locked out of editing: an admin corrects them on the owner's page, with a reason.",
       "incomplete": "Identity is incomplete. All four passport fields must be filled before they can submit for review — approving files won't unblock it."
     },
     "company": {
@@ -256,9 +260,14 @@
       "saveDraft": "Save draft",
       "send": "Send for signature",
       "blocked": {
-        "periodMissing": "Set the cover period first — both dates — then you can save the draft.",
+        "periodMissing": "Set the dates first — the start, and the end for a fixed term — then you can save the draft.",
         "periodBackwards": "Cover cannot end before it starts. Check the two dates.",
-        "needsDraft": "Save the draft first, then it can be sent for signature."
+        "needsDraft": "Save the draft first, then it can be sent for signature.",
+        "termMissing": "Choose the term first — a fixed end date, or none.",
+        "probationInvalid": "Probation is 1 to 52 weeks or 1 to 12 months, or empty for none.",
+        "noticeIncomplete": "Give both notice periods — the employer's and the worker's — or leave all notice fields empty.",
+        "noticeInvalid": "A notice period is 1 to 52 weeks or 1 to 12 months.",
+        "noteTooLong": "The note on notice is longer than 500 characters."
       },
       "sendNote": "Sending renders the contract and asks them to sign. You can recall it while it is unsigned.",
       "lockedNote": "Approve the documents first — a contract can only be written for an approved account.",
@@ -289,7 +298,33 @@
       "terminateConfirm": "Yes, end it",
       "cancelUpcoming": "Cancel upcoming cover",
       "cancelUpcomingTitle": "Cancel this upcoming cover?",
-      "cancelUpcomingBody": "This contract was due to start on {date} and will not take effect. It is kept and marked as ended early — not deleted — and this is recorded in the audit log. The subject's current access is unaffected."
+      "cancelUpcomingBody": "This contract was due to start on {date} and will not take effect. It is kept and marked as ended early — not deleted — and this is recorded in the audit log. The subject's current access is unaffected.",
+      "term": "Term",
+      "termFixed": "Fixed end date",
+      "termPermanent": "No end date (permanent)",
+      "noEnd": "No end date",
+      "probation": "Probation",
+      "probationHint": "Empty or 0 is no probation. A worker's first contract starts at one month, the same default the server would apply.",
+      "probationUntil": "until {date}",
+      "probationNone": "No probation",
+      "notice": "Notice periods",
+      "noticeEmployer": "Notice by the employer",
+      "noticeEmployee": "Notice by the worker",
+      "noticeNote": "Note on notice",
+      "noticeHint": "Give both periods, or leave both periods and the note empty for none.",
+      "noticeLine": "employer {employer} · worker {employee}",
+      "noticeNone": "No notice periods",
+      "unitLabel": "Unit",
+      "unit": {
+        "Weeks": "weeks",
+        "Months": "months"
+      },
+      "period": {
+        "Weeks": "{count, plural, one {# week} other {# weeks}}",
+        "Months": "{count, plural, one {# month} other {# months}}"
+      },
+      "terminateBodyPermanent": "This contract has no end date; cover ends now. The contract is kept and marked as ended early — it is not deleted, and this is recorded in the audit log. The subject loses access to anything that requires active cover.",
+      "renewNotePermanent": "Renewing writes a new contract that starts on the date you choose — later than this one's start, and not in the past. This contract ends then."
     },
     "backToOwnerDocs": "Back to owner documents",
     "ownerListTitle": "Owner documents",
@@ -322,11 +357,15 @@
       "requiredIncomplete": "Required set is incomplete",
       "requiredBodyCompany": "An identity document plus a company registration. A business licence does not stand in for the registration.",
       "requiredBodyPerson": "An identity document. This owner is a natural person, so no company file is required.",
+      "requiredBodyWorker": "An identity document: ID card, passport or residence permit. No other type is marked required.",
       "uploadedOn": "uploaded {date}",
       "openOriginal": "Open original",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "rotate": "Rotate",
+      "sideSwitch": "Side of the document",
+      "sideFront": "Front",
+      "sideBack": "Back",
       "viewerNoneTitle": "Nothing to read yet",
       "viewerNoneBody": "This owner has not uploaded any documents, so there is nothing to check and nothing to decide.",
       "viewerUnsupportedTitle": "Cannot be shown here",
@@ -374,6 +413,7 @@
       "checkAgainst": "Check against",
       "readOnly": "read-only",
       "readOnlyNote": "Only the account holder can change these — to fix a wrong passport number, reject with a reason.",
+      "readOnlyNoteOwner": "The owner changes these until review. After that, correct the legal name or company on the owner's page, with a reason. A wrong passport number still needs a rejection.",
       "legalName": "Legal name",
       "legalForm": "Legal form",
       "naturalPerson": "Natural person",
@@ -382,7 +422,8 @@
       "licenceNo": "Licence no.",
       "licenceExpires": "Licence expires",
       "taxNumber": "Tax number",
-      "registeredIn": "Registered in",
+      "vatNumber": "VAT number",
+      "registeredIn": "Registered address",
       "daysLeft": "{days} days left",
       "expired": "Expired",
       "historyTitle": "Review history",
@@ -401,7 +442,9 @@
       "stillOpenableTitle": "Still openable",
       "stillOpenableBody": "Files stay readable after approval. Re-deciding one changes nothing about the account or the contract.",
       "contractLockedTitle": "Contract — step 2",
-      "contractLockedHint": "Opens in this column once the submission is approved."
+      "contractLockedHint": "Opens in this column once the submission is approved.",
+      "requiredBodyWorkerTypes": "An identity document (ID card, passport or residence permit), plus one of each type an admin marked required: {types}.",
+      "requiredMissingTypes": "Missing: {types}."
     },
     "queue": {
       "pageTruncated": "Showing {loaded} of {total}. Search, filters and sorting below apply to these {loaded} only — narrow with the tabs above to see the rest.",
@@ -444,7 +487,9 @@
       "endsToday": "Ends today",
       "expired": "Expired",
       "endedEarly": "Ended early",
-      "awaitingSignature": "Awaiting signature"
+      "awaitingSignature": "Awaiting signature",
+      "noEnd": "no end date",
+      "permanent": "Permanent"
     }
   },
   "nav": {
@@ -457,12 +502,13 @@
     "worker": "Worker",
     "workers": "Workers",
     "attendance": "Attendance",
-    "tasks": "Tasks",
+    "tasks": "Schedule",
     "dispatching": "Dispatching",
     "leave": "Leave Requests",
     "skillRequests": "Profession Requests",
     "contracts": "Contracts",
     "professions": "Professions",
+    "nationalities": "Nationalities",
     "support": "Support",
     "auditLog": "Audit Log",
     "admins": "Admins",
@@ -479,7 +525,8 @@
     "walkIn": "Walk-in",
     "broadcasts": "Broadcasts",
     "system": "System",
-    "complaints": "Complaints"
+    "complaints": "Complaints",
+    "docTypes": "Document types"
   },
   "auth": {
     "logout": "Logout",
@@ -594,7 +641,8 @@
       "empty": {
         "title": "No agency link recorded",
         "hint": "This does not mean the worker came independently — they may never have been asked, may have said no, or may have had a link rejected."
-      }
+      },
+      "needsAdmin": "Waiting on an admin decision"
     },
     "rating": {
       "title": "Rating snapshot",
@@ -676,13 +724,15 @@
       "approve": "Approve",
       "reject": "Reject",
       "open": "Open {document}",
+      "openBack": "Open the back of {document}",
       "uploaded": "uploaded {date} · nobody has decided",
       "decided": "decided {date}",
       "rejectedWith": "rejected {date} · “{reason}”",
       "empty": "Nothing uploaded yet",
       "emptyHint": "A worker in review with no documents cannot be approved — chase, do not reject.",
       "refused": "You cannot read worker documents",
-      "refusedHint": "The card is not fetched at all rather than 403-ing on load."
+      "refusedHint": "The card is not fetched at all rather than 403-ing on load.",
+      "pendingCount": "{count, plural, one {# waiting on a verdict} other {# waiting on a verdict}}"
     },
     "shifts": {
       "viewGrid": "Shifts",
@@ -849,8 +899,10 @@
         "OutsideGeofence": "Outside geofence",
         "GpsRequired": "GPS was off",
         "GeofenceTargetMissing": "No geofence on the property",
+        "RemovedFromDay": "Removed from this day",
         "unknown": "Check-in refused"
       },
+      "removed": "Removed from this day",
       "hours": "{hours} booked",
       "untimed": "+{count} untimed",
       "untimedHint": "Some tasks carry no deadline, so the total is a floor rather than a sum.",
@@ -863,6 +915,8 @@
       "availabilityFailed": "This worker's schedule could not be loaded.",
       "availability": {
         "closed": "Closed",
+        "allDay": "All day",
+        "hours": "{hours, number} h",
         "unknown": "Not stated",
         "source": {
           "Base": "from the base week",
@@ -881,7 +935,8 @@
         "present": "Checked in",
         "booked": "Booked",
         "short": "Short-staffed",
-        "refused": "Refused check-in"
+        "refused": "Refused check-in",
+        "removed": "Removed from the day"
       },
       "assign": "Assign",
       "assignDaySheet": {
@@ -939,7 +994,7 @@
       "idleWeek": "Idle this week",
       "idleWeekHint": "No booking for 7 days. Counts bookings, not work done.",
       "availableOn": "Available on",
-      "availableOnHint": "One date. A worker with no declared schedule never matches, and this recommends — it does not gate.",
+      "availableOnHint": "One date. A worker with no declared schedule never matches. A day the worker marked off also blocks them from joining that day's work.",
       "country": "Country",
       "city": "City",
       "cityHint": "Pick a country first. A worker with no service location is excluded by either.",
@@ -974,6 +1029,189 @@
       "lastSeenAsc": "Last seen — longest ago",
       "experienceDesc": "Experience — most",
       "experienceAsc": "Experience — least"
+    },
+    "personal": {
+      "title": "Personal details",
+      "subtitle": "What the worker entered for payroll. The social security number and bank details appear nowhere else.",
+      "dateOfBirth": "Date of birth",
+      "nationality": "Nationality",
+      "socialSecurityNumber": "Social security number",
+      "location": "Service location",
+      "homeAddress": "Home address",
+      "bank": "Bank account",
+      "maritalStatus": "Marital status",
+      "children": "Children",
+      "childrenNone": "None",
+      "marital": {
+        "Single": "Single",
+        "Married": "Married",
+        "Divorced": "Divorced",
+        "Widowed": "Widowed"
+      },
+      "edit": {
+        "action": "Correct",
+        "title": "Correct worker details",
+        "description": "Fixes the service location and the three details the worker can no longer change. The worker is not notified; the reason goes to the audit log.",
+        "country": "Country",
+        "countryPlaceholder": "Pick a country",
+        "city": "City",
+        "cityPlaceholder": "Pick a city",
+        "nationalityPlaceholder": "Pick a nationality",
+        "ssnHint": "Ten digits; spaces are ignored.",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Why this changes, e.g. support ticket #4711",
+        "nothingToSave": "Nothing has changed.",
+        "fixFields": "Check the marked fields.",
+        "problems": {
+          "cityRequired": "Pick a city in this country too.",
+          "cannotClear": "This cannot be emptied. Put the old value back or enter a new one.",
+          "dateFormat": "Enter the date as YYYY-MM-DD.",
+          "dateRange": "Use a date between 1900-01-01 and today.",
+          "ssnFormat": "Enter exactly ten digits.",
+          "required": "Say why this changes."
+        },
+        "errors": {
+          "reasonRequired": "Say why this changes.",
+          "dateOfBirthInvalid": "The server refused this date: it must be between 1900-01-01 and today.",
+          "nationalityNotFound": "This nationality no longer exists. Pick another.",
+          "nationalityInactive": "This nationality has been deactivated. Pick an active one.",
+          "ssnInvalid": "The server refused this number: it must be exactly ten digits.",
+          "locationNotFound": "This country or city no longer exists. Pick again.",
+          "locationInactive": "This country or city has been deactivated. Pick an active one.",
+          "cityCountryMismatch": "This city is not in the chosen country.",
+          "notFound": "This worker no longer exists.",
+          "forbidden": "You do not have permission to correct worker details.",
+          "generic": "The details could not be saved. Try again."
+        }
+      }
+    },
+    "availability": {
+      "title": "Availability",
+      "hint": "When the worker says they can work. Only a day's tick is enforced: a day marked off is hidden from their job board and refused when they try to join. The hours, the window and the monthly maximum are shown only.",
+      "editBase": "Edit the base week",
+      "weeklyHours": "Weekly hours",
+      "monthlyMax": "Monthly maximum",
+      "workerEditing": "Worker editing",
+      "hoursValue": "{hours, number} h",
+      "allDay": "All day",
+      "off": "Off",
+      "open": "Open",
+      "source": {
+        "Worker": "Set by the worker",
+        "Admin": "Set by an admin"
+      },
+      "access": {
+        "FollowSetting": "Follows the setting",
+        "MayEdit": "Always allowed",
+        "MayNot": "Locked"
+      },
+      "mayEditNow": {
+        "yes": "The worker can edit now",
+        "no": "The worker cannot edit now"
+      },
+      "editDay": "Edit {day}",
+      "resetDay": "Reset {day} to the base week",
+      "datesTitle": "Dates",
+      "datesHint": "Next 90 days. A date beats its weekday, either way.",
+      "addDate": "Add a date",
+      "noDates": "No date overrides in the next 90 days.",
+      "removeDate": "Remove {date}",
+      "dateSetBy": {
+        "admin": "by an admin",
+        "worker": "by the worker"
+      },
+      "failed": "The schedule could not be read.",
+      "notSet": "No schedule yet",
+      "notSetHint": "This worker has never saved a base week, so nothing is known about when they can work — not that they cannot.",
+      "setBase": "Set the base week",
+      "editMonthlyMax": "Edit the monthly maximum",
+      "editAccess": "Change who may edit",
+      "dialog": {
+        "notifies": "The worker gets a notification with your reason.",
+        "silent": "The worker is not notified. Your reason goes to the audit log.",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Why is this changing? The worker sees it.",
+        "reasonPlaceholderSilent": "Why is this changing? Kept in the audit log.",
+        "windowFrom": "From",
+        "windowTo": "To",
+        "windowHint": "Optional. Leave both empty for the whole day.",
+        "hoursLabel": "Hours",
+        "hoursHint": "1 to 12, in half hours.",
+        "nothingToSave": "Nothing has changed.",
+        "fixFields": "Check the marked fields.",
+        "base": {
+          "title": "Base week",
+          "description": "The template for every weekday. A day set by hand keeps its own values until it is reset.",
+          "day": "Day",
+          "skipped": "{days} {count, plural, one {is} other {are}} set by hand and will not change. Reset {count, plural, one {it} other {them}} first to follow the base."
+        },
+        "day": {
+          "title": "{day}",
+          "description": "Sets this weekday by hand, every week, until it is reset to the base.",
+          "available": "Available on {day}"
+        },
+        "exception": {
+          "title": "Date override",
+          "description": "One date. It beats the weekday: it can close a working day or open a free one. A date has no hours.",
+          "date": "Date",
+          "available": "Available on this date"
+        },
+        "reset": {
+          "title": "Reset {day}?",
+          "description": "{day} goes back to the base week's tick, hours and window.",
+          "confirm": "Reset"
+        },
+        "remove": {
+          "title": "Remove {date}?",
+          "description": "The date goes back to following the normal week.",
+          "confirm": "Remove"
+        },
+        "access": {
+          "title": "Who may edit",
+          "description": "Whether this worker may change their own availability in the app. You can always edit it here.",
+          "FollowSetting": "Follow the setting for everyone",
+          "MayEdit": "Always allow this worker",
+          "MayNot": "Lock this worker"
+        },
+        "monthly": {
+          "title": "Monthly maximum",
+          "description": "The most hours a month this worker wants. Shown only: nothing counts against it.",
+          "label": "Hours a month",
+          "hint": "1 to 400, in half hours. Leave empty to clear it."
+        },
+        "problems": {
+          "required": "Required.",
+          "hoursInvalid": "1 to 12, in half hours.",
+          "windowPartial": "Give both times, or neither.",
+          "windowFormat": "Use HH:MM.",
+          "windowOrder": "The end must be after the start, on the same day.",
+          "windowLength": "A window is 1 to 12 hours long.",
+          "dateFormat": "Use a real date, YYYY-MM-DD.",
+          "datePast": "Today or later.",
+          "monthlyMaxInvalid": "1 to 400, in half hours."
+        },
+        "errors": {
+          "reasonRequired": "A reason is required.",
+          "baseNotSet": "This worker has no base week yet. Set it first.",
+          "windowPartial": "Give both times, or neither.",
+          "windowOrder": "The end must be after the start, on the same day.",
+          "windowLength": "A window is 1 to 12 hours long.",
+          "windowNotAllowed": "A day that is off has no times.",
+          "hoursRequired": "A day that is on needs its hours.",
+          "hoursInvalid": "Hours are 1 to 12, in half hours.",
+          "hoursNotAllowed": "A day that is off has no hours.",
+          "hoursDuplicate": "A day was sent twice. Reload and try again.",
+          "dayInvalid": "A weekday was not recognised. Reload and try again.",
+          "noAvailableDay": "At least one day has to stay available.",
+          "datePast": "The date must be today or later.",
+          "exceptionNotFound": "That date has no override any more. The list has been refreshed.",
+          "editAccessInvalid": "Choose one of the three options.",
+          "monthlyMaxInvalid": "1 to 400, in half hours.",
+          "workerNotFound": "This worker no longer exists.",
+          "forbidden": "You are not allowed to change this worker's availability.",
+          "generic": "The change could not be saved. Try again."
+        }
+      }
     }
   },
   "owners": {
@@ -1067,18 +1305,18 @@
       "legalNameNoProfile": "No identity record yet"
     },
     "edit": {
-      "action": "Edit legal name",
-      "title": "Correct the legal name",
-      "description": "This is the name on the owner's passport. It is separate from the display name they chose, and the two are deliberately not reconciled.",
+      "action": "Edit legal details",
+      "title": "Correct legal details",
+      "description": "The legal name is the one on the owner's passport. It is separate from the display name they chose, and the two are deliberately not reconciled.",
       "firstName": "Legal first name",
       "lastName": "Legal last name",
       "reasonLabel": "Reason",
       "reasonPlaceholder": "Why is this being corrected? Recorded in the audit log.",
       "reasonRequired": "A reason is required.",
-      "nothingToSave": "Enter at least one name.",
+      "nothingToSave": "Change at least one field.",
       "confirm": "Save",
       "locks": {
-        "selfEditable": "The owner can correct this themselves at this stage, so admin edits are refused. It becomes editable once their documents go to review.",
+        "selfEditable": "The owner can correct their name and company themselves at this stage, so admin edits are refused. They become editable once the documents go to review.",
         "noProfile": "This account has no identity record, so there is no legal name to correct."
       },
       "errors": {
@@ -1087,8 +1325,40 @@
         "canSelfEdit": "The owner can correct this themselves right now, so the admin route is refused.",
         "isSystem": "The permanent walk-in account cannot be edited.",
         "notFound": "Owner not found.",
-        "forbidden": "You do not have permission to edit owner names.",
+        "forbidden": "You do not have permission to edit owners.",
         "generic": "Could not save this change. Please try again."
+      },
+      "fixFields": "Check the marked fields.",
+      "company": {
+        "heading": "Company",
+        "hint": "Only the fields you change are sent, and the owner is told which. A filled field cannot be emptied here.",
+        "outForSignature": "A contract is waiting for this owner's signature, so the company can't be corrected. Recall the contract in Documents, correct the company, then send it again.",
+        "name": "Company name",
+        "type": "Legal form",
+        "typePlaceholder": "Choose a legal form",
+        "typeOther": "Other",
+        "registrationDate": "Registration date",
+        "licenseNumber": "Licence number",
+        "licenseExpiry": "Licence expiry",
+        "registrationAddress": "Street and number",
+        "postalCode": "Postal code",
+        "city": "City",
+        "taxNumber": "Tax number",
+        "vatNumber": "VAT number (UID)",
+        "problems": {
+          "cannotClear": "A stored value can't be emptied here.",
+          "postalCode": "Enter 4 or 5 digits.",
+          "tooLong": "At most {max} characters.",
+          "dateRequired": "This legal form needs a registration date."
+        },
+        "errors": {
+          "postalCode": "The postal code must be 4 or 5 digits.",
+          "tooLong": "A field is longer than allowed.",
+          "dateRequired": "This legal form needs a registration date.",
+          "invalidType": "This legal form isn't accepted.",
+          "outForSignature": "A contract is waiting for this owner's signature, so nothing was saved. Recall it in Documents, correct the company, then send it again.",
+          "noCompany": "This owner has no company to correct."
+        }
       }
     },
     "work": {
@@ -1689,9 +1959,7 @@
     "sidebar": {
       "tagline": "Control center",
       "collapse": "Collapse sidebar",
-      "expand": "Expand sidebar",
-      "locked": "Requires {permission}",
-      "lockedGeneric": "Your role does not include this section"
+      "expand": "Expand sidebar"
     },
     "notifications": {
       "title": "Notifications",
@@ -1769,18 +2037,18 @@
       "workers": "Workers",
       "owners": "Owners",
       "properties": "Properties",
-      "activeTasks": "Active Tasks"
+      "activeTasks": "Days under way"
     },
     "trend": {
-      "title": "Task Trend",
-      "desc": "Created vs completed — last 30 days",
+      "title": "Days",
+      "desc": "Created vs handed in · last 30 days",
       "created": "Created",
-      "completed": "Completed"
+      "completed": "Handed in"
     },
     "statusBreakdown": {
-      "title": "Task Status",
-      "desc": "Distribution of task groups by status",
-      "empty": "No task groups yet"
+      "title": "Days by state",
+      "desc": "Every day on the platform, by its state",
+      "empty": "No days yet"
     },
     "topWorkers": {
       "title": "Top Workers",
@@ -1814,7 +2082,7 @@
       "missing": "{count} not checked in",
       "missingCaption": "awaiting, overdue and no-show",
       "refused": "{count} refused",
-      "refusedCaption": "the geofence turned a check-in away"
+      "refusedCaption": "a check-in was turned away"
     },
     "tabs": {
       "all": "All",
@@ -1860,7 +2128,8 @@
       "reason": {
         "outsideGeofence": "outside geofence",
         "gpsRequired": "GPS required",
-        "targetMissing": "no geofence target"
+        "targetMissing": "no geofence target",
+        "removedFromDay": "removed from this day"
       },
       "windowNote": "Repeated tries within a quarter of an hour count once.",
       "unassignedNote": "A refusal by someone who is not assigned to the task has no row here, so this is not every refusal on the platform."
@@ -1904,6 +2173,7 @@
       "refusedAt": "Refused — {reason}",
       "refusedAtSub": "{distance} from the target",
       "refusedAtSubNoDistance": "No distance was measured — the check-in was refused before one could be.",
+      "refusedRemovedSub": "Their place on this day had been taken away — not a location problem.",
       "refusedMore": "{count, plural, one {# refused try in total} other {# refused tries in total}}",
       "refusedMoreSub": "Only the most recent one is described.",
       "checkIn": "Check-in",
@@ -2119,6 +2389,13 @@
       },
       "instructions": "Instructions for workers",
       "addOn": "Add-on note",
+      "site": {
+        "title": "Site",
+        "checkinPoint": "The point check-in is tested against",
+        "openMap": "Open in map",
+        "noPoint": "No point on the map: the booking or its property was deleted.",
+        "none": "This order has no location, so check-in will be refused."
+      },
       "days": "Days",
       "tally": "Closed: {accepted} accepted · {auto} auto · {forced} forced · {upheld} upheld",
       "tallyNoReason": "{count} no reason",
@@ -2130,6 +2407,8 @@
         "onSite": "On site since {time}",
         "onSiteUnknown": "On site",
         "waitingOwner": "Waiting for owner",
+        "walkInReview": "No owner · accepts itself at {time}",
+        "walkInReviewNoTime": "No owner · accepts itself in 5 h",
         "disputed": "Owner complaint — needs ruling",
         "noReason": "Closed · no reason saved",
         "cancelledBooking": "With the booking",
@@ -2178,6 +2457,10 @@
         "waitingOwner": {
           "title": "Waiting for the owner",
           "text": "Handed in at {handed}. If the owner doesn't accept or complain within 5 hours, it accepts itself around {auto}."
+        },
+        "walkInReview": {
+          "title": "Walk-in order — no owner to review it",
+          "text": "Handed in at {handed}. Nobody can accept or reject a walk-in order, so check the team's photos below. It accepts itself around {auto}; a super admin can close it sooner with Force close."
         },
         "upheld": {
           "title": "Complaint upheld",
@@ -2235,6 +2518,19 @@
       "summary": "Work summary",
       "summaryLater": "Written by the supervisor at hand-in.",
       "summaryNone": "No summary was written.",
+      "media": {
+        "title": "Team's photos",
+        "before": "Before",
+        "after": "After",
+        "video": "Video",
+        "other": "Other",
+        "empty": "The team uploaded no photos.",
+        "emptyOpen": "No photos yet — the team adds them while working.",
+        "error": "The team's photos could not be loaded.",
+        "retry": "Try again",
+        "notFound": "This day no longer exists, so it has no photos to show.",
+        "forbidden": "You no longer have access to the team's photos."
+      },
       "workers": "Workers",
       "openCount": "{count} open",
       "fullyStaffed": "fully staffed",
@@ -2852,6 +3148,64 @@
       "takeAwayReasonPlaceholder": "e.g. Given in error — not qualified for this work"
     }
   },
+  "nationalities": {
+    "title": "Nationalities",
+    "subtitle": "The list a worker picks their nationality from, in German and English. It starts empty: until entries are added here, a worker has nothing to choose.",
+    "list": "Nationalities",
+    "new": "New nationality",
+    "searchPlaceholder": "Search name or code",
+    "emptyTitle": "No nationalities yet",
+    "emptyBody": "Workers can't choose a nationality until one is added.",
+    "columns": {
+      "name": "Name",
+      "code": "Code",
+      "status": "State",
+      "actions": "Actions"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "filters": {
+      "status": "State"
+    },
+    "form": {
+      "createTitle": "Add a nationality",
+      "editTitle": "Rename the nationality",
+      "create": "Add",
+      "code": "Code",
+      "codeHint": "Two or three letters, the ISO country code where one exists (AT). It can never be changed after.",
+      "codeImmutable": "The code can't be changed.",
+      "codePlaceholder": "e.g. AT",
+      "nameDe": "German name",
+      "nameEn": "English name",
+      "nameDePlaceholder": "e.g. Österreich",
+      "nameEnPlaceholder": "e.g. Austria",
+      "problems": {
+        "codeInvalid": "Use two or three letters A–Z.",
+        "required": "Required.",
+        "tooLong": "At most 100 characters."
+      }
+    },
+    "deactivate": {
+      "action": "Deactivate",
+      "title": "Deactivate this nationality",
+      "confirm": "{name} leaves the worker's picker, so nobody can choose it from now on. Workers who already chose it keep it, and reactivating brings it back unchanged."
+    },
+    "activate": {
+      "action": "Reactivate",
+      "title": "Reactivate this nationality",
+      "confirm": "{name} goes back into the worker's picker."
+    },
+    "errors": {
+      "invalidCode": "The code must be two or three letters A–Z.",
+      "codeExists": "A nationality with this code exists already, perhaps deactivated. Reactivate that one instead.",
+      "notFound": "This nationality no longer exists. Reload the list.",
+      "forbidden": "You do not have permission to change nationalities.",
+      "generic": "Could not save. Please try again.",
+      "toggleGeneric": "Could not change the state. Please try again."
+    }
+  },
   "skillRequests": {
     "title": "Profession Requests",
     "subtitle": "Workers asking for a profession beyond the one registration gave them. Approve, reject, or ask for more information.",
@@ -3121,7 +3475,12 @@
       "WORKER_LEAVE_REQUEST_REJECTED": "rejected a leave request",
       "WORKER_TASK_RATED": "rated a worker's task",
       "WORKER_TASK_ASSIGNED": "assigned a worker to a day",
-      "TASK_GROUP_CREATED_BY_ADMIN": "created an order"
+      "TASK_GROUP_CREATED_BY_ADMIN": "created an order",
+      "NATIONALITY_CREATED": "added a nationality",
+      "NATIONALITY_UPDATED": "changed a nationality",
+      "WORKER_PROFESSION_GRANTED": "gave a worker a skill",
+      "WORKER_DOC_TYPE_CREATED": "added a document type",
+      "WORKER_DOC_TYPE_UPDATED": "changed a document type"
     },
     "details": {
       "overrode": "Overrode: {list}",
@@ -3148,6 +3507,15 @@
     "on": "On",
     "off": "Off",
     "saveFailed": "Couldn't save. Try again.",
+    "errors": {
+      "remindDays": "Use whole days from 1 to 365, separated by commas, e.g. 3,7.",
+      "withdrawDays": "Use one whole number of days from 1 to 365, e.g. 14.",
+      "booleanOnly": "This setting takes only true or false.",
+      "invalidValue": "The server did not accept this value.",
+      "invalidValueDetail": "The server did not accept this value: {detail}",
+      "emptyValue": "A value is required.",
+      "forbidden": "You don't have permission to change settings."
+    },
     "categories": {
       "attachment": "Attachments",
       "task": "Tasks",
@@ -3814,7 +4182,8 @@
       "status": {
         "open": "open",
         "closed": "closed"
-      }
+      },
+      "openCount": "{count, plural, one {# open} other {# open}}"
     },
     "log": {
       "refused": "You cannot read the audit log",
@@ -3846,7 +4215,7 @@
         "WorkerRejected": "Worker rejected",
         "WorkerDeactivated": "Worker deactivated",
         "OwnerDeactivated": "Owner deactivated",
-        "OwnerProfileModified": "Legal name corrected by an admin",
+        "OwnerProfileModified": "Legal details corrected by an admin",
         "WorkerProfileModified": "Profile corrected by an admin",
         "WorkerAvailabilityModified": "Schedule changed by an admin",
         "ContractSent": "Contract sent for signature",
@@ -4191,6 +4560,88 @@
         "deleted": "soft-deleted"
       },
       "overrides": "{reason} · stage: {stage}"
+    }
+  },
+  "docTypes": {
+    "title": "Document types",
+    "subtitle": "The documents a worker uploads, and which of them they must upload. One identity document is always required — an ID card, a passport or a residence permit — and those three can only be renamed.",
+    "list": "Document types",
+    "new": "New document type",
+    "searchPlaceholder": "Search name",
+    "emptyTitle": "No document types",
+    "emptyBody": "The server seeds the identity types, so an empty list means it could not be read.",
+    "columns": {
+      "name": "Name",
+      "group": "Group",
+      "sides": "Sides",
+      "required": "Required",
+      "status": "State",
+      "actions": "Actions"
+    },
+    "group": {
+      "Identity": "Identity",
+      "Other": "Other"
+    },
+    "sides": {
+      "one": "One file",
+      "two": "Front and back"
+    },
+    "required": {
+      "yes": "Required",
+      "no": "Optional",
+      "identity": "Any identity type"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Switched off"
+    },
+    "filters": {
+      "status": "State",
+      "group": "Group"
+    },
+    "lockedHint": "An identity type: it can only be renamed.",
+    "form": {
+      "createTitle": "Add a document type",
+      "editTitle": "Edit the document type",
+      "create": "Add",
+      "nameDe": "German name",
+      "nameEn": "English name",
+      "nameDePlaceholder": "e.g. Arbeitserlaubnis",
+      "nameEnPlaceholder": "e.g. Work permit",
+      "sides": "Files per upload",
+      "sidesOne": "One file",
+      "sidesTwo": "Front and back",
+      "required": "Required at submit",
+      "requiredHint": "A worker cannot submit without one document of this type.",
+      "lockedNote": "This is an identity type. Only its names can change; one identity document of any type is always required.",
+      "cannotBeRequired": "\"Other document\" can never be required.",
+      "newInOther": "A new type goes in the Other group.",
+      "oldAppWarning": "Old app versions send \"Other document\" as one file. Making it two-sided refuses those uploads until workers update.",
+      "problems": {
+        "required": "Required.",
+        "tooLong": "At most 100 characters."
+      }
+    },
+    "deactivate": {
+      "action": "Switch off",
+      "title": "Switch off this document type",
+      "confirm": "{name} leaves the worker's list, so nobody can upload it from now on, and it is no longer required. Documents already uploaded keep it.",
+      "oldAppWarning": "Old app versions send \"Other document\" for every other file. Switching it off refuses those uploads until workers update."
+    },
+    "activate": {
+      "action": "Switch on",
+      "title": "Switch on this document type",
+      "confirm": "{name} goes back into the worker's list."
+    },
+    "errors": {
+      "invalidName": "A name cannot be blank.",
+      "invalidSides": "A document has one file or two.",
+      "locked": "An identity type can only be renamed.",
+      "cannotBeRequired": "\"Other document\" can never be required.",
+      "notFound": "This document type no longer exists. Reload the list.",
+      "forbidden": "You do not have permission to change document types.",
+      "generic": "Could not save. Please try again.",
+      "toggleGeneric": "Could not change the state. Please try again."
     }
   }
 }

@@ -132,3 +132,51 @@ describe("notificationRoute — agency links", () => {
     expect(notificationRoute("Task", "t-9")).toBe("/dashboard/tasks/day/t-9");
   });
 });
+
+/**
+ * 88 `UnsignedContractWithdrawn` (2026-12-07, contract-lifecycle.md §7.9): the system
+ * put a contract nobody signed back to a draft, and an admin has to resend it. The
+ * row names the subject in `metadata` — `subjectType` and `subjectId`, the owner's
+ * **profile** id or the worker's id — and the docs workspace, where the contract
+ * pane lives, is keyed on exactly those.
+ */
+describe("notificationRoute — a contract withdrawn at its deadline (88)", () => {
+  it("opens an owner's documents by the profile id in metadata", () => {
+    expect(
+      notificationRoute("OwnerContract", "c1", "UnsignedContractWithdrawn", {
+        subjectType: "Owner",
+        subjectId: "p1",
+        cause: "NotSignedInTime",
+      }),
+    ).toBe("/dashboard/owner-documents/p1");
+  });
+
+  it("opens a worker's documents by the worker id in metadata", () => {
+    expect(
+      notificationRoute("WorkerContract", "c2", "UnsignedContractWithdrawn", {
+        subjectType: "Worker",
+        subjectId: "w1",
+      }),
+    ).toBe("/dashboard/worker-documents/w1");
+  });
+
+  it("stays non-clickable without a subject it can trust", () => {
+    const route = (metadata: Record<string, string> | null) =>
+      notificationRoute("OwnerContract", "c1", "UnsignedContractWithdrawn", metadata);
+    expect(route(null)).toBeNull();
+    expect(route({ subjectType: "Owner" })).toBeNull();
+    expect(route({ subjectType: "Owner", subjectId: "  " })).toBeNull();
+    expect(route({ subjectType: "Agency", subjectId: "x" })).toBeNull();
+  });
+
+  it("leaves every other contract kind non-clickable, metadata or not", () => {
+    // Their `entityId` is a contract id and no route is keyed on one.
+    expect(
+      notificationRoute("OwnerContract", "c1", "OwnerContractSigned", {
+        subjectType: "Owner",
+        subjectId: "p1",
+      }),
+    ).toBeNull();
+    expect(notificationRoute("WorkerContract", "c2", "WorkerContractRejected")).toBeNull();
+  });
+});

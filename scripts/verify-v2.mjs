@@ -37,6 +37,15 @@ const EXPECTED_ENUMS = {
   // (2026-09-17) and ·5 added `Rejected` (2026-09-21). A seventh value turns this
   // red, which is the point: every day-state consumer must learn it first.
   TaskStatus:          ["Pending", "CheckedIn", "InReview", "Done", "Cancelled", "Rejected"],
+  // f-04b §7.1 — the per-worker lock a write sends (`AVAILABILITY_EDIT_ACCESS`).
+  AvailabilityEditAccess: ["FollowSetting", "MayEdit", "MayNot"],
+  // contract-lifecycle.md §7.8 (2026-12-01): the probation and notice units the
+  // contract form offers (`PERIOD_UNITS` in lib/contracts/term.ts).
+  ContractPeriodUnit:  ["Weeks", "Months"],
+  // onboarding-and-active-gate.md §5.3 (2026-12-08): a worker document's group. The
+  // review rail groups by it (lib/onboarding/doc-set.ts) — `type` says `Other` for a
+  // residence permit, so a third group would land somewhere this panel never shows.
+  WorkerDocGroup:      ["Identity", "Other"],
 };
 for (const [name, expected] of Object.entries(EXPECTED_ENUMS)) {
   const live = S[name]?.enum;
@@ -48,6 +57,29 @@ for (const [name, expected] of Object.entries(EXPECTED_ENUMS)) {
 
 // ── 2. fields we read ───────────────────────────────────────────────────────
 const EXPECTED_FIELDS = {
+  // f-04b (2026-11-25): the Matrix's declared strip reads each day's hours, and an
+  // open day may carry no window (the whole day). lib/workers/availability.ts.
+  WorkerAvailabilityDto: ["base", "days", "exceptions", "isSet", "weeklyHours",
+    "monthlyMaxHours", "workerEditAccess", "workerMayEdit"],
+  AvailabilityDayDto: ["dayOfWeek", "isAvailable", "startTime", "endTime", "source", "hours"],
+  AvailabilityExceptionDto: ["date", "isAvailable", "startTime", "endTime", "setByAdmin"],
+  // f-04b §7 — the admin's writes (lib/workers/availability-edit.ts builds them).
+  AdminSetAvailabilityBaseRequest: ["availableDays", "dayHours", "startTime", "endTime", "reason"],
+  AdminSetAvailabilityDayRequest: ["isAvailable", "hours", "startTime", "endTime", "reason"],
+  AdminSetAvailabilityExceptionRequest: ["isAvailable", "startTime", "endTime", "reason"],
+  AdminAvailabilityReasonRequest: ["reason"],
+  // CHANGELOG 2026-12-08 — the document type list (settings page, the rail's required set).
+  WorkerDocTypeDto: ["id", "code", "nameDe", "nameEn", "group", "sides", "isRequired",
+    "isLocked", "canBeRequired", "isActive"],
+  CreateWorkerDocTypeRequest: ["nameDe", "nameEn", "sides", "isRequired"],
+  UpdateWorkerDocTypeRequest: ["nameDe", "nameEn", "sides", "isRequired", "isActive"],
+  AdminSetAvailabilityEditAccessRequest: ["workerEditAccess", "reason"],
+  AdminSetAvailabilityMonthlyMaxRequest: ["monthlyMaxHours", "reason"],
+  // f-06-c §6: the refused check-in summary. `lastRefusalReason` is a plain string in
+  // Swagger (no enum to pin); `RemovedFromDay` (2026-10-13) is read by
+  // `isLocationRefusal` in lib/attendance/status.ts.
+  AttendanceRowDto: ["refusedCheckinCount", "lastRefusalReason", "lastRefusalAt",
+    "lastRefusalDistanceMeters", "outcome"],
   KycProfileSummaryDto: ["ownerProfileId", "ownerUserId", "ownerName", "ownerEmail",
     "onboardingStatus", "onboardingRejectReason", "onboardingReviewedAt", "documentCount"],
   // `identity` carries the legal name pair the admin edit prefills from and
@@ -57,8 +89,16 @@ const EXPECTED_FIELDS = {
   // F-02b·7. The panel had no client for PUT /api/owners/{id} at all until
   // 2026-08-11, so neither of its shapes was ever asserted here.
   AdminOwnerProfileDto: ["id", "fullName", "firstName", "lastName",
-    "profilePictureUrl", "onboardingStatus", "updatedAt"],
-  AdminUpdateOwnerProfileRequest: ["firstName", "lastName", "profilePictureUrl", "reason"],
+    "profilePictureUrl", "onboardingStatus", "updatedAt",
+    // F-02b·7 §5 (2026-11-29): the company as stored after the edit.
+    "company"],
+  AdminUpdateOwnerProfileRequest: ["firstName", "lastName", "profilePictureUrl", "reason",
+    "company"],
+  // F-02b·7 §4.1 (2026-11-29): the admin's company correction, built by
+  // lib/owners/company-edit.ts.
+  AdminCorrectOwnerCompanyRequest: ["name", "type", "licenseNumber", "licenseExpiry",
+    "registrationDate", "registrationAddress", "postalCode", "city", "taxNumber",
+    "vatNumber"],
   // FND-2 admin-initiated ticket. The panel had no client for this route until
   // 2026-08-11. Note the schema is named after the action, not the route —
   // `AdminOpenTicketRequest`, not `AdminCreateTicketRequest`.
@@ -104,7 +144,9 @@ const EXPECTED_FIELDS = {
   WorkerDetailDto: ["id", "fullName", "onboardingStatus", "onboardingRejectReason",
     "onboardingReviewedAt", "professions", "documents",
     // The support pane names a worker requester from these (use-requester-names).
-    "email", "phoneNumber"],
+    "email", "phoneNumber",
+    // The Personal details card and its correction form (f-04a §6.2).
+    "countryId", "cityId", "country", "city", "deletedAt", "personalDetails"],
   // Support: the ticket carries only who, not a name; the name is read from the
   // owner/worker profile with the requester's id (use-requester-names).
   SupportTicketDto: ["id", "subject", "status", "category", "priority",
@@ -114,12 +156,25 @@ const EXPECTED_FIELDS = {
   AdminOwnerContractDto: ["id", "eligibleFrom", "eligibleTo", "fileName", "fileUrl", "isActive",
     "createdAt", "status", "phase", "sentAt", "signedAt", "documentUrl", "previewUrl",
     "ownerProfileId", "ownerUserId", "ownerFullName", "ownerEmail",
-    "revisionReason", "revisionRequestedAt", "renewalStartsAt"],
+    "revisionReason", "revisionRequestedAt", "renewalStartsAt", "isPermanent"],
+  // §7.8 (2026-12-01): a term with no end, and the worker's probation and notice
+  // (lib/contracts/term.ts). `probation`/`notice` may be null despite Swagger.
   AdminWorkerContractDto: ["id", "status", "phase", "previewUrl", "documentUrl",
-    "workerId", "workerFullName", "workerEmail", "renewalStartsAt"],
+    "workerId", "workerFullName", "workerEmail", "renewalStartsAt",
+    "eligibleFrom", "eligibleTo", "isPermanent", "probation", "notice"],
+  WorkerProbationDto: ["length", "unit", "lastDay"],
+  WorkerNoticeDto: ["employer", "employee", "note"],
+  ContractPeriodDto: ["length", "unit"],
   CreateOwnerContractRequest: ["eligibleFrom", "eligibleTo", "fileName", "fileUrl",
-    "generalTerms", "extraClauses"],
-  CreateWorkerContractRequest: ["eligibleFrom", "eligibleTo", "fileName", "fileUrl"],
+    "generalTerms", "extraClauses", "isPermanent"],
+  UpdateOwnerContractDraftRequest: ["eligibleFrom", "eligibleTo", "fileName", "fileUrl",
+    "generalTerms", "extraClauses", "isPermanent"],
+  CreateWorkerContractRequest: ["eligibleFrom", "eligibleTo", "fileName", "fileUrl",
+    "isPermanent", "probation", "notice"],
+  UpdateWorkerContractDraftRequest: ["eligibleFrom", "eligibleTo", "fileName", "fileUrl",
+    "isPermanent", "probation", "notice", "clearNotice"],
+  ContractPeriodRequest: ["length", "unit"],
+  WorkerNoticeRequest: ["employer", "employee", "note"],
   // F-02c reshaped these and this gate did not notice, because nothing property-
   // shaped was ever listed here. `category` is the field that replaced `type`;
   // `roomCount`/`areaSqm` are the new ones the table renders.
@@ -138,6 +193,18 @@ const EXPECTED_FIELDS = {
   ProfessionDto: ["id", "code", "nameDe", "nameEn", "description", "isActive", "color"],
   CreateProfessionDto: ["code", "nameDe", "nameEn", "description", "color"],
   UpdateProfessionDto: ["nameDe", "nameEn", "description", "isActive", "color"],
+  // worker-personal-details §3 (2026-11-25): the nationality list.
+  NationalityDto: ["id", "code", "nameDe", "nameEn", "isActive"],
+  CreateNationalityDto: ["code", "nameDe", "nameEn"],
+  UpdateNationalityDto: ["nameDe", "nameEn", "isActive"],
+  // worker-personal-details §4 + f-04a §6.2/§7: the Personal details card and its
+  // correction (PersonalDetailsCard, lib/workers/profile-edit.ts). ⚠ The SSN and
+  // IBAN are read there only — never add them to a table or export pin.
+  WorkerPersonalDetailsDto: ["dateOfBirth", "nationality", "socialSecurityNumber", "homeStreet",
+    "homePostalCode", "homeCity", "iban", "accountHolder", "maritalStatus", "childrenCount"],
+  WorkerNationalityDto: ["id", "nameDe", "nameEn"],
+  AdminUpdateWorkerProfileRequest: ["countryId", "cityId", "reason", "dateOfBirth",
+    "nationalityId", "socialSecurityNumber"],
   // 2026-11-19/20 (f-06-a §5.1, §9.5): `origin` decides whether `adminNote` is a
   // grant's reason (`adminNoteLabelKey`) — a rename would show a worker's stale
   // question as one. The bulk grant backs the profession dialog's worker list.
@@ -209,7 +276,9 @@ const EXPECTED_FIELDS = {
     // admin-assign and the tasks nested in a booking serve `null`.
     "complaint",
     // day-close-cancel-facts (§0k·1–2, 2026-10-06) — the timeline and alert read these instead of estimating.
-    "closedAt", "closedByAdminId", "closedByAdminName", "closureNote", "cancelledAt", "cancellationReason"],
+    "closedAt", "closedByAdminId", "closedByAdminName", "closureNote", "cancelledAt", "cancellationReason",
+    // worker-site-location (§0l, 2026-10-06) — Task Detail's site block (lib/tasks/detail/site-location.ts).
+    "siteLat", "siteLng", "propertyAddress"],
   AdminSetSupervisorRequest: ["workerId"],
   TaskSupervisorDto: ["taskId", "supervisorWorkerId"],
   // ⚠ Mandatory. A bodiless request is refused by model binding before the
@@ -226,6 +295,16 @@ const EXPECTED_FIELDS = {
   // `lib/audit/metadata.ts` (F-07 ·9a/·9b overrides, ·10 clone source).
   AuditLogEntryDto: ["id", "actorId", "actorType", "action", "targetEntity", "targetId",
     "metadata", "createdAt"],
+  // Task Detail's team photos (task-lifecycle.md §5e). ⚠ Not `TaskMediaDto`: on this
+  // list the absolute URL rides in `storageKey`; a rename would blank every tile.
+  TaskMediaListItemDto: ["id", "type", "storageKey", "originalFileName", "mimeType",
+    "uploadedAt"],
+  // Worker documents (onboarding-and-active-gate.md §5.3, 2026-12-08). The group and the
+  // server's names replace `type`, which reads `Other` for a residence permit; the back
+  // side is what an admin must see before approving an ID card.
+  WorkerDocumentDto: ["id", "type", "fileName", "fileUrl", "status", "rejectReason",
+    "reviewedAt", "createdAt", "docTypeId", "docTypeNameDe", "docTypeNameEn", "docTypeGroup",
+    "backFileName", "backFileUrl"],
 };
 for (const [name, fields] of Object.entries(EXPECTED_FIELDS)) {
   const live = S[name]?.properties;
@@ -254,6 +333,8 @@ for (const [name, dead] of Object.entries({
   WorkerRowDto: ["employeeType", "onTask"],
   // owner-location-model §4: the company lost its country/city pair to `registrationAddress`.
   OwnerCompanyDto: ["countryId", "cityId", "cityNameEn", "countryNameEn"],
+  // 2026-11-25: `age` left the admin worker detail; the date of birth is in `personalDetails`.
+  WorkerDetailDto: "age",
 })) {
   const live = S[name]?.properties ?? {};
   for (const d of [].concat(dead)) {
@@ -297,6 +378,26 @@ for (const [route, method] of [
   // never have surfaced them.
   ["/api/admin/workers/{id}/restore", "post"],
   ["/api/owners/{id}/restore", "post"],
+  // worker-personal-details §3 (2026-11-25) — the nationality list screen.
+  ["/api/nationalities", "get"],
+  ["/api/nationalities", "post"],
+  ["/api/nationalities/{id}", "put"],
+  // f-04a §7 — the worker correction (location + the three fixed personal details).
+  ["/api/admin/workers/{id}", "put"],
+  // f-04b §7 — the admin's availability writes (Worker Detail's Availability card).
+  ["/api/admin/workers/{workerId}/availability/base", "put"],
+  ["/api/admin/workers/{workerId}/availability/days/{dayOfWeek}", "put"],
+  ["/api/admin/workers/{workerId}/availability/days/{dayOfWeek}", "delete"],
+  ["/api/admin/workers/{workerId}/availability/exceptions/{date}", "put"],
+  ["/api/admin/workers/{workerId}/availability/exceptions/{date}", "delete"],
+  ["/api/admin/workers/{workerId}/availability/edit-access", "put"],
+  ["/api/admin/workers/{workerId}/availability/monthly-max", "put"],
+  // CHANGELOG 2026-12-08 — the worker document type list.
+  ["/api/worker-doc-types", "get"],
+  ["/api/worker-doc-types", "post"],
+  ["/api/worker-doc-types/{id}", "put"],
+  // task-lifecycle §5a — the leave screen's ?request= link (admins since 2026-10-13).
+  ["/api/worker-leave-requests/{id}", "get"],
 ]) {
   if (swagger.paths[route]?.[method]) ok(`route ${method.toUpperCase()} ${route}`);
   else bad(`route ${method.toUpperCase()} ${route} missing`);
@@ -365,6 +466,7 @@ const REQUIRED = {
     "contractAlreadyInactive", "contractNotFound", "gateOnboardingIncomplete",
     "gateContractExpired", "gateContractNotYetActive", "gateContractExpiringImminently",
     "taskDateBeyondContract", "workerContractEndsBeforeTask",
+    "contractTemplateOutdated", "invalidProbation", "invalidNoticePeriod", "noticeNoteTooLong",
     // `propertyDocsNotApproved` was asserted here until 2026-08-11. The backend
     // deleted that error code — and the whole property-document feature — on
     // 2026-08-07, so this check was demanding a message for a code that can
@@ -461,8 +563,10 @@ const F031_FIELDS = {
   OwnerIdentityDto: ["firstName", "lastName", "passportNumber", "passportExpiry"],
   WorkerIdentityDto: ["firstName", "lastName", "passportNumber", "passportExpiry", "licenseExpiry"],
   // owner-location-model §4 (2026-08-13): one plain-text address replaced the country/city pair.
+  // 2026-11-29: the address split into street + postalCode + city; typeDisplayName and
+  // vatNumber are new. The Docs facts rail reads all four (lib/onboarding/company.ts).
   OwnerCompanyDto: ["id", "name", "type", "licenseNumber", "licenseExpiry", "registrationDate",
-    "registrationAddress", "taxNumber"],
+    "registrationAddress", "taxNumber", "typeDisplayName", "vatNumber", "postalCode", "city"],
   KycProfileDto: ["identity", "company"],
   KycDocDto: ["status", "rejectReason", "reviewedAt", "reviewedByAdminId"],
   WorkerDetailDto: ["identity"],
@@ -474,12 +578,19 @@ for (const [name, fields] of Object.entries(F031_FIELDS)) {
   if (missing.length) bad(`${name} missing: ${missing.join(", ")}`);
   else ok(`F-03.1 ${name}`);
 }
-const COMPANY_TYPES_EXPECTED = ["Llc", "Gmbh", "IndividualEntrepreneur", "SoleTrader", "Other"];
-const liveCompanyTypes = S.CompanyType?.enum;
-if (liveCompanyTypes && COMPANY_TYPES_EXPECTED.every((v, i) => liveCompanyTypes[i] === v)) {
+// 2026-11-29: nine Austrian forms joined. Checked as a set, not by position: the panel
+// shows `typeDisplayName` and never indexes the enum, so only a member going missing
+// (or an unseen one arriving, which means the union in identity.types.ts is stale) counts.
+const COMPANY_TYPES_EXPECTED = ["Einzelunternehmen", "EingetragenesUnternehmen", "Gesbr", "Og",
+  "Kg", "Gmbh", "FlexCo", "Ag", "Genossenschaft", "StilleGesellschaft", "Other", "Llc",
+  "IndividualEntrepreneur", "SoleTrader"];
+const liveCompanyTypes = S.CompanyType?.enum ?? [];
+const ctMissing = COMPANY_TYPES_EXPECTED.filter((v) => !liveCompanyTypes.includes(v));
+const ctUnseen = liveCompanyTypes.filter((v) => !COMPANY_TYPES_EXPECTED.includes(v));
+if (liveCompanyTypes.length && !ctMissing.length && !ctUnseen.length) {
   ok("enum CompanyType");
 } else {
-  bad(`enum CompanyType: live=[${liveCompanyTypes}] expected=[${COMPANY_TYPES_EXPECTED}]`);
+  bad(`enum CompanyType: missing=[${ctMissing}] unseen=[${ctUnseen}]`);
 }
 for (const [route, method] of [
   ["/api/admin/kyc/{ownerProfileId}/docs/{docId}/approve", "post"],

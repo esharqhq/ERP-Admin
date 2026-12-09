@@ -1,9 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
+import { Fact } from "@/components/ui/fact";
 import { formatDay } from "@/lib/ui/relative-time";
 import type { AgencyApplicationDetailDto } from "@/lib/types/agency.types";
 
@@ -113,27 +113,3 @@ export function ApplicationFacts({
   );
 }
 
-function Fact({
-  label,
-  children,
-  mono,
-}: {
-  label: string;
-  children: ReactNode;
-  mono?: boolean;
-}) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-[11px] leading-none text-muted-foreground">{label}</dt>
-      <dd
-        className={
-          mono
-            ? "font-mono text-[12.5px] leading-snug"
-            : "text-[13px] leading-snug"
-        }
-      >
-        {children}
-      </dd>
-    </div>
-  );
-}

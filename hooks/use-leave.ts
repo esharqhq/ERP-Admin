@@ -10,6 +10,20 @@ export function useLeaveRequests(status?: string) {
   });
 }
 
+/**
+ * One request, read only when a `?request=` link names one the tab's list does not
+ * hold (`needsSingleRead`). Under the list's prefix, so a decision refreshes it too.
+ * No retry: a `404` is the answer, not a hiccup.
+ */
+export function useLeaveRequest(id: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ["leave-requests", "single", id],
+    queryFn: () => leaveService.get(id as string),
+    enabled: enabled && !!id,
+    retry: false,
+  });
+}
+
 function useInvalidateLeave() {
   const qc = useQueryClient();
   return () => {

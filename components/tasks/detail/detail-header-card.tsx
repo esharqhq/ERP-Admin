@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { DayRail } from "@/components/tasks/detail/day-rail";
 import { DAY_TONE_CLASS } from "@/components/tasks/detail/day-state-chip";
+import { SiteBlock } from "@/components/tasks/detail/site-block";
 import { Card } from "@/components/ui/card";
 import {
   datesFact,
@@ -13,6 +14,7 @@ import {
   type Place,
 } from "@/lib/tasks/detail/booking-facts";
 import { formatDateTime, formatDayLong, formatHm } from "@/lib/tasks/detail/day-time";
+import type { SiteFact } from "@/lib/tasks/detail/site-location";
 import { TOOLS_MESSAGE, kindKey, toolsAnswerKey } from "@/lib/tasks/order-facts";
 import type { TaskStateKey } from "@/lib/tasks/status-vocab";
 import type { TaskGroupDto, TaskItemDto } from "@/lib/types/task.types";
@@ -20,7 +22,7 @@ import { cn } from "@/lib/utils";
 
 const LEGEND: TaskStateKey[] = ["done", "checkedIn", "inReview", "rejected", "pending", "cancelled"];
 
-/** Kind, title, owner · place, progress, rail + legend (booking only), facts, notes. */
+/** Kind, title, owner · place, progress, rail + legend (booking only), facts, site, notes. */
 export function DetailHeaderCard({
   group,
   days,
@@ -29,6 +31,8 @@ export function DetailHeaderCard({
   single,
   ownerName,
   place,
+  site,
+  walkIn,
   locale,
 }: {
   group: TaskGroupDto;
@@ -38,6 +42,9 @@ export function DetailHeaderCard({
   single: boolean;
   ownerName: string | null;
   place: Place;
+  /** The booking's one site (`bookingSite`), or `null` when its days disagree and each day shows its own. */
+  site: SiteFact | null;
+  walkIn: boolean | null;
   locale: string;
 }) {
   const t = useTranslations("tasks.detail");
@@ -163,6 +170,8 @@ export function DetailHeaderCard({
           </div>
         ))}
       </dl>
+
+      {site ? <SiteBlock site={site} walkIn={walkIn} /> : null}
 
       {instructions || addOn ? (
         <div className={cn("grid gap-3", instructions && addOn && "md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>

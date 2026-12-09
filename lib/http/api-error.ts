@@ -20,6 +20,18 @@ export function getApiErrorCode(err: unknown): string | null {
 }
 
 /**
+ * The `detail` beside an `{error}` code — the envelope's free-text half, which
+ * some codes use to say which field they are about (`field_too_long`:
+ * `"city must be at most 100 characters."`). Null when the body carries no
+ * `error` code, so a problem-details `detail` is never read as one.
+ */
+export function getApiErrorDetail(err: unknown): string | null {
+  if (getApiErrorCode(err) === null) return null;
+  const data = (err as AxiosError).response?.data as { detail?: unknown } | undefined;
+  return typeof data?.detail === "string" ? data.detail : null;
+}
+
+/**
  * Not every 400 uses this project's `{error}` envelope. `[Required]` failures and
  * enum-name deserialization failures are refused by ASP.NET **before** the action
  * runs, so they arrive as problem-details with no `error` field at all — a blank

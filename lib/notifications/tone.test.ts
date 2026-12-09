@@ -14,6 +14,11 @@ describe("notificationTone", () => {
     expect(notificationTone("TaskUnderstaffed")).toBe("warning");
   });
 
+  it("marks a contract withdrawn at its signature deadline a warning (88)", () => {
+    // The contract is a draft again and nobody will resend it unless an admin does.
+    expect(notificationTone("UnsignedContractWithdrawn")).toBe("warning");
+  });
+
   it("leaves every other kind plain", () => {
     expect(notificationTone("TaskComplaintRaised")).toBeNull();
     expect(notificationTone("KycSubmitted")).toBeNull();

@@ -16,6 +16,7 @@ import {
 import { useSettings, useUpsertSetting } from "@/hooks/use-settings";
 import type { SystemSettingDto, UpsertSettingRequest } from "@/lib/services/setting.service";
 import { holdKey, type HeldKey } from "@/lib/http/idempotency";
+import { settingError, type SettingError } from "@/lib/settings/setting-errors";
 import { useRouter } from "@/i18n/navigation";
 import { useCurrentPermissions } from "@/hooks/use-current-permissions";
 import {
@@ -108,6 +109,31 @@ export default function SettingsPage() {
   // `isPending`/error are page-wide. A failed toggle must not paint every row
   // as failed — track the one key that actually failed, in local state.
   const [failedKey, setFailedKey] = useState<string | null>(null);
+  /**
+   * Why the inline edit was refused, held with the key it belongs to for the same
+   * reason — and apart from the add dialog's, so neither shows in the other.
+   * `invalid_setting_value` has a rule per key (the signature reminder and
+   * withdrawal days, 2026-12-07), so the sentence says what the key takes.
+   */
+  const [editError, setEditError] = useState<{ key: string; error: SettingError } | null>(null);
+  const [addError, setAddError] = useState<SettingError | null>(null);
+
+  function errorText(error: SettingError): string {
+    switch (error.kind) {
+      case "remindDays":
+      case "withdrawDays":
+      case "booleanOnly":
+      case "emptyValue":
+      case "forbidden":
+        return t(`errors.${error.kind}`);
+      case "invalidValue":
+        return error.detail
+          ? t("errors.invalidValueDetail", { detail: error.detail })
+          : t("errors.invalidValue");
+      default:
+        return t("saveFailed");
+    }
+  }
 
   /**
    * `PUT /api/system/settings` is `[Idempotent]`. Every save on this page — an
@@ -120,7 +146,7 @@ export default function SettingsPage() {
 
   function save(
     body: UpsertSettingRequest,
-    callbacks: { onSuccess?: () => void; onError?: () => void } = {},
+    callbacks: { onSuccess?: () => void; onError?: (err: unknown) => void } = {},
   ) {
     upsert(
       { body, idempotencyKey: holdKey(upsertKey, JSON.stringify(body)) },
@@ -129,7 +155,7 @@ export default function SettingsPage() {
           upsertKey.current = null;
           callbacks.onSuccess?.();
         },
-        onError: callbacks.onError,
+        onError: (err) => callbacks.onError?.(err),
       },
     );
   }
@@ -165,24 +191,38 @@ export default function SettingsPage() {
   }
 
   function startEdit(key: string, value: string) {
+    setEditError(null);
+    setEditing({ key, value });
+  }
+
+  /** A changed value is a new attempt: the last refusal no longer describes it. */
+  function changeEdit(key: string, value: string) {
+    setEditError(null);
     setEditing({ key, value });
   }
 
   // A dismissed form is a dropped intent, so its held key goes with it.
   function cancelEdit() {
     upsertKey.current = null;
+    setEditError(null);
     setEditing(null);
   }
 
   function closeAdd() {
     upsertKey.current = null;
+    setAddError(null);
     setShowAdd(false);
   }
 
   function saveEdit() {
     if (!editing) return;
-    save({ key: editing.key, value: editing.value }, {
-      onSuccess: () => setEditing(null),
+    const { key } = editing;
+    save({ key, value: editing.value }, {
+      onSuccess: () => {
+        setEditError(null);
+        setEditing(null);
+      },
+      onError: (err) => setEditError({ key, error: settingError(err, key) }),
     });
   }
 
@@ -197,15 +237,23 @@ export default function SettingsPage() {
   }
 
   function saveNew() {
+    const { key } = newSetting;
     save(
-      { key: newSetting.key, value: newSetting.value, description: newSetting.description || undefined },
+      { key, value: newSetting.value, description: newSetting.description || undefined },
       {
         onSuccess: () => {
+          setAddError(null);
           setShowAdd(false);
           setNewSetting({ key: "", value: "", description: "" });
         },
+        onError: (err) => setAddError(settingError(err, key)),
       },
     );
+  }
+
+  function changeNew(patch: Partial<NewSetting>) {
+    setAddError(null);
+    setNewSetting((p) => ({ ...p, ...patch }));
   }
 
   function formatDate(iso: string | null) {
@@ -337,12 +385,18 @@ export default function SettingsPage() {
                               <Textarea
                                 className="min-h-64 font-mono text-xs leading-relaxed"
                                 value={editing.value}
-                                onChange={(e) => setEditing({ key: s.key, value: e.target.value })}
+                                onChange={(e) => changeEdit(s.key, e.target.value)}
                                 autoFocus
+                                aria-invalid={editError?.key === s.key || undefined}
                                 onKeyDown={(e) => {
                                   if (e.key === "Escape") cancelEdit();
                                 }}
                               />
+                              {editError?.key === s.key ? (
+                                <p role="alert" className="text-xs text-destructive">
+                                  {errorText(editError.error)}
+                                </p>
+                              ) : null}
                               <div className="flex items-center justify-end gap-1.5">
                                 <Button
                                   size="sm"
@@ -364,36 +418,44 @@ export default function SettingsPage() {
                               </div>
                             </div>
                           ) : isEditing ? (
-                            <div className="flex shrink-0 items-center gap-1.5">
-                              <Input
-                                className="h-9 w-full text-sm sm:w-40"
-                                value={editing.value}
-                                onChange={(e) => setEditing({ key: s.key, value: e.target.value })}
-                                autoFocus
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter") saveEdit();
-                                  if (e.key === "Escape") cancelEdit();
-                                }}
-                              />
-                              <Button
-                                size="icon"
-                                className="size-9 shrink-0"
-                                onClick={saveEdit}
-                                disabled={isPending}
-                                aria-label={t("save")}
-                              >
-                                {isPending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
-                              </Button>
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                className="size-9 shrink-0"
-                                onClick={cancelEdit}
-                                disabled={isPending}
-                                aria-label={t("cancel")}
-                              >
-                                <X className="size-4" />
-                              </Button>
+                            <div className="flex shrink-0 flex-col items-end gap-1">
+                              <div className="flex items-center gap-1.5">
+                                <Input
+                                  className="h-9 w-full text-sm sm:w-40"
+                                  value={editing.value}
+                                  onChange={(e) => changeEdit(s.key, e.target.value)}
+                                  aria-invalid={editError?.key === s.key || undefined}
+                                  autoFocus
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") saveEdit();
+                                    if (e.key === "Escape") cancelEdit();
+                                  }}
+                                />
+                                <Button
+                                  size="icon"
+                                  className="size-9 shrink-0"
+                                  onClick={saveEdit}
+                                  disabled={isPending}
+                                  aria-label={t("save")}
+                                >
+                                  {isPending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="size-9 shrink-0"
+                                  onClick={cancelEdit}
+                                  disabled={isPending}
+                                  aria-label={t("cancel")}
+                                >
+                                  <X className="size-4" />
+                                </Button>
+                              </div>
+                              {editError?.key === s.key ? (
+                                <p role="alert" className="max-w-xs text-right text-xs text-destructive">
+                                  {errorText(editError.error)}
+                                </p>
+                              ) : null}
                             </div>
                           ) : (
                             <div className="flex min-w-0 items-center gap-2">
@@ -439,7 +501,7 @@ export default function SettingsPage() {
                 id="new-key"
                 placeholder={t("dialog.keyPlaceholder")}
                 value={newSetting.key}
-                onChange={(e) => setNewSetting((p) => ({ ...p, key: e.target.value }))}
+                onChange={(e) => changeNew({ key: e.target.value })}
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -451,7 +513,8 @@ export default function SettingsPage() {
                 className="min-h-24"
                 placeholder={t("dialog.valuePlaceholder")}
                 value={newSetting.value}
-                onChange={(e) => setNewSetting((p) => ({ ...p, value: e.target.value }))}
+                onChange={(e) => changeNew({ value: e.target.value })}
+                aria-invalid={addError ? true : undefined}
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -460,9 +523,14 @@ export default function SettingsPage() {
                 id="new-desc"
                 placeholder={t("dialog.descriptionPlaceholder")}
                 value={newSetting.description}
-                onChange={(e) => setNewSetting((p) => ({ ...p, description: e.target.value }))}
+                onChange={(e) => changeNew({ description: e.target.value })}
               />
             </div>
+            {addError ? (
+              <p role="alert" className="text-xs text-destructive">
+                {errorText(addError)}
+              </p>
+            ) : null}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={closeAdd} disabled={isPending}>

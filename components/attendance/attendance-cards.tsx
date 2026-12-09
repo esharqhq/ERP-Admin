@@ -1,12 +1,16 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, UserX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { AttendanceBadge, KIND_RAIL } from "@/components/attendance/attendance-badge";
 import { CheckinDoorLabel } from "@/components/attendance/checkin-door-label";
 import { initials } from "@/lib/ui/initials";
 import { hhmm, metres } from "@/lib/attendance/format";
-import { refusalReasonKey, type AttendanceRow } from "@/lib/attendance/status";
+import {
+  isLocationRefusal,
+  refusalReasonKey,
+  type AttendanceRow,
+} from "@/lib/attendance/status";
 import { bySeverity } from "@/hooks/use-attendance-table";
 import { rowKey } from "@/components/attendance/attendance-table-row";
 import { cn } from "@/lib/utils";
@@ -63,8 +67,14 @@ function Card({
   const reason = refusalReasonKey(row.lastRefusalReason);
   const distance = metres(row.lastRefusalDistanceMeters);
 
+  // RemovedFromDay is not a location problem: neutral, and its reason is always
+  // named, since a bare distance would read as "stood in the wrong place".
+  const locationRefusal = isLocationRefusal(row.lastRefusalReason);
+  const RefusalIcon = locationRefusal ? AlertTriangle : UserX;
+
   const refusalParts = [tRefusal("count", { count: row.refusedCheckinCount })];
-  if (distance != null) refusalParts.push(tRefusal("distance", { meters: distance }));
+  if (!locationRefusal) refusalParts.push(tRefusal("reason.removedFromDay"));
+  else if (distance != null) refusalParts.push(tRefusal("distance", { meters: distance }));
   else if (reason) refusalParts.push(tRefusal(`reason.${reason}`));
 
   return (
@@ -117,8 +127,13 @@ function Card({
         <CheckinDoorLabel door={row.checkinDoor} className="text-[11px]" />
 
         {row.refused && (
-          <span className="flex items-center gap-1 text-[11px] font-medium text-status-cancelled-deep">
-            <AlertTriangle className="size-2.5 flex-none" />
+          <span
+            className={cn(
+              "flex items-center gap-1 text-[11px] font-medium",
+              locationRefusal ? "text-status-cancelled-deep" : "text-ink-soft",
+            )}
+          >
+            <RefusalIcon className="size-2.5 flex-none" />
             {refusalParts.join(" · ")}
           </span>
         )}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AxiosError } from "axios";
 import {
   getApiErrorCode,
+  getApiErrorDetail,
   getValidationMessage,
   looksLikeLeakedMessage,
 } from "@/lib/http/api-error";
@@ -25,6 +26,21 @@ describe("getApiErrorCode", () => {
         axiosErr(400, { title: "One or more validation errors occurred.", status: 400, errors: {} }),
       ),
     ).toBeNull();
+  });
+});
+
+describe("getApiErrorDetail", () => {
+  it("reads the detail beside a code", () => {
+    expect(
+      getApiErrorDetail(
+        axiosErr(400, { error: "field_too_long", detail: "city must be at most 100 characters." }),
+      ),
+    ).toBe("city must be at most 100 characters.");
+  });
+
+  it("ignores a problem-details detail, which has no code beside it", () => {
+    expect(getApiErrorDetail(axiosErr(400, { title: "x", detail: "y", errors: {} }))).toBeNull();
+    expect(getApiErrorDetail(axiosErr(400, { error: "invalid_postal_code" }))).toBeNull();
   });
 });
 

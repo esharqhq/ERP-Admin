@@ -7,6 +7,7 @@ import type {
   ContractType,
   CreateOwnerContractRequest,
   CreateWorkerContractRequest,
+  UpdateWorkerContractDraftRequest,
 } from "@/lib/types/contract.types";
 
 export const contractService = {
@@ -91,7 +92,7 @@ export const contractService = {
     return data;
   },
 
-  // ── Worker (identical lifecycle, 4-field body) ─────────────────────────────
+  // ── Worker (identical lifecycle; no clause text, plus probation and notice) ─────────────────────────────
   listWorker: async (): Promise<AdminWorkerContractDto[]> => {
     const { data } = await apiClient.get<AdminWorkerContractDto[]>(
       "/api/contracts/admin/worker",
@@ -117,9 +118,10 @@ export const contractService = {
     return data;
   },
 
+  /** Probation/notice left out are KEPT here; `clearNotice` clears the notice. */
   updateWorkerDraft: async (
     contractId: string,
-    body: CreateWorkerContractRequest,
+    body: UpdateWorkerContractDraftRequest,
   ): Promise<AdminWorkerContractDto> => {
     const { data } = await apiClient.put<AdminWorkerContractDto>(
       `/api/contracts/admin/worker/${contractId}`,

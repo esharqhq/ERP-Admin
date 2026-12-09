@@ -8,7 +8,7 @@ import {
   describeApiError,
   isPermissionDenied,
   SETTINGS_DEEP_LINK,
-  SETTINGS_LINK_TARGET,
+  settingsLinkTarget,
 } from "@/lib/onboarding/errors";
 import { cn } from "@/lib/utils";
 
@@ -27,9 +27,12 @@ import { cn } from "@/lib/utils";
  */
 export function ErrorNotice({
   error,
+  side,
   className,
 }: {
   error: unknown;
+  /** Whose contract the call was for, so a template error links the right template. */
+  side?: "owner" | "worker";
   className?: string;
 }) {
   const t = useTranslations("onboarding");
@@ -48,7 +51,7 @@ export function ErrorNotice({
   const detail = isPermissionDenied(error) ? undefined : described?.detail;
 
   const settingKey = described?.code
-    ? SETTINGS_LINK_TARGET[described.code]
+    ? settingsLinkTarget(described.code, side)
     : undefined;
   const showLink = described?.reaction === "settings-link" && !!settingKey;
 

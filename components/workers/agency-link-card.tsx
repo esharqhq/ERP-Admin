@@ -5,7 +5,6 @@ import { Building2, CircleSlash, MessageSquareWarning } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CardState } from "@/components/detail/card-state";
 import { cn } from "@/lib/utils";
 import { formatDay } from "@/lib/ui/relative-time";
@@ -106,7 +105,7 @@ function Note({
  * the guide forbids outright, and this is the only surface the objection
  * reaches. The links queue offers *"Open the worker"* and lands here.
  */
-export function AgencyLinkCard({
+export function AgencyLinkPanel({
   link,
   actions,
 }: {
@@ -132,20 +131,20 @@ export function AgencyLinkCard({
   const locale = useLocale();
   const turn = agencyLinkTurn(link);
 
+  // The title rides the tab (`WorkerRecordsCard`); the status chip stays here.
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle className="text-base">{t("title")}</CardTitle>
-        {link ? (
+    <div className="flex flex-col gap-3">
+      {link ? (
+        <div className="flex justify-end">
           <Badge tone={toneFor(link.status)} className="shrink-0">
             {t.has(`status.${link.status}`)
               ? t(`status.${link.status}`)
               : link.status}
           </Badge>
-        ) : null}
-      </CardHeader>
+        </div>
+      ) : null}
 
-      <CardContent>
+      <div>
         {!link ? (
           <div className="flex flex-col">
             <CardState
@@ -245,7 +244,7 @@ export function AgencyLinkCard({
             ) : null}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import type { AccountStatusFilter, OnboardingStatus } from "@/lib/types/onboarding.types";
 import type { PagedQuery } from "@/lib/types/paged.types";
+import type { CompanyType, OwnerCompanyDto } from "@/lib/types/identity.types";
 
 /**
  * Owner-account directory (distinct from the KYC verification queue).
@@ -161,6 +162,38 @@ export interface AdminUpdateOwnerProfileRequest {
   lastName?: string;
   profilePictureUrl?: string;
   reason: string;
+  /**
+   * The company block correction (`f-02b-7-admin-owner-edit.md` §4.1, 2026-11-29).
+   * Accepted only past review, like the names; refused for a private person
+   * (`404 company_not_found`) and while a contract waits for the owner's signature
+   * (`409 contract_out_for_signature`). `null`, `{}` or all blank asks nothing.
+   */
+  company?: AdminCorrectOwnerCompanyRequest;
+}
+
+/**
+ * `AdminCorrectOwnerCompanyRequest`. Every field optional; **blank or absent leaves
+ * a field unchanged, never clears it**. Dates are date-times; `type` is the
+ * `CompanyType` member **name** (an unknown name fails model binding as
+ * problem-details, a number outside 1–14 is `400 invalid_company_type`). Built by
+ * `buildCompanyCorrection` (`lib/owners/company-edit.ts`).
+ */
+export interface AdminCorrectOwnerCompanyRequest {
+  name?: string;
+  type?: CompanyType;
+  licenseNumber?: string;
+  licenseExpiry?: string;
+  registrationDate?: string;
+  /** The street and number only; `postalCode` and `city` are their own fields. */
+  registrationAddress?: string;
+  /** 4 or 5 digits (`400 invalid_postal_code`). */
+  postalCode?: string;
+  /** Free text, at most 100 characters — not an FND-1 city id. */
+  city?: string;
+  /** At most 50 characters. */
+  taxNumber?: string;
+  /** At most 50 characters. */
+  vatNumber?: string;
 }
 
 /**
@@ -183,4 +216,9 @@ export interface AdminOwnerProfileDto {
   /** Serialized by name (`"Kyc"` … `"Active"`), never as a number. */
   onboardingStatus: string | null;
   updatedAt: string | null;
+  /**
+   * The company as stored after the edit, whether or not the request corrected it;
+   * `null` for a private person and for a sub-account (§5).
+   */
+  company?: OwnerCompanyDto | null;
 }

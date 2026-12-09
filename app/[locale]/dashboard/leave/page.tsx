@@ -6,8 +6,9 @@ import { useTranslations } from "next-intl";
 import { CalendarOff } from "lucide-react";
 import { LeaveQueueList } from "@/components/leave/leave-queue-list";
 import { LeaveDecisionPane } from "@/components/leave/leave-decision-pane";
-import { useLeaveRequests } from "@/hooks/use-leave";
+import { useLeaveRequest, useLeaveRequests } from "@/hooks/use-leave";
 import { orderQueue } from "@/lib/leave/queue-order";
+import { needsSingleRead, resolveLeaveSelection } from "@/lib/leave/selection";
 import {
   LEAVE_STATUS_FILTERS,
   type LeaveStatusFilter,
@@ -47,10 +48,19 @@ export default function LeavePage() {
   // null sort key means, and why a past date sorts to the very top.
   const rows = useMemo(() => orderQueue(requests), [requests]);
 
-  const selected = useMemo(
-    () => rows.find((r) => r.id === selectedId) ?? null,
-    [rows, selectedId],
-  );
+  // A ?request= this tab's list does not hold — a shared link, a bookmark, a
+  // request someone decided since — is read on its own (`resolveLeaveSelection`).
+  const listSettled = !isLoading;
+  const singleNeeded = needsSingleRead(selectedId, rows, listSettled);
+  const single = useLeaveRequest(selectedId, singleNeeded);
+  const selection = resolveLeaveSelection({
+    selectedId,
+    status,
+    rows,
+    listSettled,
+    single: !singleNeeded ? undefined : single.isError ? null : single.data,
+  });
+  const selected = selection.kind === "show" ? selection.request : null;
 
   const select = useCallback(
     (requestId: string) => {
@@ -80,14 +90,19 @@ export default function LeavePage() {
     [router, pathname, searchParams],
   );
 
-  // A ?request= that this tab's payload does not contain — a shared link, a
-  // bookmark, a request someone else decided. The pane already falls back to the
-  // empty state; drop the param too, so the URL stops carrying a dead id.
-  const staleSelection =
-    !!selectedId && !selected && !isLoading && !isError;
+  // The request is in another state's tab: move there, keeping the id. A dead id
+  // (the single read failed) is dropped, so the URL stops carrying it.
+  const switchTo = selection.kind === "switch" ? selection.status : null;
+  const drop = selection.kind === "drop";
   useEffect(() => {
-    if (staleSelection) clearSelection();
-  }, [staleSelection, clearSelection]);
+    if (switchTo) {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("status", switchTo);
+      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    } else if (drop) {
+      clearSelection();
+    }
+  }, [switchTo, drop, searchParams, router, pathname, clearSelection]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">

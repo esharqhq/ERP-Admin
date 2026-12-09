@@ -7,6 +7,7 @@ import type {
   WorkerApprovalDto,
   WorkerRatingDto,
   RejectWorkerRequest,
+  AdminUpdateWorkerProfileRequest,
 } from "@/lib/types/worker.types";
 
 export const workerService = {
@@ -50,6 +51,20 @@ export const workerService = {
 
   getWorkerById: async (id: string): Promise<WorkerDetailDto> => {
     const { data } = await apiClient.get<WorkerDetailDto>(`/api/admin/workers/${id}`);
+    return data;
+  },
+
+  /**
+   * `worker:profile:update_any` — **SUPER_ADMIN only** (`f-04a-worker-location.md` §7).
+   * Corrects the location and the three fixed personal details. Answers the full
+   * `WorkerDetailDto`, re-read after the save, so no follow-up GET is needed. Sends
+   * the worker no notification. Build the body with `buildWorkerProfileEdit`.
+   */
+  updateWorkerProfile: async (
+    id: string,
+    body: AdminUpdateWorkerProfileRequest,
+  ): Promise<WorkerDetailDto> => {
+    const { data } = await apiClient.put<WorkerDetailDto>(`/api/admin/workers/${id}`, body);
     return data;
   },
 

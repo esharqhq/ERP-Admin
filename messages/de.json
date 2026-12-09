@@ -135,8 +135,8 @@
       "contractAlreadySent": "Ein Vertrag wartet bereits auf Unterschrift. Ziehen Sie ihn zurück, bevor Sie einen neuen senden.",
       "contractTemplateNotApproved": "Die Vertragsvorlage ist noch nicht freigegeben — bis dahin kann kein Vertrag gesendet werden.",
       "contractTemplateMissing": "Die Einstellung für die Vertragsvorlage fehlt.",
-      "invalidContractPeriod": "Prüfen Sie den Vertragszeitraum: Das Enddatum muss nach dem Startdatum und in der Zukunft liegen.",
-      "contractPeriodOverlaps": "Dieser Zeitraum beginnt, bevor der laufende Vertrag endet.",
+      "invalidContractPeriod": "Prüfen Sie den Vertragszeitraum: Geben Sie ein Enddatum an oder wählen Sie unbefristet; ein Enddatum muss nach dem Beginn und in der Zukunft liegen.",
+      "contractPeriodOverlaps": "Dieser Beginn kollidiert mit dem laufenden Vertrag. Nach einer Befristung beginnt der neue Vertrag, wenn sie endet; nach einem unbefristeten Vertrag später als dessen Beginn und nicht in der Vergangenheit.",
       "contractPeriodGap": "Dieser Zeitraum beginnt mehr als einen Tag nach Ende des laufenden Vertrags.",
       "noActiveContractToRenew": "Es gibt keinen aktiven Vertrag zur Verlängerung.",
       "invalidContractTransition": "Dieser Vertrag kann in seinem aktuellen Status nicht mehr geändert werden.",
@@ -183,7 +183,11 @@
       "deadlineNotAfterStart": "Die Frist muss nach der Startzeit liegen.",
       "walkinCityRequired": "Ein Laufkundschaft-Auftrag braucht eine Stadt. Bitte über die Walk-in-Seite erfassen.",
       "groupCityNotAllowed": "Nur ein Laufkundschaft-Auftrag hat eine eigene Stadt — hier gilt die Stadt der Immobilie.",
-      "cityInactive": "Diese Stadt wurde deaktiviert. Bitte eine andere wählen."
+      "cityInactive": "Diese Stadt wurde deaktiviert. Bitte eine andere wählen.",
+      "contractTemplateOutdated": "Der Vertragsvorlage fehlt ein Feld, das dieser Vertrag braucht — Laufzeit, Probezeit oder Kündigungsfristen. Passen Sie die Vorlage in den Einstellungen an und senden Sie erneut.",
+      "invalidProbation": "Die Probezeit wurde abgelehnt: Sie muss 1 bis 52 Wochen oder 1 bis 12 Monate betragen.",
+      "invalidNoticePeriod": "Die Kündigungsfristen wurden abgelehnt: Beide Seiten angeben, jeweils 1 bis 52 Wochen oder 1 bis 12 Monate.",
+      "noticeNoteTooLong": "Die Anmerkung zur Kündigung ist länger als 500 Zeichen."
     }
   },
   "docsWorkspace": {
@@ -205,7 +209,7 @@
       "licenseExpiry": "Lizenz gültig bis",
       "expired": "Abgelaufen",
       "expiresInDays": "{days} Tage übrig",
-      "readOnlyNote": "Pass- und Firmenangaben kann nur der Kontoinhaber ändern — lehnen Sie zur Korrektur die Einreichung mit einer Begründung ab, damit sie korrigiert und neu eingereicht werden kann. Ein falsch geschriebener Name ist die Ausnahme: Dafür ist keine Ablehnung nötig, er kann korrigiert werden, solange der Kontoinhaber selbst nicht bearbeiten kann.",
+      "readOnlyNote": "Passdaten kann nur der Kontoinhaber ändern — um sie zu korrigieren, lehnen Sie die Einreichung mit Begründung ab, damit er sie bearbeiten und erneut einreichen kann. Ausnahme sind der rechtliche Name und die Firma, sobald er sie nicht mehr bearbeiten kann: Ein Admin korrigiert sie auf der Eigentümerseite, mit Begründung.",
       "incomplete": "Identität unvollständig. Alle vier Passfelder müssen ausgefüllt sein, damit zur Prüfung eingereicht werden kann — das Genehmigen von Dateien hebt das nicht auf."
     },
     "company": {
@@ -256,9 +260,14 @@
       "saveDraft": "Entwurf speichern",
       "send": "Zur Unterschrift senden",
       "blocked": {
-        "periodMissing": "Legen Sie zuerst den Deckungszeitraum fest — beide Daten — dann können Sie den Entwurf speichern.",
+        "periodMissing": "Legen Sie zuerst die Daten fest — den Beginn und bei befristeter Laufzeit das Ende — dann können Sie den Entwurf speichern.",
         "periodBackwards": "Die Deckung kann nicht enden, bevor sie beginnt. Prüfen Sie die beiden Daten.",
-        "needsDraft": "Speichern Sie zuerst den Entwurf, dann kann er zur Unterschrift gesendet werden."
+        "needsDraft": "Speichern Sie zuerst den Entwurf, dann kann er zur Unterschrift gesendet werden.",
+        "termMissing": "Wählen Sie zuerst die Laufzeit — befristet oder unbefristet.",
+        "probationInvalid": "Die Probezeit beträgt 1 bis 52 Wochen oder 1 bis 12 Monate, oder bleibt leer für keine.",
+        "noticeIncomplete": "Geben Sie beide Kündigungsfristen an — Arbeitgeber und Arbeitnehmer — oder lassen Sie alle Felder zur Kündigung leer.",
+        "noticeInvalid": "Eine Kündigungsfrist beträgt 1 bis 52 Wochen oder 1 bis 12 Monate.",
+        "noteTooLong": "Die Anmerkung zur Kündigung ist länger als 500 Zeichen."
       },
       "sendNote": "Beim Senden wird der Vertrag erzeugt und zur Unterschrift angefragt. Solange er nicht unterschrieben ist, können Sie ihn zurückziehen.",
       "lockedNote": "Genehmigen Sie zuerst die Dokumente — ein Vertrag kann nur für ein genehmigtes Konto erstellt werden.",
@@ -289,7 +298,33 @@
       "terminateConfirm": "Ja, beenden",
       "cancelUpcoming": "Geplante Deckung stornieren",
       "cancelUpcomingTitle": "Diese geplante Deckung stornieren?",
-      "cancelUpcomingBody": "Dieser Vertrag sollte am {date} beginnen und wird nicht wirksam. Er bleibt erhalten und wird als vorzeitig beendet markiert — nicht gelöscht — und der Vorgang wird im Audit-Log erfasst. Der aktuelle Zugriff der Person bleibt unverändert."
+      "cancelUpcomingBody": "Dieser Vertrag sollte am {date} beginnen und wird nicht wirksam. Er bleibt erhalten und wird als vorzeitig beendet markiert — nicht gelöscht — und der Vorgang wird im Audit-Log erfasst. Der aktuelle Zugriff der Person bleibt unverändert.",
+      "term": "Laufzeit",
+      "termFixed": "Befristet",
+      "termPermanent": "Unbefristet",
+      "noEnd": "Kein Enddatum",
+      "probation": "Probezeit",
+      "probationHint": "Leer oder 0 bedeutet keine Probezeit. Der erste Vertrag einer Arbeitskraft beginnt mit einem Monat — derselbe Standard, den der Server setzen würde.",
+      "probationUntil": "bis {date}",
+      "probationNone": "Keine Probezeit",
+      "notice": "Kündigungsfristen",
+      "noticeEmployer": "Kündigungsfrist Arbeitgeber",
+      "noticeEmployee": "Kündigungsfrist Arbeitnehmer",
+      "noticeNote": "Anmerkung zur Kündigung",
+      "noticeHint": "Beide Fristen angeben — oder beide Fristen und die Anmerkung leer lassen.",
+      "noticeLine": "Arbeitgeber {employer} · Arbeitnehmer {employee}",
+      "noticeNone": "Keine Kündigungsfristen",
+      "unitLabel": "Einheit",
+      "unit": {
+        "Weeks": "Wochen",
+        "Months": "Monate"
+      },
+      "period": {
+        "Weeks": "{count, plural, one {# Woche} other {# Wochen}}",
+        "Months": "{count, plural, one {# Monat} other {# Monate}}"
+      },
+      "terminateBodyPermanent": "Dieser Vertrag hat kein Enddatum; die Deckung endet jetzt. Der Vertrag bleibt erhalten und wird als vorzeitig beendet markiert — er wird nicht gelöscht, und der Vorgang wird im Audit-Log erfasst. Die betroffene Person verliert den Zugriff auf alles, was aktive Deckung erfordert.",
+      "renewNotePermanent": "Beim Verlängern wird ein neuer Vertrag erstellt, der an dem von Ihnen gewählten Datum beginnt — nach dem Beginn dieses Vertrags und nicht in der Vergangenheit. Dieser Vertrag endet dann."
     },
     "backToOwnerDocs": "Zurück zu Eigentümerdokumenten",
     "ownerListTitle": "Eigentümerdokumente",
@@ -322,11 +357,15 @@
       "requiredIncomplete": "Pflichtunterlagen unvollständig",
       "requiredBodyCompany": "Ein Identitätsnachweis plus ein Handelsregisterauszug. Ein Gewerbeschein ersetzt den Auszug nicht.",
       "requiredBodyPerson": "Ein Identitätsnachweis. Dieser Eigentümer ist eine natürliche Person, daher wird keine Unternehmensdatei verlangt.",
+      "requiredBodyWorker": "Ein Ausweisdokument: Personalausweis, Reisepass oder Aufenthaltstitel. Keine andere Art ist als Pflicht markiert.",
       "uploadedOn": "hochgeladen {date}",
       "openOriginal": "Original öffnen",
       "zoomIn": "Vergrößern",
       "zoomOut": "Verkleinern",
       "rotate": "Drehen",
+      "sideSwitch": "Seite des Dokuments",
+      "sideFront": "Vorderseite",
+      "sideBack": "Rückseite",
       "viewerNoneTitle": "Noch nichts zu prüfen",
       "viewerNoneBody": "Dieser Eigentümer hat keine Dokumente hochgeladen — es gibt nichts zu prüfen und nichts zu entscheiden.",
       "viewerUnsupportedTitle": "Hier nicht darstellbar",
@@ -374,6 +413,7 @@
       "checkAgainst": "Abgleichen mit",
       "readOnly": "nur lesen",
       "readOnlyNote": "Nur der Kontoinhaber kann diese Angaben ändern — eine falsche Passnummer korrigieren Sie, indem Sie mit Begründung ablehnen.",
+      "readOnlyNoteOwner": "Der Eigentümer ändert diese bis zur Prüfung selbst. Danach korrigieren Sie den rechtlichen Namen oder die Firma auf der Eigentümerseite, mit Begründung. Eine falsche Passnummer erfordert weiterhin eine Ablehnung.",
       "legalName": "Vollständiger Name",
       "legalForm": "Rechtsform",
       "naturalPerson": "Natürliche Person",
@@ -382,7 +422,8 @@
       "licenceNo": "Registernummer",
       "licenceExpires": "Register gültig bis",
       "taxNumber": "Steuernummer",
-      "registeredIn": "Registriert in",
+      "vatNumber": "UID-Nummer",
+      "registeredIn": "Firmenanschrift",
       "daysLeft": "noch {days} Tage",
       "expired": "Abgelaufen",
       "historyTitle": "Prüfverlauf",
@@ -401,7 +442,9 @@
       "stillOpenableTitle": "Weiterhin einsehbar",
       "stillOpenableBody": "Dateien bleiben nach der Genehmigung lesbar. Eine erneute Entscheidung ändert nichts am Konto und nichts am Vertrag.",
       "contractLockedTitle": "Vertrag — Schritt 2",
-      "contractLockedHint": "Öffnet sich in dieser Spalte, sobald die Einreichung genehmigt ist."
+      "contractLockedHint": "Öffnet sich in dieser Spalte, sobald die Einreichung genehmigt ist.",
+      "requiredBodyWorkerTypes": "Ein Ausweisdokument (Personalausweis, Reisepass oder Aufenthaltstitel) und je eines jeder Art, die ein Admin als Pflicht markiert hat: {types}.",
+      "requiredMissingTypes": "Fehlt: {types}."
     },
     "queue": {
       "pageTruncated": "{loaded} von {total} werden angezeigt. Suche, Filter und Sortierung unten gelten nur für diese {loaded} — über die Tabs oben eingrenzen, um den Rest zu sehen.",
@@ -444,7 +487,9 @@
       "endsToday": "Endet heute",
       "expired": "Abgelaufen",
       "endedEarly": "Vorzeitig beendet",
-      "awaitingSignature": "Warten auf Signatur"
+      "awaitingSignature": "Warten auf Signatur",
+      "noEnd": "ohne Enddatum",
+      "permanent": "Unbefristet"
     }
   },
   "nav": {
@@ -457,12 +502,13 @@
     "worker": "Mitarbeiter",
     "workers": "Mitarbeiter",
     "attendance": "Anwesenheit",
-    "tasks": "Aufgaben",
+    "tasks": "Zeitplan",
     "dispatching": "Disposition",
     "leave": "Urlaubsanträge",
     "skillRequests": "Berufsanträge",
     "contracts": "Verträge",
     "professions": "Berufe",
+    "nationalities": "Staatsangehörigkeiten",
     "support": "Support",
     "auditLog": "Prüfprotokoll",
     "admins": "Administratoren",
@@ -479,7 +525,8 @@
     "walkIn": "Laufkundschaft",
     "broadcasts": "Ankündigungen",
     "system": "System",
-    "complaints": "Beschwerden"
+    "complaints": "Beschwerden",
+    "docTypes": "Dokumentarten"
   },
   "auth": {
     "logout": "Abmelden",
@@ -594,7 +641,8 @@
       "empty": {
         "title": "Keine Agenturverknüpfung erfasst",
         "hint": "Das bedeutet nicht, dass der Mitarbeiter unabhängig kam — er wurde möglicherweise nie gefragt, hat abgelehnt, oder eine Verknüpfung wurde abgelehnt."
-      }
+      },
+      "needsAdmin": "Wartet auf eine Admin-Entscheidung"
     },
     "rating": {
       "title": "Bewertungsübersicht",
@@ -676,13 +724,15 @@
       "approve": "Genehmigen",
       "reject": "Ablehnen",
       "open": "{document} öffnen",
+      "openBack": "Rückseite von {document} öffnen",
       "uploaded": "hochgeladen {date} · noch nicht entschieden",
       "decided": "entschieden {date}",
       "rejectedWith": "abgelehnt {date} · „{reason}“",
       "empty": "Noch nichts hochgeladen",
       "emptyHint": "Ein Mitarbeiter in Prüfung ohne Dokumente kann nicht genehmigt werden — nachfassen, nicht ablehnen.",
       "refused": "Sie können Mitarbeiterdokumente nicht lesen",
-      "refusedHint": "Die Karte wird gar nicht erst geladen, statt beim Öffnen zu 403en."
+      "refusedHint": "Die Karte wird gar nicht erst geladen, statt beim Öffnen zu 403en.",
+      "pendingCount": "{count, plural, one {# wartet auf Entscheidung} other {# warten auf Entscheidung}}"
     },
     "shifts": {
       "viewGrid": "Schichten",
@@ -849,8 +899,10 @@
         "OutsideGeofence": "Außerhalb des Geofence",
         "GpsRequired": "GPS war aus",
         "GeofenceTargetMissing": "Kein Geofence am Objekt",
+        "RemovedFromDay": "Von diesem Tag entfernt",
         "unknown": "Check-in abgelehnt"
       },
+      "removed": "Von diesem Tag entfernt",
       "hours": "{hours} gebucht",
       "untimed": "+{count} ohne Zeit",
       "untimedHint": "Einige Aufträge haben keine Frist, die Summe ist daher eine Untergrenze.",
@@ -863,6 +915,8 @@
       "availabilityFailed": "Der Plan dieser Person konnte nicht geladen werden.",
       "availability": {
         "closed": "Geschlossen",
+        "allDay": "Ganztags",
+        "hours": "{hours, number} Std.",
         "unknown": "Nicht angegeben",
         "source": {
           "Base": "aus der Basiswoche",
@@ -881,7 +935,8 @@
         "present": "Eingecheckt",
         "booked": "Gebucht",
         "short": "Unterbesetzt",
-        "refused": "Check-in abgelehnt"
+        "refused": "Check-in abgelehnt",
+        "removed": "Vom Tag entfernt"
       },
       "assign": "Zuweisen",
       "assignDaySheet": {
@@ -939,7 +994,7 @@
       "idleWeek": "Diese Woche ohne Auftrag",
       "idleWeekHint": "Seit 7 Tagen keine Buchung. Zählt Buchungen, nicht geleistete Arbeit.",
       "availableOn": "Verfügbar am",
-      "availableOnHint": "Ein Datum. Ohne hinterlegten Plan passt niemand — und es empfiehlt nur, es sperrt nicht.",
+      "availableOnHint": "Ein Datum. Ohne hinterlegten Plan passt niemand. Ein vom Mitarbeiter abgewählter Tag sperrt ihn auch für die Arbeit an diesem Tag.",
       "country": "Land",
       "city": "Stadt",
       "cityHint": "Zuerst ein Land wählen. Ohne Standort fällt eine Person aus beiden Filtern.",
@@ -974,6 +1029,189 @@
       "lastSeenAsc": "Zuletzt gesehen — längste her",
       "experienceDesc": "Erfahrung — meiste",
       "experienceAsc": "Erfahrung — wenigste"
+    },
+    "personal": {
+      "title": "Persönliche Angaben",
+      "subtitle": "Was der Mitarbeiter für die Lohnabrechnung angegeben hat. Sozialversicherungsnummer und Bankdaten erscheinen nirgends sonst.",
+      "dateOfBirth": "Geburtsdatum",
+      "nationality": "Staatsangehörigkeit",
+      "socialSecurityNumber": "Sozialversicherungsnummer",
+      "location": "Einsatzort",
+      "homeAddress": "Wohnadresse",
+      "bank": "Bankkonto",
+      "maritalStatus": "Familienstand",
+      "children": "Kinder",
+      "childrenNone": "Keine",
+      "marital": {
+        "Single": "Ledig",
+        "Married": "Verheiratet",
+        "Divorced": "Geschieden",
+        "Widowed": "Verwitwet"
+      },
+      "edit": {
+        "action": "Korrigieren",
+        "title": "Mitarbeiterangaben korrigieren",
+        "description": "Korrigiert den Einsatzort und die drei Angaben, die der Mitarbeiter nicht mehr ändern kann. Der Mitarbeiter wird nicht benachrichtigt; der Grund steht im Audit-Log.",
+        "country": "Land",
+        "countryPlaceholder": "Land wählen",
+        "city": "Stadt",
+        "cityPlaceholder": "Stadt wählen",
+        "nationalityPlaceholder": "Staatsangehörigkeit wählen",
+        "ssnHint": "Zehn Ziffern; Leerzeichen werden ignoriert.",
+        "reasonLabel": "Grund",
+        "reasonPlaceholder": "Warum sich das ändert, z. B. Support-Ticket #4711",
+        "nothingToSave": "Es wurde nichts geändert.",
+        "fixFields": "Bitte die markierten Felder prüfen.",
+        "problems": {
+          "cityRequired": "Bitte auch eine Stadt in diesem Land wählen.",
+          "cannotClear": "Dieses Feld kann nicht geleert werden. Alten Wert wiederherstellen oder einen neuen eingeben.",
+          "dateFormat": "Datum als YYYY-MM-DD eingeben.",
+          "dateRange": "Ein Datum zwischen 1900-01-01 und heute verwenden.",
+          "ssnFormat": "Genau zehn Ziffern eingeben.",
+          "required": "Bitte den Grund angeben."
+        },
+        "errors": {
+          "reasonRequired": "Bitte den Grund angeben.",
+          "dateOfBirthInvalid": "Der Server hat dieses Datum abgelehnt: Es muss zwischen 1900-01-01 und heute liegen.",
+          "nationalityNotFound": "Diese Staatsangehörigkeit gibt es nicht mehr. Bitte eine andere wählen.",
+          "nationalityInactive": "Diese Staatsangehörigkeit wurde deaktiviert. Bitte eine aktive wählen.",
+          "ssnInvalid": "Der Server hat diese Nummer abgelehnt: Sie muss genau zehn Ziffern haben.",
+          "locationNotFound": "Dieses Land oder diese Stadt gibt es nicht mehr. Bitte neu wählen.",
+          "locationInactive": "Dieses Land oder diese Stadt wurde deaktiviert. Bitte ein aktives wählen.",
+          "cityCountryMismatch": "Diese Stadt liegt nicht im gewählten Land.",
+          "notFound": "Diesen Mitarbeiter gibt es nicht mehr.",
+          "forbidden": "Sie haben keine Berechtigung, Mitarbeiterangaben zu korrigieren.",
+          "generic": "Die Angaben konnten nicht gespeichert werden. Bitte erneut versuchen."
+        }
+      }
+    },
+    "availability": {
+      "title": "Verfügbarkeit",
+      "hint": "Wann der Mitarbeiter arbeiten kann. Durchgesetzt wird nur das Häkchen eines Tages: Ein abgewählter Tag fehlt in seiner Jobbörse und wird beim Beitreten abgelehnt. Stunden, Zeitfenster und Monatsmaximum werden nur angezeigt.",
+      "editBase": "Basiswoche bearbeiten",
+      "weeklyHours": "Wochenstunden",
+      "monthlyMax": "Monatsmaximum",
+      "workerEditing": "Bearbeitung durch Mitarbeiter",
+      "hoursValue": "{hours, number} Std.",
+      "allDay": "Ganztägig",
+      "off": "Frei",
+      "open": "Verfügbar",
+      "source": {
+        "Worker": "Vom Mitarbeiter gesetzt",
+        "Admin": "Von einem Admin gesetzt"
+      },
+      "access": {
+        "FollowSetting": "Folgt der Einstellung",
+        "MayEdit": "Immer erlaubt",
+        "MayNot": "Gesperrt"
+      },
+      "mayEditNow": {
+        "yes": "Der Mitarbeiter kann jetzt bearbeiten",
+        "no": "Der Mitarbeiter kann jetzt nicht bearbeiten"
+      },
+      "editDay": "{day} bearbeiten",
+      "resetDay": "{day} auf die Basiswoche zurücksetzen",
+      "datesTitle": "Termine",
+      "datesHint": "Nächste 90 Tage. Ein Datum schlägt seinen Wochentag, in beide Richtungen.",
+      "addDate": "Datum hinzufügen",
+      "noDates": "Keine Datumsausnahmen in den nächsten 90 Tagen.",
+      "removeDate": "{date} entfernen",
+      "dateSetBy": {
+        "admin": "von einem Admin",
+        "worker": "vom Mitarbeiter"
+      },
+      "failed": "Der Plan konnte nicht gelesen werden.",
+      "notSet": "Noch kein Plan",
+      "notSetHint": "Dieser Mitarbeiter hat nie eine Basiswoche gespeichert. Es ist also unbekannt, wann er arbeiten kann — nicht, dass er nicht kann.",
+      "setBase": "Basiswoche festlegen",
+      "editMonthlyMax": "Monatsmaximum bearbeiten",
+      "editAccess": "Bearbeitungsrecht ändern",
+      "dialog": {
+        "notifies": "Der Mitarbeiter erhält eine Benachrichtigung mit Ihrer Begründung.",
+        "silent": "Der Mitarbeiter wird nicht benachrichtigt. Ihre Begründung geht ins Audit-Log.",
+        "reasonLabel": "Begründung",
+        "reasonPlaceholder": "Warum ändert sich das? Der Mitarbeiter sieht es.",
+        "reasonPlaceholderSilent": "Warum ändert sich das? Wird im Audit-Log gespeichert.",
+        "windowFrom": "Von",
+        "windowTo": "Bis",
+        "windowHint": "Optional. Beide leer lassen für den ganzen Tag.",
+        "hoursLabel": "Stunden",
+        "hoursHint": "1 bis 12, in halben Stunden.",
+        "nothingToSave": "Es hat sich nichts geändert.",
+        "fixFields": "Bitte die markierten Felder prüfen.",
+        "base": {
+          "title": "Basiswoche",
+          "description": "Die Vorlage für jeden Wochentag. Ein von Hand gesetzter Tag behält seine Werte, bis er zurückgesetzt wird.",
+          "day": "Tag",
+          "skipped": "{days} {count, plural, one {ist} other {sind}} von Hand gesetzt und {count, plural, one {ändert sich} other {ändern sich}} nicht. Zuerst zurücksetzen, damit {count, plural, one {er} other {sie}} der Basis {count, plural, one {folgt} other {folgen}}."
+        },
+        "day": {
+          "title": "{day}",
+          "description": "Setzt diesen Wochentag von Hand, jede Woche, bis er auf die Basis zurückgesetzt wird.",
+          "available": "Verfügbar am {day}"
+        },
+        "exception": {
+          "title": "Datumsausnahme",
+          "description": "Ein Datum. Es schlägt den Wochentag: Es kann einen Arbeitstag schließen oder einen freien öffnen. Ein Datum hat keine Stunden.",
+          "date": "Datum",
+          "available": "An diesem Datum verfügbar"
+        },
+        "reset": {
+          "title": "{day} zurücksetzen?",
+          "description": "{day} übernimmt wieder Häkchen, Stunden und Zeitfenster der Basiswoche.",
+          "confirm": "Zurücksetzen"
+        },
+        "remove": {
+          "title": "{date} entfernen?",
+          "description": "Das Datum folgt wieder der normalen Woche.",
+          "confirm": "Entfernen"
+        },
+        "access": {
+          "title": "Wer bearbeiten darf",
+          "description": "Ob dieser Mitarbeiter seine Verfügbarkeit in der App selbst ändern darf. Hier können Sie sie immer bearbeiten.",
+          "FollowSetting": "Der Einstellung für alle folgen",
+          "MayEdit": "Diesem Mitarbeiter immer erlauben",
+          "MayNot": "Diesen Mitarbeiter sperren"
+        },
+        "monthly": {
+          "title": "Monatsmaximum",
+          "description": "Die meisten Stunden im Monat, die dieser Mitarbeiter möchte. Nur angezeigt: Nichts wird dagegen gezählt.",
+          "label": "Stunden im Monat",
+          "hint": "1 bis 400, in halben Stunden. Leer lassen zum Entfernen."
+        },
+        "problems": {
+          "required": "Pflichtfeld.",
+          "hoursInvalid": "1 bis 12, in halben Stunden.",
+          "windowPartial": "Beide Zeiten angeben oder keine.",
+          "windowFormat": "Format HH:MM.",
+          "windowOrder": "Das Ende muss nach dem Beginn liegen, am selben Tag.",
+          "windowLength": "Ein Zeitfenster ist 1 bis 12 Stunden lang.",
+          "dateFormat": "Ein echtes Datum, JJJJ-MM-TT.",
+          "datePast": "Heute oder später.",
+          "monthlyMaxInvalid": "1 bis 400, in halben Stunden."
+        },
+        "errors": {
+          "reasonRequired": "Eine Begründung ist erforderlich.",
+          "baseNotSet": "Dieser Mitarbeiter hat noch keine Basiswoche. Bitte zuerst festlegen.",
+          "windowPartial": "Beide Zeiten angeben oder keine.",
+          "windowOrder": "Das Ende muss nach dem Beginn liegen, am selben Tag.",
+          "windowLength": "Ein Zeitfenster ist 1 bis 12 Stunden lang.",
+          "windowNotAllowed": "Ein freier Tag hat keine Zeiten.",
+          "hoursRequired": "Ein verfügbarer Tag braucht seine Stunden.",
+          "hoursInvalid": "Stunden: 1 bis 12, in halben Stunden.",
+          "hoursNotAllowed": "Ein freier Tag hat keine Stunden.",
+          "hoursDuplicate": "Ein Tag wurde doppelt gesendet. Neu laden und erneut versuchen.",
+          "dayInvalid": "Ein Wochentag wurde nicht erkannt. Neu laden und erneut versuchen.",
+          "noAvailableDay": "Mindestens ein Tag muss verfügbar bleiben.",
+          "datePast": "Das Datum muss heute oder später sein.",
+          "exceptionNotFound": "Für dieses Datum gibt es keine Ausnahme mehr. Die Liste wurde aktualisiert.",
+          "editAccessInvalid": "Eine der drei Optionen wählen.",
+          "monthlyMaxInvalid": "1 bis 400, in halben Stunden.",
+          "workerNotFound": "Diesen Mitarbeiter gibt es nicht mehr.",
+          "forbidden": "Sie dürfen die Verfügbarkeit dieses Mitarbeiters nicht ändern.",
+          "generic": "Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen."
+        }
+      }
     }
   },
   "owners": {
@@ -1067,18 +1305,18 @@
       "legalNameNoProfile": "Kein Ausweisdatensatz"
     },
     "edit": {
-      "action": "Rechtlichen Namen ändern",
-      "title": "Rechtlichen Namen korrigieren",
-      "description": "Dies ist der Name im Reisepass des Eigentümers. Er ist getrennt vom selbst gewählten Anzeigenamen; beide werden bewusst nicht abgeglichen.",
+      "action": "Rechtliche Angaben ändern",
+      "title": "Rechtliche Angaben korrigieren",
+      "description": "Der rechtliche Name ist der Name im Reisepass des Eigentümers. Er ist getrennt vom selbst gewählten Anzeigenamen; beide werden bewusst nicht abgeglichen.",
       "firstName": "Rechtlicher Vorname",
       "lastName": "Rechtlicher Nachname",
       "reasonLabel": "Grund",
       "reasonPlaceholder": "Warum wird dies korrigiert? Wird im Audit-Log erfasst.",
       "reasonRequired": "Ein Grund ist erforderlich.",
-      "nothingToSave": "Geben Sie mindestens einen Namen ein.",
+      "nothingToSave": "Ändern Sie mindestens ein Feld.",
       "confirm": "Speichern",
       "locks": {
-        "selfEditable": "In dieser Phase kann der Eigentümer dies selbst korrigieren, daher werden Admin-Änderungen abgelehnt. Bearbeitbar, sobald die Dokumente zur Prüfung gehen.",
+        "selfEditable": "In dieser Phase kann der Eigentümer Namen und Firma selbst korrigieren, daher werden Admin-Änderungen abgelehnt. Bearbeitbar, sobald die Dokumente zur Prüfung gehen.",
         "noProfile": "Dieses Konto hat keinen Identitätsdatensatz, es gibt also keinen rechtlichen Namen zu korrigieren."
       },
       "errors": {
@@ -1087,8 +1325,40 @@
         "canSelfEdit": "Der Eigentümer kann dies derzeit selbst korrigieren, daher wird die Admin-Route abgelehnt.",
         "isSystem": "Das dauerhafte Laufkundschafts-Konto kann nicht bearbeitet werden.",
         "notFound": "Eigentümer nicht gefunden.",
-        "forbidden": "Sie haben keine Berechtigung, Eigentümernamen zu bearbeiten.",
+        "forbidden": "Sie haben keine Berechtigung, Eigentümer zu bearbeiten.",
         "generic": "Änderung konnte nicht gespeichert werden. Bitte erneut versuchen."
+      },
+      "fixFields": "Prüfen Sie die markierten Felder.",
+      "company": {
+        "heading": "Firma",
+        "hint": "Nur geänderte Felder werden gesendet, und der Eigentümer erfährt, welche. Ein ausgefülltes Feld kann hier nicht geleert werden.",
+        "outForSignature": "Ein Vertrag wartet auf die Unterschrift dieses Eigentümers, daher kann die Firma nicht korrigiert werden. Ziehen Sie den Vertrag unter Dokumente zurück, korrigieren Sie die Firma und senden Sie ihn erneut.",
+        "name": "Firmenname",
+        "type": "Rechtsform",
+        "typePlaceholder": "Rechtsform wählen",
+        "typeOther": "Sonstige",
+        "registrationDate": "Eintragungsdatum",
+        "licenseNumber": "Gewerbeschein-Nr.",
+        "licenseExpiry": "Gewerbeschein gültig bis",
+        "registrationAddress": "Straße und Hausnummer",
+        "postalCode": "Postleitzahl",
+        "city": "Ort",
+        "taxNumber": "Steuernummer",
+        "vatNumber": "UID-Nummer",
+        "problems": {
+          "cannotClear": "Ein gespeicherter Wert kann hier nicht geleert werden.",
+          "postalCode": "4 oder 5 Ziffern eingeben.",
+          "tooLong": "Höchstens {max} Zeichen.",
+          "dateRequired": "Diese Rechtsform braucht ein Eintragungsdatum."
+        },
+        "errors": {
+          "postalCode": "Die Postleitzahl muss 4 oder 5 Ziffern haben.",
+          "tooLong": "Ein Feld ist länger als erlaubt.",
+          "dateRequired": "Diese Rechtsform braucht ein Eintragungsdatum.",
+          "invalidType": "Diese Rechtsform wird nicht akzeptiert.",
+          "outForSignature": "Ein Vertrag wartet auf die Unterschrift dieses Eigentümers, daher wurde nichts gespeichert. Ziehen Sie ihn unter Dokumente zurück, korrigieren Sie die Firma und senden Sie ihn erneut.",
+          "noCompany": "Dieser Eigentümer hat keine Firma zum Korrigieren."
+        }
       }
     },
     "work": {
@@ -1689,9 +1959,7 @@
     "sidebar": {
       "tagline": "Leitstelle",
       "collapse": "Seitenleiste einklappen",
-      "expand": "Seitenleiste ausklappen",
-      "locked": "Erfordert {permission}",
-      "lockedGeneric": "Ihre Rolle umfasst diesen Bereich nicht"
+      "expand": "Seitenleiste ausklappen"
     },
     "notifications": {
       "title": "Benachrichtigungen",
@@ -1769,18 +2037,18 @@
       "workers": "Mitarbeiter",
       "owners": "Eigentümer",
       "properties": "Immobilien",
-      "activeTasks": "Aktive Aufgaben"
+      "activeTasks": "Laufende Tage"
     },
     "trend": {
-      "title": "Aufgaben-Trend",
-      "desc": "Erstellt vs. abgeschlossen — letzte 30 Tage",
+      "title": "Tage",
+      "desc": "Angelegt vs. abgegeben · letzte 30 Tage",
       "created": "Erstellt",
-      "completed": "Abgeschlossen"
+      "completed": "Abgegeben"
     },
     "statusBreakdown": {
-      "title": "Aufgabenstatus",
-      "desc": "Verteilung der Aufgabengruppen nach Status",
-      "empty": "Noch keine Aufgabengruppen"
+      "title": "Tage nach Status",
+      "desc": "Alle Tage der Plattform nach ihrem Status",
+      "empty": "Noch keine Tage"
     },
     "topWorkers": {
       "title": "Top-Mitarbeiter",
@@ -1814,7 +2082,7 @@
       "missing": "{count} nicht eingecheckt",
       "missingCaption": "ausstehend, überfällig und nicht erschienen",
       "refused": "{count} abgewiesen",
-      "refusedCaption": "der Geofence hat einen Check-in abgewiesen"
+      "refusedCaption": "ein Check-in wurde abgewiesen"
     },
     "tabs": {
       "all": "Alle",
@@ -1860,7 +2128,8 @@
       "reason": {
         "outsideGeofence": "außerhalb des Geofence",
         "gpsRequired": "GPS erforderlich",
-        "targetMissing": "kein Geofence-Ziel"
+        "targetMissing": "kein Geofence-Ziel",
+        "removedFromDay": "von diesem Tag entfernt"
       },
       "windowNote": "Mehrere Versuche innerhalb einer Viertelstunde zählen als einer.",
       "unassignedNote": "Eine Abweisung von jemandem, der der Aufgabe nicht zugewiesen ist, hat hier keine Zeile — dies sind also nicht alle Abweisungen der Plattform."
@@ -1904,6 +2173,7 @@
       "refusedAt": "Abgewiesen — {reason}",
       "refusedAtSub": "{distance} vom Ziel entfernt",
       "refusedAtSubNoDistance": "Es wurde keine Entfernung gemessen — der Check-in wurde vorher abgewiesen.",
+      "refusedRemovedSub": "Der Platz an diesem Tag war bereits entzogen – kein Standortproblem.",
       "refusedMore": "{count, plural, one {# abgewiesener Versuch insgesamt} other {# abgewiesene Versuche insgesamt}}",
       "refusedMoreSub": "Nur der letzte davon ist beschrieben.",
       "checkIn": "Check-in",
@@ -2119,6 +2389,13 @@
       },
       "instructions": "Hinweise für die Kräfte",
       "addOn": "Zusatznotiz",
+      "site": {
+        "title": "Einsatzort",
+        "checkinPoint": "Gegen diesen Punkt wird der Check-in geprüft",
+        "openMap": "In Karte öffnen",
+        "noPoint": "Kein Punkt auf der Karte: die Buchung oder ihr Objekt wurde gelöscht.",
+        "none": "Dieser Auftrag hat keinen Standort, der Check-in wird daher abgelehnt."
+      },
       "days": "Tage",
       "tally": "Abgeschlossen: {accepted} angenommen · {auto} automatisch · {forced} erzwungen · {upheld} stattgegeben",
       "tallyNoReason": "{count} ohne Grund",
@@ -2130,6 +2407,8 @@
         "onSite": "Vor Ort seit {time}",
         "onSiteUnknown": "Vor Ort",
         "waitingOwner": "Wartet auf den Eigentümer",
+        "walkInReview": "Kein Eigentümer · wird um {time} angenommen",
+        "walkInReviewNoTime": "Kein Eigentümer · wird nach 5 Std. angenommen",
         "disputed": "Beschwerde — Entscheidung nötig",
         "noReason": "Abgeschlossen · kein Grund gespeichert",
         "cancelledBooking": "Mit der Buchung",
@@ -2178,6 +2457,10 @@
         "waitingOwner": {
           "title": "Wartet auf den Eigentümer",
           "text": "Abgegeben um {handed}. Nimmt der Eigentümer nicht innerhalb von 5 Stunden an oder beschwert sich, wird der Tag gegen {auto} automatisch angenommen."
+        },
+        "walkInReview": {
+          "title": "Walk-in-Auftrag — kein Eigentümer prüft ihn",
+          "text": "Abgegeben um {handed}. Einen Walk-in-Auftrag kann niemand annehmen oder ablehnen, prüfen Sie daher unten die Fotos des Teams. Er wird gegen {auto} automatisch angenommen; ein Super-Admin kann ihn mit „Zwangsweise abschließen“ früher schließen."
         },
         "upheld": {
           "title": "Beschwerde stattgegeben",
@@ -2235,6 +2518,19 @@
       "summary": "Arbeitsbericht",
       "summaryLater": "Wird von der verantwortlichen Kraft bei der Abgabe geschrieben.",
       "summaryNone": "Es wurde kein Bericht geschrieben.",
+      "media": {
+        "title": "Fotos des Teams",
+        "before": "Vorher",
+        "after": "Nachher",
+        "video": "Video",
+        "other": "Sonstige",
+        "empty": "Das Team hat keine Fotos hochgeladen.",
+        "emptyOpen": "Noch keine Fotos — das Team lädt sie während der Arbeit hoch.",
+        "error": "Die Fotos des Teams konnten nicht geladen werden.",
+        "retry": "Erneut versuchen",
+        "notFound": "Diesen Einsatztag gibt es nicht mehr, daher gibt es keine Fotos.",
+        "forbidden": "Sie haben keinen Zugriff mehr auf die Fotos des Teams."
+      },
       "workers": "Kräfte",
       "openCount": "{count} offen",
       "fullyStaffed": "voll besetzt",
@@ -2852,6 +3148,64 @@
       "takeAwayReasonPlaceholder": "z. B. Irrtümlich vergeben — für diese Arbeit nicht qualifiziert"
     }
   },
+  "nationalities": {
+    "title": "Staatsangehörigkeiten",
+    "subtitle": "Die Liste, aus der eine Arbeitskraft ihre Staatsangehörigkeit wählt, auf Deutsch und Englisch. Sie ist anfangs leer: Bis hier Einträge angelegt sind, hat eine Arbeitskraft nichts zur Auswahl.",
+    "list": "Staatsangehörigkeiten",
+    "new": "Neue Staatsangehörigkeit",
+    "searchPlaceholder": "Name oder Code suchen",
+    "emptyTitle": "Noch keine Staatsangehörigkeiten",
+    "emptyBody": "Arbeitskräfte können erst eine Staatsangehörigkeit wählen, wenn eine angelegt ist.",
+    "columns": {
+      "name": "Name",
+      "code": "Code",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "filters": {
+      "status": "Status"
+    },
+    "form": {
+      "createTitle": "Staatsangehörigkeit anlegen",
+      "editTitle": "Staatsangehörigkeit umbenennen",
+      "create": "Anlegen",
+      "code": "Code",
+      "codeHint": "Zwei oder drei Buchstaben, wo vorhanden der ISO-Ländercode (AT). Er kann später nicht mehr geändert werden.",
+      "codeImmutable": "Der Code kann nicht geändert werden.",
+      "codePlaceholder": "z. B. AT",
+      "nameDe": "Deutscher Name",
+      "nameEn": "Englischer Name",
+      "nameDePlaceholder": "z. B. Österreich",
+      "nameEnPlaceholder": "z. B. Austria",
+      "problems": {
+        "codeInvalid": "Zwei oder drei Buchstaben A–Z verwenden.",
+        "required": "Pflichtfeld.",
+        "tooLong": "Höchstens 100 Zeichen."
+      }
+    },
+    "deactivate": {
+      "action": "Deaktivieren",
+      "title": "Staatsangehörigkeit deaktivieren",
+      "confirm": "{name} verschwindet aus der Auswahl der Arbeitskräfte und kann ab jetzt nicht mehr gewählt werden. Wer sie bereits gewählt hat, behält sie; eine Reaktivierung stellt sie unverändert wieder her."
+    },
+    "activate": {
+      "action": "Reaktivieren",
+      "title": "Staatsangehörigkeit reaktivieren",
+      "confirm": "{name} erscheint wieder in der Auswahl der Arbeitskräfte."
+    },
+    "errors": {
+      "invalidCode": "Der Code muss aus zwei oder drei Buchstaben A–Z bestehen.",
+      "codeExists": "Eine Staatsangehörigkeit mit diesem Code existiert bereits, eventuell deaktiviert. Reaktivieren Sie stattdessen diese.",
+      "notFound": "Diese Staatsangehörigkeit existiert nicht mehr. Laden Sie die Liste neu.",
+      "forbidden": "Sie haben keine Berechtigung, Staatsangehörigkeiten zu ändern.",
+      "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "toggleGeneric": "Status konnte nicht geändert werden. Bitte erneut versuchen."
+    }
+  },
   "skillRequests": {
     "title": "Berufsanträge",
     "subtitle": "Mitarbeiter, die einen Beruf über den bei der Registrierung zugewiesenen hinaus beantragen. Genehmigen, ablehnen oder Informationen anfordern.",
@@ -3121,7 +3475,12 @@
       "WORKER_LEAVE_REQUEST_REJECTED": "hat einen Urlaubsantrag abgelehnt",
       "WORKER_TASK_RATED": "hat die Aufgabe eines Mitarbeiters bewertet",
       "WORKER_TASK_ASSIGNED": "hat einen Mitarbeiter einem Tag zugewiesen",
-      "TASK_GROUP_CREATED_BY_ADMIN": "hat einen Auftrag erstellt"
+      "TASK_GROUP_CREATED_BY_ADMIN": "hat einen Auftrag erstellt",
+      "NATIONALITY_CREATED": "hat eine Staatsangehörigkeit angelegt",
+      "NATIONALITY_UPDATED": "hat eine Staatsangehörigkeit geändert",
+      "WORKER_PROFESSION_GRANTED": "hat einer Arbeitskraft eine Fähigkeit gegeben",
+      "WORKER_DOC_TYPE_CREATED": "hat eine Dokumentart angelegt",
+      "WORKER_DOC_TYPE_UPDATED": "hat eine Dokumentart geändert"
     },
     "details": {
       "overrode": "Übergangen: {list}",
@@ -3145,6 +3504,15 @@
     "on": "Ein",
     "off": "Aus",
     "saveFailed": "Konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "errors": {
+      "remindDays": "Ganze Tage von 1 bis 365, durch Kommas getrennt, z. B. 3,7.",
+      "withdrawDays": "Eine ganze Zahl von Tagen von 1 bis 365, z. B. 14.",
+      "booleanOnly": "Diese Einstellung akzeptiert nur true oder false.",
+      "invalidValue": "Der Server hat diesen Wert nicht akzeptiert.",
+      "invalidValueDetail": "Der Server hat diesen Wert nicht akzeptiert: {detail}",
+      "emptyValue": "Ein Wert ist erforderlich.",
+      "forbidden": "Sie haben keine Berechtigung, Einstellungen zu ändern."
+    },
     "editValue": "Bearbeiten",
     "lastUpdated": "Geändert {date}",
     "neverUpdated": "Noch nicht geändert",
@@ -3814,7 +4182,8 @@
       "status": {
         "open": "offen",
         "closed": "geschlossen"
-      }
+      },
+      "openCount": "{count, plural, one {# offen} other {# offen}}"
     },
     "log": {
       "refused": "Sie können das Audit-Protokoll nicht lesen",
@@ -3846,7 +4215,7 @@
         "WorkerRejected": "Mitarbeiter abgelehnt",
         "WorkerDeactivated": "Mitarbeiter deaktiviert",
         "OwnerDeactivated": "Eigentümer deaktiviert",
-        "OwnerProfileModified": "Rechtsname durch Admin korrigiert",
+        "OwnerProfileModified": "Rechtliche Angaben durch Admin korrigiert",
         "WorkerProfileModified": "Profil durch Admin korrigiert",
         "WorkerAvailabilityModified": "Dienstplan durch Admin geändert",
         "ContractSent": "Vertrag zur Unterschrift gesendet",
@@ -4191,6 +4560,88 @@
         "deleted": "gelöscht"
       },
       "overrides": "{reason} · Phase: {stage}"
+    }
+  },
+  "docTypes": {
+    "title": "Dokumentarten",
+    "subtitle": "Die Dokumente, die ein Mitarbeiter hochlädt, und welche davon Pflicht sind. Ein Ausweisdokument ist immer Pflicht — Personalausweis, Reisepass oder Aufenthaltstitel — und diese drei lassen sich nur umbenennen.",
+    "list": "Dokumentarten",
+    "new": "Neue Dokumentart",
+    "searchPlaceholder": "Name suchen",
+    "emptyTitle": "Keine Dokumentarten",
+    "emptyBody": "Der Server legt die Ausweisarten selbst an; eine leere Liste heißt, dass sie nicht gelesen werden konnte.",
+    "columns": {
+      "name": "Name",
+      "group": "Gruppe",
+      "sides": "Seiten",
+      "required": "Pflicht",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "group": {
+      "Identity": "Ausweis",
+      "Other": "Sonstige"
+    },
+    "sides": {
+      "one": "Eine Datei",
+      "two": "Vorder- und Rückseite"
+    },
+    "required": {
+      "yes": "Pflicht",
+      "no": "Optional",
+      "identity": "Eine beliebige Ausweisart"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Ausgeschaltet"
+    },
+    "filters": {
+      "status": "Status",
+      "group": "Gruppe"
+    },
+    "lockedHint": "Eine Ausweisart: Sie lässt sich nur umbenennen.",
+    "form": {
+      "createTitle": "Dokumentart hinzufügen",
+      "editTitle": "Dokumentart bearbeiten",
+      "create": "Hinzufügen",
+      "nameDe": "Deutscher Name",
+      "nameEn": "Englischer Name",
+      "nameDePlaceholder": "z. B. Arbeitserlaubnis",
+      "nameEnPlaceholder": "z. B. Work permit",
+      "sides": "Dateien pro Upload",
+      "sidesOne": "Eine Datei",
+      "sidesTwo": "Vorder- und Rückseite",
+      "required": "Pflicht beim Einreichen",
+      "requiredHint": "Ohne ein Dokument dieser Art kann ein Mitarbeiter nicht einreichen.",
+      "lockedNote": "Dies ist eine Ausweisart. Nur die Namen lassen sich ändern; ein Ausweisdokument beliebiger Art ist immer Pflicht.",
+      "cannotBeRequired": "„Sonstiges Dokument“ kann nie Pflicht sein.",
+      "newInOther": "Eine neue Art kommt in die Gruppe Sonstige.",
+      "oldAppWarning": "Ältere App-Versionen senden „Sonstiges Dokument“ als eine Datei. Zweiseitig gemacht, werden diese Uploads abgelehnt, bis die Mitarbeiter aktualisieren.",
+      "problems": {
+        "required": "Pflichtfeld.",
+        "tooLong": "Höchstens 100 Zeichen."
+      }
+    },
+    "deactivate": {
+      "action": "Ausschalten",
+      "title": "Diese Dokumentart ausschalten",
+      "confirm": "{name} verschwindet aus der Liste des Mitarbeiters: Niemand kann sie mehr hochladen, und sie ist nicht mehr Pflicht. Bereits hochgeladene Dokumente behalten sie.",
+      "oldAppWarning": "Ältere App-Versionen senden jede sonstige Datei als „Sonstiges Dokument“. Ausgeschaltet, werden diese Uploads abgelehnt, bis die Mitarbeiter aktualisieren."
+    },
+    "activate": {
+      "action": "Einschalten",
+      "title": "Diese Dokumentart einschalten",
+      "confirm": "{name} kommt zurück in die Liste des Mitarbeiters."
+    },
+    "errors": {
+      "invalidName": "Ein Name darf nicht leer sein.",
+      "invalidSides": "Ein Dokument hat eine oder zwei Dateien.",
+      "locked": "Eine Ausweisart lässt sich nur umbenennen.",
+      "cannotBeRequired": "„Sonstiges Dokument“ kann nie Pflicht sein.",
+      "notFound": "Diese Dokumentart gibt es nicht mehr. Liste neu laden.",
+      "forbidden": "Sie dürfen Dokumentarten nicht ändern.",
+      "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "toggleGeneric": "Status konnte nicht geändert werden. Bitte erneut versuchen."
     }
   }
 }

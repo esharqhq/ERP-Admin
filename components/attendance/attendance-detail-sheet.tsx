@@ -14,7 +14,11 @@ import {
 import { AttendanceBadge } from "@/components/attendance/attendance-badge";
 import { initials } from "@/lib/ui/initials";
 import { EMPTY, hhmm, metres } from "@/lib/attendance/format";
-import { refusalReasonKey, type AttendanceRow } from "@/lib/attendance/status";
+import {
+  isLocationRefusal,
+  refusalReasonKey,
+  type AttendanceRow,
+} from "@/lib/attendance/status";
 import { checkinDoorKind } from "@/lib/attendance/checkin-door";
 import { cn } from "@/lib/utils";
 
@@ -263,6 +267,10 @@ function buildTimeline({
   ];
 
   if (row.refused) {
+    // RemovedFromDay: the worker's place on the day was taken away. Not a location
+    // problem (f-06-c §6), so the step is neutral and says so in words; its
+    // distance, when sent, only says where they stood.
+    const location = isLocationRefusal(row.lastRefusalReason);
     entries.push(
       {
         id: "refusal",
@@ -270,17 +278,19 @@ function buildTimeline({
         label: reason
           ? t("refusedAt", { reason: tRefusal(`reason.${reason}`) })
           : t("field.lastRefusal"),
-        sub: distanceLabel
-          ? t("refusedAtSub", { distance: distanceLabel })
-          : t("refusedAtSubNoDistance"),
-        tone: "bad",
+        sub: !location
+          ? t("refusedRemovedSub")
+          : distanceLabel
+            ? t("refusedAtSub", { distance: distanceLabel })
+            : t("refusedAtSubNoDistance"),
+        tone: location ? "bad" : "plain",
       },
       {
         id: "refusalCount",
         time: EMPTY,
         label: t("refusedMore", { count: row.refusedCheckinCount }),
         sub: `${t("refusedMoreSub")} ${tRefusal("windowNote")}`,
-        tone: "bad",
+        tone: location ? "bad" : "plain",
       },
     );
   }

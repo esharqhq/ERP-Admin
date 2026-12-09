@@ -5,6 +5,7 @@ import {
   deriveRows,
   lateBy,
   matchesTab,
+  isLocationRefusal,
   refusalReasonKey,
   type AttendanceKind,
 } from "@/lib/attendance/status";
@@ -305,10 +306,12 @@ describe("a disputed day (F-07 ·5)", () => {
 });
 
 describe("refusalReasonKey", () => {
-  it("maps the three documented reasons", () => {
+  it("maps the four documented reasons", () => {
     expect(refusalReasonKey("OutsideGeofence")).toBe("outsideGeofence");
     expect(refusalReasonKey("GpsRequired")).toBe("gpsRequired");
     expect(refusalReasonKey("GeofenceTargetMissing")).toBe("targetMissing");
+    // 2026-10-13: a worker taken off the day tried to check in anyway.
+    expect(refusalReasonKey("RemovedFromDay")).toBe("removedFromDay");
   });
 
   it("drops a reason it does not recognise instead of rendering a dangling separator", () => {
@@ -317,5 +320,23 @@ describe("refusalReasonKey", () => {
     expect(refusalReasonKey("SomethingNew")).toBeNull();
     expect(refusalReasonKey(null)).toBeNull();
     expect(refusalReasonKey("")).toBeNull();
+  });
+});
+
+describe("isLocationRefusal", () => {
+  it("calls the three location failures location problems", () => {
+    expect(isLocationRefusal("OutsideGeofence")).toBe(true);
+    expect(isLocationRefusal("GpsRequired")).toBe(true);
+    expect(isLocationRefusal("GeofenceTargetMissing")).toBe(true);
+  });
+
+  /* f-06-c §6: label RemovedFromDay apart — it is not a location problem. */
+  it("does not call a removed worker's attempt a location problem", () => {
+    expect(isLocationRefusal("RemovedFromDay")).toBe(false);
+    expect(isLocationRefusal("removedfromday")).toBe(false);
+  });
+
+  it("keeps the alarm for a reason it does not know", () => {
+    expect(isLocationRefusal("SomethingNew")).toBe(true);
   });
 });

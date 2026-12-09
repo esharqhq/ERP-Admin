@@ -23,6 +23,7 @@ export type DayAlert =
   | { kind: "late"; tone: "warning"; names: string[]; minutes: number }
   | { kind: "startPassed"; tone: "warning"; cancelsAt: number | null }
   | { kind: "waitingOwner"; tone: "warning"; handedAt: number | null; autoAt: number | null }
+  | { kind: "walkInReview"; tone: "warning"; handedAt: number | null; autoAt: number | null }
   | { kind: "upheld"; tone: "critical"; note: string | null; by: string | null; at: number | null }
   | { kind: "forced"; tone: "neutral"; note: string | null; by: string | null; at: number | null }
   | { kind: "autoAccepted"; tone: "neutral"; at: number | null }
@@ -37,6 +38,11 @@ export function dayAlert(
   task: TaskItemDto,
   complaint: TaskComplaintDto | null | undefined,
   now: number,
+  /**
+   * The booking is a walk-in order (`isWalkInSource`). `null` while the walk-in
+   * lookup has not answered — read as "not walk-in", the alert the page already had.
+   */
+  walkIn: boolean | null = false,
 ): DayAlert | null {
   switch (canonicalTaskStatus(task.status)) {
     case "rejected":
@@ -79,8 +85,12 @@ export function dayAlert(
     }
 
     case "inReview":
+      // ⚠ A walk-in day has no owner who can accept or complain: those doors
+      // answer 403 to every account (`GT_WalkInComplaintDoorsUnreachable`). Only
+      // the 5-hour timer or an admin's force-close ends it (§0d) — say that,
+      // not "waiting for the owner".
       return {
-        kind: "waitingOwner",
+        kind: walkIn === true ? "walkInReview" : "waitingOwner",
         tone: "warning",
         handedAt: instant(task.completedAt),
         autoAt: autoAcceptAt(task),

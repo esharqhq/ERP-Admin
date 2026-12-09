@@ -28,7 +28,6 @@ function worker(over: Partial<WorkerDetailDto> = {}): WorkerDetailDto {
     fullName: "Sardor Aliyev",
     email: "s.aliyev@mail.de",
     phoneNumber: "+49 176 2244 018",
-    age: 31,
     gender: "Male",
     experience: 3,
     onboardingStatus: "Active",
@@ -49,6 +48,12 @@ function worker(over: Partial<WorkerDetailDto> = {}): WorkerDetailDto {
     // F-05c. Not an attention source — a link is provenance, and nothing about it
     // ever lapses on its own — so the fixture carries the field and no case varies it.
     agencyLink: null,
+    countryId: null,
+    cityId: null,
+    country: null,
+    city: null,
+    deletedAt: null,
+    personalDetails: null,
     ...over,
   };
 }
@@ -257,6 +262,11 @@ describe("deriveWorkerAttention", () => {
       });
 
       expect(derive().sources[2].state).toBe("clear");
+    });
+
+    it("says nothing about a permanent contract — it has no end to warn of", () => {
+      const [, , permanent] = derive({ contract: { cover: cover({ to: null }) } }).sources;
+      expect(permanent.state).toBe("clear");
     });
   });
 

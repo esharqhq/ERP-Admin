@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import {
+  CreditCard,
   ExternalLink,
   EyeOff,
   FileText,
+  FlipHorizontal2,
   RefreshCw,
   RotateCw,
   TriangleAlert,
@@ -13,9 +15,15 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { ViewSwitch } from "@/components/ui/view-switch";
 import { formatDate } from "@/components/docs-workspace/queue-cells";
 import { openableFileUrl, resolveFileUrl } from "@/lib/http/files";
-import { viewerKind } from "@/lib/onboarding/doc-set";
+import {
+  serverTypeName,
+  sidesOf,
+  viewerKind,
+  type DocSide,
+} from "@/lib/onboarding/doc-set";
 import type { ReviewDoc } from "@/lib/types/review-doc.types";
 import { cn } from "@/lib/utils";
 
@@ -71,6 +79,12 @@ export function FileViewer({
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [broken, setBroken] = useState(false);
+  /**
+   * Which side of a two-sided document is showing (ID card, residence permit —
+   * 2026-12-08). `broken` belongs to the side on screen, so a switch clears it, and
+   * the zoom and rotation start over as they do for a new file.
+   */
+  const [side, setSide] = useState<DocSide>("front");
 
   /**
    * A new file starts fresh — carrying a 200% zoom from the last document over to
@@ -86,6 +100,7 @@ export function FileViewer({
     setZoom(1);
     setRotation(0);
     setBroken(false);
+    setSide("front");
   }
 
   /**
@@ -98,7 +113,8 @@ export function FileViewer({
    * read mints fresh URLs, so a review verb's cache write changes `fileUrl` on
    * every document and would throw away the zoom on the scan being read.
    *
-   * A no-op for a caller whose `fileUrl` is a durable storage key.
+   * A no-op for a caller whose `fileUrl` is durable — a storage key, or the
+   * unsigned, non-expiring link KYC and worker documents answer.
    */
   const [shownUrl, setShownUrl] = useState(doc?.fileUrl ?? null);
   if ((doc?.fileUrl ?? null) !== shownUrl) {
@@ -118,8 +134,14 @@ export function FileViewer({
     );
   }
 
-  const kind = viewerKind(doc.fileName, doc.fileUrl);
-  const url = resolveFileUrl(doc.fileUrl);
+  /**
+   * The file on screen. Every check below runs on **this side's** name and link:
+   * the back is its own upload, so a `.pdf` front says nothing about the back.
+   */
+  const files = sidesOf(doc);
+  const file = files.find((f) => f.side === side) ?? files[0];
+  const kind = viewerKind(file.fileName, file.fileUrl);
+  const url = resolveFileUrl(file.fileUrl);
   // "Open original" leaves the panel's frame, so an uploaded `.html` or `.svg`
   // key would run as a page on the API origin (`openableFileUrl`).
   const originalUrl = openableFileUrl(url);
@@ -136,20 +158,41 @@ export function FileViewer({
       <header className="flex h-[50px] shrink-0 items-center gap-2.5 border-b border-border/60 px-3.5">
         <div className="flex min-w-0 flex-1 flex-col gap-px">
           <span className="truncate text-[13.5px] font-semibold leading-tight">
-            {typeLabel ?? t(`type.${doc.type ?? "Other"}` as "type.Passport")}
+            {typeLabel ??
+              serverTypeName(doc.typeName, locale) ??
+              t(`type.${doc.type ?? "Other"}` as "type.Passport")}
           </span>
           <span className="flex min-w-0 items-baseline gap-2">
             <span
               className="truncate font-mono text-[10.5px] text-muted-foreground"
-              title={doc.fileName ?? undefined}
+              title={file.fileName ?? undefined}
             >
-              {doc.fileName ?? "—"}
+              {file.fileName ?? "—"}
             </span>
             <span className="shrink-0 text-[10.5px] text-ink-soft">
               {t("uploadedOn", { date: formatDate(doc.createdAt, locale) })}
             </span>
           </span>
         </div>
+
+        {/* Only when there is a back: a one-sided document, or one uploaded before
+            2026-12-08, has nothing to switch to. */}
+        {files.length > 1 && (
+          <ViewSwitch<DocSide>
+            label={t("sideSwitch")}
+            value={file.side}
+            items={[
+              { key: "front", label: t("sideFront"), Icon: CreditCard },
+              { key: "back", label: t("sideBack"), Icon: FlipHorizontal2 },
+            ]}
+            onChange={(next) => {
+              setSide(next);
+              setZoom(1);
+              setRotation(0);
+              setBroken(false);
+            }}
+          />
+        )}
 
         {canTransform && (
           <div className="flex shrink-0 items-center gap-0.5 rounded-[9px] bg-muted p-0.5">
@@ -229,7 +272,7 @@ export function FileViewer({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={url}
-            alt={doc.fileName ?? ""}
+            alt={file.fileName ?? ""}
             onError={() => setBroken(true)}
             style={{
               transform: `scale(${zoom}) rotate(${rotation}deg)`,
@@ -247,7 +290,7 @@ export function FileViewer({
           */
           <iframe
             src={url}
-            title={doc.fileName ?? t("filesTitle")}
+            title={file.fileName ?? t("filesTitle")}
             className="size-full min-h-[24rem] rounded-md bg-card shadow-lg"
           />
         )}

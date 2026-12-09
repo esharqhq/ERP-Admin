@@ -12,6 +12,7 @@ import { useCurrentPermissions } from "@/hooks/use-current-permissions";
 import {
   indexCover,
   ownerContractUserId,
+  ownerHasContractOutForSignature,
   workerContractSubjectId,
 } from "@/lib/onboarding/subject-row";
 import type {
@@ -21,6 +22,7 @@ import type {
   ContractType,
   CreateOwnerContractRequest,
   CreateWorkerContractRequest,
+  UpdateWorkerContractDraftRequest,
 } from "@/lib/types/contract.types";
 
 const OWNER_KEY = ["owner-contracts"] as const;
@@ -86,8 +88,23 @@ export function useOwnerContractCover(ownerUserId: string) {
     [query.data, ownerUserId],
   );
 
+  /**
+   * Whether a contract waits for this owner's signature, which blocks the
+   * admin's company correction. `null` when unknown — no read grant, or the list
+   * not in yet — and unknown blocks nothing: the `409 contract_out_for_signature`
+   * mapping still answers.
+   */
+  const outForSignature = useMemo<boolean | null>(
+    () =>
+      query.data
+        ? ownerHasContractOutForSignature(query.data, ownerUserId)
+        : null,
+    [query.data, ownerUserId],
+  );
+
   return {
     cover,
+    outForSignature,
     /** `null` while the grant set is unknown — not the same as `false`. */
     canRead,
     /** `enabled: false` leaves a query pending forever — check `canRead` first. */
@@ -224,7 +241,7 @@ export function useUpdateWorkerContractDraft() {
       body,
     }: {
       contractId: string;
-      body: CreateWorkerContractRequest;
+      body: UpdateWorkerContractDraftRequest;
     }) => contractService.updateWorkerDraft(contractId, body),
     onSuccess: () => qc.invalidateQueries({ queryKey: WORKER_KEY }),
   });

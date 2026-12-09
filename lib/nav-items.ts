@@ -65,6 +65,23 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
+    id: "worker",
+    label: "Worker",
+    labelKey: "nav.worker",
+    items: [
+      { title: "Workers",     labelKey: "nav.workers",     url: "/dashboard/workers",          icon: Users,         permission: "worker:list", badge: "total" },
+      { title: "Schedule",    labelKey: "nav.tasks",       url: "/dashboard/tasks",            icon: ClipboardList, permission: "task:list_any", badge: "total" },
+      { title: "Dispatching", labelKey: "nav.dispatching", url: "/dashboard/dispatch",         icon: Truck,         permission: "task:assign_worker_any", badge: "expiring" },
+      // F-07 ·5 — disputed days wait here for an admin's ruling. `queue` badge
+      // renders nothing until `navBadgeCounts` is fed by the aggregate endpoint.
+      { title: "Complaints",  labelKey: "nav.complaints",  url: "/dashboard/complaints",      icon: MessageSquareWarning, permission: "task:list_any", badge: "queue" },
+      { title: "Leave",       labelKey: "nav.leave",       url: "/dashboard/leave",            icon: CalendarOff,   permission: "worker_leave_request:list_any", badge: "queue" },
+      { title: "Skill Requests", labelKey: "nav.skillRequests", url: "/dashboard/skill-requests", icon: Award,      permission: "worker_profession_request:read", badge: "queue" },
+      { title: "Attendance",  labelKey: "nav.attendance",  url: "/dashboard/attendance",       icon: CalendarCheck, permission: "system:attendance:read" },
+      { title: "Documents",   labelKey: "nav.documents",   url: "/dashboard/worker-documents", icon: FolderOpen,    permission: "worker:list", badge: "queue" },
+    ],
+  },
+  {
     id: "owner",
     label: "Owner",
     labelKey: "nav.owner",
@@ -82,23 +99,6 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
-    id: "worker",
-    label: "Worker",
-    labelKey: "nav.worker",
-    items: [
-      { title: "Workers",     labelKey: "nav.workers",     url: "/dashboard/workers",          icon: Users,         permission: "worker:list", badge: "total" },
-      { title: "Tasks",       labelKey: "nav.tasks",       url: "/dashboard/tasks",            icon: ClipboardList, permission: "task:list_any", badge: "total" },
-      { title: "Dispatching", labelKey: "nav.dispatching", url: "/dashboard/dispatch",         icon: Truck,         permission: "task:assign_worker_any", badge: "expiring" },
-      // F-07 ·5 — disputed days wait here for an admin's ruling. `queue` badge
-      // renders nothing until `navBadgeCounts` is fed by the aggregate endpoint.
-      { title: "Complaints",  labelKey: "nav.complaints",  url: "/dashboard/complaints",      icon: MessageSquareWarning, permission: "task:list_any", badge: "queue" },
-      { title: "Leave",       labelKey: "nav.leave",       url: "/dashboard/leave",            icon: CalendarOff,   permission: "worker_leave_request:list_any", badge: "queue" },
-      { title: "Skill Requests", labelKey: "nav.skillRequests", url: "/dashboard/skill-requests", icon: Award,      permission: "worker_profession_request:read", badge: "queue" },
-      { title: "Attendance",  labelKey: "nav.attendance",  url: "/dashboard/attendance",       icon: CalendarCheck, permission: "system:attendance:read" },
-      { title: "Documents",   labelKey: "nav.documents",   url: "/dashboard/worker-documents", icon: FolderOpen,    permission: "worker:list", badge: "queue" },
-    ],
-  },
-  {
     id: "agency",
     label: "Agency",
     labelKey: "nav.agency",
@@ -106,14 +106,14 @@ export const navGroups: NavGroup[] = [
     // opens to look something up, Requests is where work arrives.
     //
     // The gates are the real codes from `index/permissions/registry.md`, and they
-    // flow into `resolveRouteGate`, which matches by prefix — so a detail route
-    // (`/dashboard/agency-requests/{id}`) is covered by its list's gate with no
-    // entry of its own.
+    // flow into `resolveRouteGate` for the list page only; a detail route
+    // (`/dashboard/agency-requests/{id}`) has its own line in
+    // `DETAIL_ROUTE_GATES`.
     //
-    // ⚠ A gate does NOT hide these rows — `app-sidebar.tsx`'s `canSeeItem` dims
-    // and locks them instead, sending a click to `/forbidden?permission=…`.
-    // MODERATOR holds `agency_application:read` and NOT `agency:read`
-    // (`DatabaseSeeder.cs:1954,1960`), so for them exactly one of these two locks.
+    // A row whose gate the admin fails is hidden (`visibleNavGroups`). MODERATOR
+    // holds `agency_application:read` and NOT `agency:read`
+    // (`DatabaseSeeder.cs:1954,1960`), so for them Agencies is the one of these
+    // two that does not appear.
     items: [
       { title: "Agencies", labelKey: "nav.agencies",       url: "/dashboard/agencies",         icon: Briefcase, permission: "agency:read" },
       { title: "Requests", labelKey: "nav.agencyRequests", url: "/dashboard/agency-requests", icon: Inbox, permission: "agency_application:read", badge: "waiting" },
@@ -133,68 +133,132 @@ export const navGroups: NavGroup[] = [
         anyOf: ["conversation:list_any", "support_ticket:list_any"], badge: "waiting" },
       { title: "Settings", labelKey: "nav.settings", url: "/dashboard/settings", icon: Settings,
         anyOf: ["system:settings:read", "admin:list", "system:permission:read", "system:audit:read", "profession:create"] },
-      // ⚠ Still dim + lock + `/forbidden?permission=…` on a missing grant,
-      // NOT hidden outright. The design's own decision #05 says "The nav
-      // item is hidden, not disabled" — but the *only* nav-gating mechanism
-      // that exists in this app (`app-sidebar.tsx`'s `canSeeItem`/
-      // `lockedHref`) does the opposite for every row, deliberately, and the
-      // user approved that exact behaviour for this item one phase ago.
     ],
   },
 ]
 
 export const navItems: NavItem[] = navGroups.flatMap((g) => g.items)
 
+/** Whether an admin holding `permissions` may open this row. An ungated row is open to all. */
+export function canSeeNavItem(item: NavItem, permissions: ReadonlySet<string>): boolean {
+  if (item.anyOf) return item.anyOf.some((p) => permissions.has(p))
+  return !item.permission || permissions.has(item.permission)
+}
+
+/**
+ * The nav as this admin may use it. Rows they cannot open are left out, and so
+ * is any group with no rows left, so no header stands over nothing.
+ *
+ * Hidden, not dimmed: the design's decision #05 says "The nav item is hidden,
+ * not disabled", and on 2026-10-08 the product owner chose it over the dim +
+ * lock rows the panel shipped before. A moderator saw 14 locked rows out of
+ * 20. Hiding is not the protection, either way: every route's API still answers
+ * 403 to an admin without the grant.
+ */
+export function visibleNavGroups(
+  groups: NavGroup[],
+  permissions: ReadonlySet<string>,
+): NavGroup[] {
+  return groups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => canSeeNavItem(item, permissions)),
+    }))
+    .filter((group) => group.items.length > 0)
+}
+
 // ── Route access control ─────────────────────────────────────────────────────
-// The permission gate for a given dashboard route. `null` = no gate (any
-// authenticated admin may view). Consumed by BOTH the sidebar and the central
-// RouteGuard (which blocks page access). Backend still enforces every
-// [RequirePermission] independently — this layer is UX only.
-//
-// The sidebar no longer *hides* a gated row: per the nav spec it dims the row,
-// marks it with a lock and points it at `/forbidden?permission=<code>`, so an
-// operator can see the section exists and ask for the grant by name.
+// The permission a page URL needs before `RouteGuard` renders it (see
+// `lib/route-access.ts`). Backend still enforces every [RequirePermission]
+// independently — this layer is UX only.
 
 export type RouteGate = { permission?: string; anyOf?: string[] }
 
 /**
- * Extra gates for pages that are NOT top-level nav items (mostly settings
- * sub-pages). These use LONGER prefixes than the nav entries, so they win the
- * longest-prefix match below and get their own specific permission instead of
- * inheriting the broader `/dashboard/settings` anyOf gate.
+ * Gates for pages that are NOT nav items (settings sub-pages). Each one is the
+ * permission of the request the page makes on load.
  */
-const EXTRA_ROUTE_GATES: { prefix: string; permission?: string; anyOf?: string[] }[] = [
-  { prefix: "/dashboard/settings/admins",      permission: "admin:list" },
-  { prefix: "/dashboard/settings/admins/presets", permission: "system:permission:read" },
-  { prefix: "/dashboard/settings/audit",       permission: "system:audit:read" },
-  { prefix: "/dashboard/settings/professions", permission: "profession:create" },
-  { prefix: "/dashboard/skill-requests", permission: "worker_profession_request:read" },
-  { prefix: "/dashboard/settings/property-categories", permission: "property_category:update" },
+const EXTRA_ROUTE_GATES: { path: string; permission?: string; anyOf?: string[] }[] = [
+  { path: "/dashboard/settings/admins",              permission: "admin:list" },
+  { path: "/dashboard/settings/admins/presets",      permission: "system:permission:read" },
+  { path: "/dashboard/settings/audit",               permission: "system:audit:read" },
+  // These two lists are served to any signed-in admin (ProfessionsController.List,
+  // PropertyCategoriesController.List: `[Authorize]` only). The pages are for
+  // managing them, so either write grant opens them; one grant alone must not.
+  { path: "/dashboard/settings/professions",         anyOf: ["profession:create", "profession:update"] },
+  { path: "/dashboard/settings/property-categories", anyOf: ["property_category:create", "property_category:update"] },
+  // Same shape: GET /api/nationalities is open to any signed-in caller, and the
+  // page manages the list (worker-personal-details §3.2).
+  { path: "/dashboard/settings/nationalities",       anyOf: ["nationality:create", "nationality:update"] },
+  // Same shape: GET /api/worker-doc-types is open to any signed-in caller.
+  { path: "/dashboard/settings/document-types",      anyOf: ["worker_doc_type:create", "worker_doc_type:update"] },
 ]
 
-/** Routes always visible to any authenticated admin (no permission needed). */
-const OPEN_PREFIXES = ["/dashboard/profile"]
+/**
+ * Gates for detail pages. `*` stands for one path segment (the id). Each gate
+ * is the `x-permission` of the request the page makes on load, read from the
+ * live swagger on 2026-12-08, and it is NOT its list's gate: task detail needs
+ * `task_group:read_any` where the list needs `task:list_any`, worker detail
+ * `worker:read` where the list needs `worker:list`, an owner's documents
+ * `kyc:review` where the queue needs `kyc:read`. Inheriting the list's gate
+ * would bounce an admin from a page the API would serve them.
+ *
+ * Not here: `/dashboard/properties/*`. `GET /api/properties/{id}` checks
+ * `property:read` scoped to the property and has no global grant to name, so
+ * that page is left to the API's 403.
+ */
+const DETAIL_ROUTE_GATES: { path: string; permission: string }[] = [
+  { path: "/dashboard/owners/*",                      permission: "owner:read" },                      // GET /api/owners/{id}
+  { path: "/dashboard/owner-documents/*",             permission: "kyc:review" },                      // GET /api/admin/kyc/{ownerProfileId}
+  { path: "/dashboard/workers/*",                     permission: "worker:read" },                     // GET /api/admin/workers/{id}
+  { path: "/dashboard/worker-documents/*",            permission: "worker:read" },                     // GET /api/admin/workers/{id}
+  { path: "/dashboard/skill-requests/*",              permission: "worker_profession_request:read" },  // GET /api/admin/worker-skill-requests/{id}
+  { path: "/dashboard/agency-requests/*",             permission: "agency_application:read" },         // GET /api/agency-applications/{id}
+  { path: "/dashboard/tasks/*",                       permission: "task_group:read_any" },             // GET /api/tasks/groups/{id}
+  { path: "/dashboard/tasks/day/*",                   permission: "task:read_any" },                   // GET /api/tasks/{taskId}
+  { path: "/dashboard/complaints/*",                  permission: "task:read_any" },                   // GET /api/tasks/{taskId}
+  { path: "/dashboard/support/*",                     permission: "support_ticket:read_any" },         // GET /api/support-tickets/{id}
+  { path: "/dashboard/notifications/broadcasts/*",    permission: "notification:broadcast" },          // GET /api/broadcasts/{id}
+  { path: "/dashboard/notifications/broadcasts/*/edit", permission: "notification:broadcast" },
+  { path: "/dashboard/settings/admins/*",             permission: "admin:read" },                      // GET /api/admin/users/{id}
+]
 
 /**
- * Resolve the permission gate for a path (locale already stripped, e.g.
- * "/dashboard/owners/123"). Matches the longest configured prefix so detail
- * pages inherit their section's gate (`/dashboard/owners/123` → `owner:list`).
- * Returns `null` for open/ungated routes (e.g. the "/dashboard" overview).
+ * Static pages that sit where a detail page's id would. Next routes them to
+ * their own page, not to the `[id]` one, so a `*` gate must not claim them.
+ * They stay ungated, as before. (`settings/admins/presets` has its own exact
+ * gate above, which is checked first.)
+ */
+const STATIC_SIBLINGS = new Set([
+  "/dashboard/owners/deleted",
+  "/dashboard/properties/deleted",
+  "/dashboard/workers/deleted",
+  "/dashboard/notifications/broadcasts/new",
+])
+
+function matchesPattern(pattern: string, page: string): boolean {
+  const want = pattern.split("/")
+  const got = page.split("/")
+  return want.length === got.length && want.every((seg, i) => seg === "*" ? got[i] !== "" : seg === got[i])
+}
+
+/**
+ * The gate for this page (locale stripped, e.g. "/dashboard/owners"), or
+ * `null` for an ungated one.
+ *
+ * ⚠ **Never by prefix.** A list page matches its exact URL; a detail page
+ * matches its own pattern in `DETAIL_ROUTE_GATES`, with its own permission.
  */
 export function resolveRouteGate(path: string): RouteGate | null {
-  if (OPEN_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) return null
-
-  const entries = [
-    ...EXTRA_ROUTE_GATES,
-    ...navItems
+  const page = path.replace(/\/+$/, "") || "/"
+  const entry =
+    EXTRA_ROUTE_GATES.find((e) => e.path === page) ??
+    navItems
       .filter((i) => i.permission || i.anyOf)
-      .map((i) => ({ prefix: i.url, permission: i.permission, anyOf: i.anyOf })),
-  ].sort((a, b) => b.prefix.length - a.prefix.length)
-
-  for (const e of entries) {
-    if (path === e.prefix || path.startsWith(`${e.prefix}/`)) {
-      return { permission: e.permission, anyOf: e.anyOf }
-    }
-  }
-  return null
+      .map((i) => ({ path: i.url, permission: i.permission, anyOf: i.anyOf }))
+      .find((e) => e.path === page)
+  if (entry) return { permission: entry.permission, anyOf: entry.anyOf }
+  if (STATIC_SIBLINGS.has(page)) return null
+  const detail = DETAIL_ROUTE_GATES.find((e) => matchesPattern(e.path, page))
+  return detail ? { permission: detail.permission } : null
 }

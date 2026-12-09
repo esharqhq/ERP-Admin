@@ -248,7 +248,7 @@ export function DashboardHeader({healthUrl}: { healthUrl?: string }) {
                             ) : (
                                 <>
                                     {notifications.map((n) => {
-                                        const route = notificationRoute(n.entityType, n.entityId, n.type);
+                                        const route = notificationRoute(n.entityType, n.entityId, n.type, n.metadata);
                                         return (
                                             <DropdownMenuItem
                                                 key={n.id}

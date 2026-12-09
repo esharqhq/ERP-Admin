@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, FileText } from "lucide-react";
+import { ExternalLink, FileText, FlipHorizontal2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { CardRowsSkeleton, CardState } from "@/components/detail/card-state";
 import { DocApproveModal } from "@/components/workers/doc-approve-modal";
 import { DocRejectModal } from "@/components/workers/doc-reject-modal";
 import { openableFileUrl, resolveFileUrl } from "@/lib/http/files";
+import { serverTypeName } from "@/lib/onboarding/doc-set";
+import { workerTypeNames } from "@/lib/types/review-doc.types";
 import { normalizeStatus } from "@/lib/types/task.types";
 import { cn } from "@/lib/utils";
 import type { WorkerDocumentDto } from "@/lib/types/worker.types";
@@ -47,11 +48,17 @@ function DocRow({
   // the case where the server enum grew, falling back to the raw name rather
   // than throwing. Same derivation the owner card and the review workspace use —
   // these three lists must read alike.
+  //
+  // ⚠ Since 2026-12-08 the server's own name comes first: `type` reads `Other` for a
+  // residence permit and every admin-added type, so the derived label would call
+  // them all "Other".
   const raw = doc.type ?? "other";
   const typeKey = raw.charAt(0).toLowerCase() + raw.slice(1);
-  const label = tDoc.has(`docType.${typeKey}` as Parameters<typeof tDoc>[0])
-    ? tDoc(`docType.${typeKey}` as Parameters<typeof tDoc>[0])
-    : (doc.type ?? "—");
+  const label =
+    serverTypeName(workerTypeNames(doc), locale) ??
+    (tDoc.has(`docType.${typeKey}` as Parameters<typeof tDoc>[0])
+      ? tDoc(`docType.${typeKey}` as Parameters<typeof tDoc>[0])
+      : (doc.type ?? "—"));
 
   function formatDate(iso: string | null): string {
     if (!iso) return "—";
@@ -63,6 +70,9 @@ function DocRow({
 
   // No link for a type that would open as a live page (`openableFileUrl`).
   const fileHref = openableFileUrl(resolveFileUrl(doc.fileUrl));
+  // The back of an ID card or residence permit (2026-12-08): the verdict below is
+  // for the whole card, so both sides must be one click away.
+  const backHref = openableFileUrl(resolveFileUrl(doc.backFileUrl));
 
   const provenance = pending
     ? t("uploaded", { date: formatDate(doc.createdAt) })
@@ -96,6 +106,18 @@ function DocRow({
               aria-label={t("open", { document: label })}
             >
               <ExternalLink className="size-3" />
+            </a>
+          ) : null}
+          {backHref ? (
+            <a
+              href={backHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 text-muted-foreground hover:text-foreground"
+              aria-label={t("openBack", { document: label })}
+              title={t("openBack", { document: label })}
+            >
+              <FlipHorizontal2 className="size-3" />
             </a>
           ) : null}
         </span>
@@ -179,7 +201,7 @@ function DocRow({
  * rendered as "no documents": that would report a fact about this worker on the
  * strength of a fact about the admin.
  */
-export function WorkerDocumentsCard({
+export function WorkerDocumentsPanel({
   docs,
   canRead,
   isLoading,
@@ -202,27 +224,12 @@ export function WorkerDocumentsCard({
   isRejecting: boolean;
 }) {
   const t = useTranslations("workers.docs");
-  const pendingCount = docs.filter(
-    (d) => normalizeStatus(d.status) === "pending",
-  ).length;
 
+  // The title and the pending count ride the tab (`WorkerRecordsCard`).
   return (
-    <Card id="worker-documents" className="scroll-mt-24">
-      <CardHeader className="flex flex-row items-start justify-between gap-2">
-        <div className="flex flex-col gap-0.5">
-          <h2 className="font-heading text-sm font-semibold tracking-tight">
-            {t("title")}
-          </h2>
-          <p className="text-[10px] text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        {pendingCount > 0 ? (
-          <Badge tone="warning" className="tabular-nums">
-            {pendingCount}
-          </Badge>
-        ) : null}
-      </CardHeader>
-
-      <CardContent>
+    <div className="flex flex-col gap-3">
+      <p className="text-[11px] text-muted-foreground">{t("subtitle")}</p>
+      <div>
         {canRead === false ? (
           <CardState
             icon={<FileText className="size-7" />}
@@ -253,7 +260,12 @@ export function WorkerDocumentsCard({
             ))}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
+}
+
+/** Documents still waiting on a verdict — the count on the tab. */
+export function pendingDocCount(docs: WorkerDocumentDto[]): number {
+  return docs.filter((d) => normalizeStatus(d.status) === "pending").length;
 }

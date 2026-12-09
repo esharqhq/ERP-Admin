@@ -7,6 +7,7 @@ import {
   workerSubjectRow,
   ownerContractSubjectId,
   ownerContractUserId,
+  ownerHasContractOutForSignature,
   withCover,
   type SubjectCover,
   type SubjectRow,
@@ -17,7 +18,7 @@ const DAY = 86_400_000;
 /** 2026-08-07T00:00:00Z, as a day-start — the shape `useToday()` produces. */
 const TODAY = Date.parse("2026-08-07T00:00:00.000Z");
 
-function cover(from: string, to: string, phase: SubjectCover["phase"]): SubjectCover {
+function cover(from: string, to: string | null, phase: SubjectCover["phase"]): SubjectCover {
   return { from, to, phase };
 }
 /** ISO instant `n` days from TODAY, at an awkward hour to prove hours are ignored. */
@@ -76,6 +77,34 @@ describe("coverPresentation — annotate", () => {
 
   it("annotates a row that does not cover today even though both dates look innocent", () => {
     expect(coverPresentation(cover(iso(14), iso(400), "Scheduled"), TODAY).annotate).toBe(true);
+  });
+});
+
+describe("a contract with no end date", () => {
+  it("is quiet and annotated as permanent, never red 'ends today'", () => {
+    // The trap: Date.parse(null) is NaN, which used to fall to daysLeft 0 —
+    // critical tone and "Ends today" on every signed permanent contract.
+    const c = coverPresentation(cover(iso(-100), null, "InForce"), TODAY);
+    expect(c).toMatchObject({ daysLeft: null, tone: "muted", annotate: false });
+    expect(coverNoteKey("InForce", c)).toEqual({ key: "cover.permanent" });
+  });
+
+  it("still says when it starts, and still reads as ended once ended", () => {
+    const scheduled = coverPresentation(cover(iso(5), null, "Scheduled"), TODAY);
+    expect(coverNoteKey("Scheduled", scheduled)).toEqual({
+      key: "cover.startsIn",
+      values: { days: 5 },
+    });
+    const ended = coverPresentation(cover(iso(-100), null, "Terminated"), TODAY);
+    expect(coverNoteKey("Terminated", ended)).toEqual({ key: "cover.endedEarly" });
+  });
+
+  it("governs over a dated row in the same phase — it runs later than any date", () => {
+    const rows = [
+      { ownerProfileId: "a", eligibleFrom: iso(-400), eligibleTo: iso(-10), phase: "Expired" },
+      { ownerProfileId: "a", eligibleFrom: iso(-300), eligibleTo: null, phase: "Expired" },
+    ] as unknown as AdminOwnerContractDto[];
+    expect(indexCover(rows, ownerContractSubjectId).get("a")?.to).toBeNull();
   });
 });
 
@@ -164,6 +193,25 @@ describe("ownerContractUserId", () => {
 
     expect(indexCover(rows, ownerContractUserId).get("user-1")?.phase).toBe("InForce");
     expect(indexCover(rows, ownerContractSubjectId).get("user-1")).toBeUndefined();
+  });
+});
+
+describe("ownerHasContractOutForSignature", () => {
+  const rows = [
+    { ownerProfileId: "p1", ownerUserId: "user-1", eligibleFrom: iso(-10), eligibleTo: iso(20), phase: "InForce" },
+    { ownerProfileId: "p1", ownerUserId: "user-1", eligibleFrom: iso(21), eligibleTo: iso(400), phase: "Sent" },
+    { ownerProfileId: "p2", ownerUserId: "user-2", eligibleFrom: iso(-10), eligibleTo: iso(20), phase: "InForce" },
+  ] as unknown as AdminOwnerContractDto[];
+
+  it("sees a Sent renewal behind a contract in force", () => {
+    // indexCover would answer InForce for user-1 and hide the Sent row.
+    expect(indexCover(rows, ownerContractUserId).get("user-1")?.phase).toBe("InForce");
+    expect(ownerHasContractOutForSignature(rows, "user-1")).toBe(true);
+  });
+
+  it("is false for an owner with no Sent row", () => {
+    expect(ownerHasContractOutForSignature(rows, "user-2")).toBe(false);
+    expect(ownerHasContractOutForSignature([], "user-1")).toBe(false);
   });
 });
 

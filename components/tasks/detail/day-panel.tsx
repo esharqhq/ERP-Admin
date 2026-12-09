@@ -3,9 +3,11 @@
 import { LockKeyhole, MessageSquareWarning, ShieldCheck, Star, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DayAlertBox } from "@/components/tasks/detail/day-alert";
+import { DayMedia } from "@/components/tasks/detail/day-media";
 import { DayStateChip } from "@/components/tasks/detail/day-state-chip";
 import { DayTimeline } from "@/components/tasks/detail/day-timeline";
 import { DayWorkers } from "@/components/tasks/detail/day-workers";
+import { SiteBlock } from "@/components/tasks/detail/site-block";
 import type { DetailModal } from "@/components/tasks/detail/detail-modals";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -14,12 +16,14 @@ import { Link } from "@/i18n/navigation";
 import { dayActions, isClosedDay, visibleDayActions } from "@/lib/tasks/detail/day-actions";
 import { formatDayLong, formatHm, instant } from "@/lib/tasks/detail/day-time";
 import { supervisorLabel } from "@/lib/tasks/detail/day-view";
+import { daySite } from "@/lib/tasks/detail/site-location";
 import { canonicalTaskStatus } from "@/lib/tasks/status-vocab";
 import type { TaskComplaintDto, TaskItemDto } from "@/lib/types/task.types";
 
 /**
  * The selected day: title, buttons (`dayActions`, one solid primary at most),
- * timeline, alert, supervisor + summary, workers.
+ * timeline, alert, supervisor + summary, the day's site (only when the booking's days
+ * disagree on it), the team's photos, workers.
  */
 export function DayPanel({
   task,
@@ -27,6 +31,8 @@ export function DayPanel({
   now,
   locale,
   todayKey,
+  walkIn,
+  showSite = false,
   onModal,
 }: {
   task: TaskItemDto;
@@ -34,6 +40,10 @@ export function DayPanel({
   now: number;
   locale: string;
   todayKey: string;
+  /** The booking is a walk-in order; `null` while that is not known yet. */
+  walkIn: boolean | null;
+  /** The booking's days disagree on where the job is, so this day shows its own (§0l). */
+  showSite?: boolean;
   onModal: (m: Exclude<DetailModal, null>) => void;
 }) {
   const t = useTranslations("tasks.detail");
@@ -129,7 +139,7 @@ export function DayPanel({
       </div>
 
       <DayTimeline task={task} locale={locale} />
-      <DayAlertBox task={task} complaint={complaint} now={now} locale={locale} />
+      <DayAlertBox task={task} complaint={complaint} now={now} locale={locale} walkIn={walkIn} />
 
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div className="flex flex-col gap-1 rounded-xl bg-muted/40 p-3 ring-1 ring-inset ring-border">
@@ -148,6 +158,10 @@ export function DayPanel({
           </span>
         </div>
       </div>
+
+      {showSite ? <SiteBlock site={daySite(task, walkIn)} walkIn={walkIn} /> : null}
+
+      <DayMedia task={task} />
 
       <DayWorkers
         task={task}

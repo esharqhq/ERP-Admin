@@ -63,6 +63,20 @@ export interface TaskItemDto {
   groupId: string;
   propertyId: string;
   propertyName: string | null;
+  /**
+   * Where the job is (§0l, 2026-10-06) — **exactly the point check-in tests**: a
+   * walk-in order's own coordinates, else the property's. Admins get it on every
+   * day. `null` is never (0,0): the day has no location (check-in answers
+   * `geofence_target_missing`) or its booking/property was deleted. `siteLng` is
+   * `null` exactly when `siteLat` is. Read it through `daySite`.
+   */
+  siteLat?: number | null;
+  siteLng?: number | null;
+  /**
+   * The property's street. A deleted booking or property keeps it (its point goes
+   * `null`); a walk-in day carries the placeholder "Manual order — address per order".
+   */
+  propertyAddress?: string | null;
   scheduledDate: string; // "yyyy-MM-dd"
   scheduledAt: string;
   deadline: string | null;

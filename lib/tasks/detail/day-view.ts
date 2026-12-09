@@ -42,6 +42,7 @@ export interface DayNote {
     | "late"
     | "onSite"
     | "waitingOwner"
+    | "walkInReview"
     | "disputed"
     | "closure"
     | "noReason"
@@ -55,8 +56,11 @@ export interface DayNote {
   how?: CancelHow | null;
 }
 
-/** The one-line note under a day's chip in the days list — spec §4.1. */
-export function dayNote(task: TaskItemDto, now: number): DayNote {
+/**
+ * The one-line note under a day's chip in the days list — spec §4.1.
+ * `walkIn`: see `dayAlert` — a walk-in day in review waits for the timer, not an owner.
+ */
+export function dayNote(task: TaskItemDto, now: number, walkIn: boolean | null = false): DayNote {
   switch (canonicalTaskStatus(task.status)) {
     case "pending": {
       if (isStartPassed(task, now)) return { key: "startPassed", tone: "warning" };
@@ -74,7 +78,9 @@ export function dayNote(task: TaskItemDto, now: number): DayNote {
         : { key: "onSite", at: instant(task.startedAt), tone: "muted" };
     }
     case "inReview":
-      return { key: "waitingOwner", tone: "muted" };
+      return walkIn === true
+        ? { key: "walkInReview", at: autoAcceptAt(task), tone: "warning" }
+        : { key: "waitingOwner", tone: "muted" };
     case "rejected":
       return { key: "disputed", tone: "danger" };
     case "done":
