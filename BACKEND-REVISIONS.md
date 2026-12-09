@@ -71,7 +71,7 @@ guide is not current to it. Every row was audited; `—` no longer means "never 
 | `f-04b-worker-availability.md` | companion set | 2026-11-25 | **2026-12-08** (§3–§7) | ✅ | ✅ 11-25 read side built on the Matrix 12-08; ✅ WP13 + D5 — the admin's seven writes, the lock and the monthly maximum on Worker Detail's Availability card 12-08 (§4). |
 | `f-04c-username-at-setup.md` | companion set | 2026-08-19 | — | ⚠ | WP13 (username on detail). |
 | `worker-personal-details.md` | companion set | 2026-11-25 | **2026-12-08** (§3, §4) | ✅ | **New 11-25.** ✅ §3 the nationality list built 12-08; ✅ §4 `personalDetails` and the admin correction built 12-08. `age` removed from our type 12-08. |
-| `analytics-and-hours.md` | companion set | 2026-10-26 | — | ⚠ | **New 10-26.** **D8**: `/api/analytics/admin/hours` unused; admin home's `totals.owners` includes the walk-in owner — check the home tile's wording. |
+| `analytics-and-hours.md` | companion set | 2026-10-26 | 2026-12-09 (§7) | ✅ | **New 10-26.** **D8**: `/api/analytics/admin/hours` unused; admin home's `totals.owners` includes the walk-in owner — check the home tile's wording. |
 | `register-merge.md` | companion set | 2026-11-25 | **2026-11-25** | ✅ | `employeeType`/`address` removed, rows keyed on id. 10-09/11-25 sentences are worker-app or carried by `f-04b`/`worker-personal-details` rows. Export half N/A (no export). |
 | `deleted-account-email-release.md` | companion set | 2026-09-08 | 2026-09-21 | ✅ | ⚠ **Revision older than absorption on purpose:** the restore doors shipped 2026-09-10 as `Kind: fix` without a Revision bump — watching Revisions alone would never have surfaced them. Both built and gated. |
 | `worker-doc-approved-delete-guard.md` | standalone | 2026-12-08 | 2026-07-01 | ✅ | Verified (was "assumed"): the bell row is non-navigable. 10-26: its audit row is `WorkerDocApprovedRemoved`, readable in the audit log. 12-08: the body names the type, `metadata.docTypeId` added — server text, read not checked against the bell. |
@@ -172,6 +172,10 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
 - **D8 — Hours and the admin home** · `analytics-and-hours` · 10-26 (new guide). `/api/analytics/admin/hours` is
   unused (available); admin home `totals.owners` includes the walk-in owner — check the tile's wording. A worker
   marked absent still counts hours (backend gap `G_HoursCountAbsentWorkers`, ruled to change): build nothing on it.
+  - ✅ 2026-12-09: the Owners tile subtracts the walk-in owner (`lib/analytics/home.ts`, floor 0, as §7 says); the
+    tiles' icons take tokens, numbers mono; the cards say what they count — "Days under way" (`CheckedIn` now),
+    "Days by state" (all six, days not bookings), the trend's second line "Handed in".
+  - Open, not owed: an hours chart from `/admin/hours` — needs its own spec first.
 - **D9 — Worker document types** · `onboarding-and-active-gate` §5.3/§7, `f-03-1`, `worker-doc-approved-delete-guard`,
   `contract-lifecycle`, `f-06-a` · 12-08 (breaking), at `769e6e04`. Every shape live in the swagger 2026-12-08.
   - ✅ **Built 2026-12-08** ([§4](#2026-12-08--worker-documents-the-residence-permit-and-the-back-of-the-card-d9)):

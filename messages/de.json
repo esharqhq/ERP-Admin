@@ -2037,18 +2037,18 @@
       "workers": "Mitarbeiter",
       "owners": "Eigentümer",
       "properties": "Immobilien",
-      "activeTasks": "Aktive Aufgaben"
+      "activeTasks": "Laufende Tage"
     },
     "trend": {
-      "title": "Aufgaben-Trend",
-      "desc": "Erstellt vs. abgeschlossen — letzte 30 Tage",
+      "title": "Tage",
+      "desc": "Angelegt vs. abgegeben · letzte 30 Tage",
       "created": "Erstellt",
-      "completed": "Abgeschlossen"
+      "completed": "Abgegeben"
     },
     "statusBreakdown": {
-      "title": "Aufgabenstatus",
-      "desc": "Verteilung der Aufgabengruppen nach Status",
-      "empty": "Noch keine Aufgabengruppen"
+      "title": "Tage nach Status",
+      "desc": "Alle Tage der Plattform nach ihrem Status",
+      "empty": "Noch keine Tage"
     },
     "topWorkers": {
       "title": "Top-Mitarbeiter",

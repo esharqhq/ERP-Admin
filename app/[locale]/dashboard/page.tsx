@@ -20,17 +20,21 @@ import { useAdminHome } from "@/hooks/use-analytics";
 import { useCurrentPermissions } from "@/hooks/use-current-permissions";
 import { TrendChart, StatusDonut } from "@/components/dashboard/dashboard-charts";
 import { StaffingAlertCard } from "@/components/dashboard/staffing-alert-card";
+import { homeTileValue } from "@/lib/analytics/home";
 import type { AdminHomeTotals } from "@/lib/types/analytics.types";
 
+/**
+ * The four counters. The icons only label the tile, so they take the muted ink
+ * rather than a colour each (AGENTS.md: tokens only, no Tailwind palette).
+ */
 const KPI_META: {
   key: keyof AdminHomeTotals;
   icon: typeof Users;
-  color: string;
 }[] = [
-  { key: "workers", icon: Users, color: "text-blue-500" },
-  { key: "owners", icon: Building2, color: "text-emerald-500" },
-  { key: "properties", icon: Home, color: "text-purple-500" },
-  { key: "activeTasks", icon: ClipboardList, color: "text-orange-500" },
+  { key: "workers", icon: Users },
+  { key: "owners", icon: Building2 },
+  { key: "properties", icon: Home },
+  { key: "activeTasks", icon: ClipboardList },
 ];
 
 export default function DashboardPage() {
@@ -85,20 +89,20 @@ export default function DashboardPage() {
 
       {/* KPI row */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {KPI_META.map(({ key, icon: Icon, color }) => (
+        {KPI_META.map(({ key, icon: Icon }) => (
           <Card key={key}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 {t(`kpi.${key}`)}
               </CardTitle>
-              <Icon className={`size-4 ${color}`} />
+              <Icon className="size-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               {isLoading ? (
                 <Skeleton className="h-8 w-16 rounded-md" />
               ) : (
-                <div className="text-3xl font-bold tracking-tight">
-                  {(data?.totals?.[key] ?? 0).toLocaleString(locale)}
+                <div className="font-mono text-3xl font-semibold tabular-nums tracking-tight">
+                  {homeTileValue(key, data?.totals).toLocaleString(locale)}
                 </div>
               )}
             </CardContent>

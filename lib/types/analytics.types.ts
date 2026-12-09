@@ -7,8 +7,10 @@
 
 export interface AdminHomeTotals {
   workers: number;
+  /** ⚠ Includes the walk-in owner (guide §7): show it through `homeTileValue`. */
   owners: number;
   properties: number;
+  /** The days `CheckedIn` right now; a day in review is not in it. */
   activeTasks: number;
 }
 
@@ -53,9 +55,10 @@ export interface AdminHomeDto {
    *
    * ⚠ The statuses it returns are **task** statuses (`Pending`, `CheckedIn`,
    * `InReview`, `Done`, `Cancelled`), not the four `TaskGroupStatusName`s the
-   * card's copy still claims. `StatusDonut` has a colour for each (since
-   * 2026-09-25), and a state it does not know falls back to `STATUS_FALLBACK` —
-   * but the card's description is still wrong.
+   * card's copy once claimed. `StatusDonut` has a colour for each (since
+   * 2026-09-25), and a state it does not know falls back to `STATUS_FALLBACK`.
+   * Since 2026-12-09 the card says "days by state" (guide §7: all six states,
+   * `Rejected` included, counting days, not bookings).
    */
   dayStatusBreakdown: StatusBreakdownItem[] | null;
   topWorkers: TopWorkerItem[] | null;

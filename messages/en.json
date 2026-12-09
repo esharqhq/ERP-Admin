@@ -2037,18 +2037,18 @@
       "workers": "Workers",
       "owners": "Owners",
       "properties": "Properties",
-      "activeTasks": "Active Tasks"
+      "activeTasks": "Days under way"
     },
     "trend": {
-      "title": "Task Trend",
-      "desc": "Created vs completed — last 30 days",
+      "title": "Days",
+      "desc": "Created vs handed in · last 30 days",
       "created": "Created",
-      "completed": "Completed"
+      "completed": "Handed in"
     },
     "statusBreakdown": {
-      "title": "Task Status",
-      "desc": "Distribution of task groups by status",
-      "empty": "No task groups yet"
+      "title": "Days by state",
+      "desc": "Every day on the platform, by its state",
+      "empty": "No days yet"
     },
     "topWorkers": {
       "title": "Top Workers",
