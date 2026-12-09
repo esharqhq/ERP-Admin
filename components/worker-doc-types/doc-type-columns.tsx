@@ -62,8 +62,10 @@ function NameCell({ type }: { type: WorkerDocTypeDto }) {
 }
 
 /**
- * Name (locked, the other language under it), group, sides, required, state,
- * actions. Kept in the server's order — identity first, "Other document" last —
+ * Name (locked, the other language under it), sides, required, state, actions.
+ * No group column: the identity group is what the lock and "Any identity type" in
+ * the required cell already say, and the group filter stays. Widths stay near the
+ * nationalities table's, so the actions are not pushed off the card. Kept in the server's order — identity first, "Other document" last —
  * which is the order the worker's app shows; sorting by a column is still offered.
  */
 export function useDocTypeColumns(
@@ -78,21 +80,14 @@ export function useDocTypeColumns(
         id: "name",
         label: t("columns.name"),
         locked: true,
-        className: "min-w-[240px]",
+        className: "min-w-[220px]",
         cell: (row) => <NameCell type={row} />,
         compare: (a, b) => docTypeName(a, locale).localeCompare(docTypeName(b, locale), locale),
       },
       {
-        id: "group",
-        label: t("columns.group"),
-        className: "w-[120px]",
-        cell: (row) => <span className="text-sm">{groupLabel(t, row.group)}</span>,
-        compare: (a, b) => String(a.group).localeCompare(String(b.group)),
-      },
-      {
         id: "sides",
         label: t("columns.sides"),
-        className: "w-[170px]",
+        className: "w-[140px]",
         cell: (row) => (
           <span className="text-sm">{row.sides === 2 ? t("sides.two") : t("sides.one")}</span>
         ),
@@ -101,14 +96,14 @@ export function useDocTypeColumns(
       {
         id: "required",
         label: t("columns.required"),
-        className: "w-[200px]",
+        className: "w-[150px]",
         cell: (row) => <RequiredCell type={row} />,
         compare: (a, b) => Number(b.isRequired) - Number(a.isRequired),
       },
       {
         id: "status",
         label: t("columns.status"),
-        className: "w-[130px]",
+        className: "w-[120px]",
         cell: (row) => <DocTypeStatusBadge type={row} />,
         compare: (a, b) => Number(b.isActive) - Number(a.isActive),
       },

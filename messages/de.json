@@ -4589,7 +4589,7 @@
     "required": {
       "yes": "Pflicht",
       "no": "Optional",
-      "identity": "Eine der Ausweisarten"
+      "identity": "Eine beliebige Ausweisart"
     },
     "status": {
       "active": "Aktiv",

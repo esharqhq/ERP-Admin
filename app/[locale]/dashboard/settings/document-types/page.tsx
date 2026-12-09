@@ -108,8 +108,9 @@ export default function DocumentTypesPage() {
           >
             <Pencil className="size-4" />
           </Button>
-          {/* A locked type cannot be switched off (`document_type_locked`). */}
-          {row.isLocked ? null : (
+          {/* A locked type cannot be switched off (`document_type_locked`); the
+              spacer keeps its pencil in line with the other rows'. */}
+          {row.isLocked ? <span aria-hidden className="inline-block size-9" /> : (
             <Button
               variant="ghost"
               size="icon-sm"

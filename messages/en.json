@@ -4589,7 +4589,7 @@
     "required": {
       "yes": "Required",
       "no": "Optional",
-      "identity": "One of the identity types"
+      "identity": "Any identity type"
     },
     "status": {
       "active": "Active",
