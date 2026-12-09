@@ -13,6 +13,18 @@ export const leaveService = {
   },
 
   /**
+   * One request (task-lifecycle §5a). Any admin since 2026-10-13 — before that the
+   * server answered an admin an empty `403`. A missing id answers `404`
+   * problem-details, no `error` field.
+   */
+  get: async (id: string): Promise<WorkerLeaveRequestDto> => {
+    const { data } = await apiClient.get<WorkerLeaveRequestDto>(
+      `/api/worker-leave-requests/${id}`,
+    );
+    return data;
+  },
+
+  /**
    * worker_leave_request:approve — approves a PENDING request: deletes the affected
    * TaskWorker row(s) and auto-resolves the linked support ticket (server-side, one tx).
    */

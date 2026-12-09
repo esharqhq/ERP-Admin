@@ -396,6 +396,8 @@ for (const [route, method] of [
   ["/api/worker-doc-types", "get"],
   ["/api/worker-doc-types", "post"],
   ["/api/worker-doc-types/{id}", "put"],
+  // task-lifecycle §5a — the leave screen's ?request= link (admins since 2026-10-13).
+  ["/api/worker-leave-requests/{id}", "get"],
 ]) {
   if (swagger.paths[route]?.[method]) ok(`route ${method.toUpperCase()} ${route}`);
   else bad(`route ${method.toUpperCase()} ${route} missing`);

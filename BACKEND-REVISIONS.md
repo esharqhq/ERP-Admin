@@ -168,7 +168,9 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
   §9 (who may call what); make `TaskItemDto.complaint` and `TaskWorkerDto.agency` optional where typed as always
   present; ~~an unknown day's photo list is now `404 task_not_found`~~ ✅ handled 2026-12-08 on Task Detail's
   team photos ([§4](#2026-12-08--task-detail-the-teams-photos-close-out-d7-day-media)); the outcome door refuses a missing `outcome`; `GET /api/worker-leave-requests/{id}` works for
-  admins since 10-13 (available, not owed).
+  admins since 10-13 — ✅ 2026-12-09: the leave screen reads it for a `?request=` its tab does not hold, and moves
+  to that request's tab (`lib/leave/selection.ts`); only a dead id is dropped. The bells still point at the ticket
+  (`entityType: "SupportTicket"`, no leave id in them), so nothing in the bell links here.
 - **D8 — Hours and the admin home** · `analytics-and-hours` · 10-26 (new guide). `/api/analytics/admin/hours` is
   unused (available); admin home `totals.owners` includes the walk-in owner — check the tile's wording. A worker
   marked absent still counts hours (backend gap `G_HoursCountAbsentWorkers`, ruled to change): build nothing on it.
