@@ -357,7 +357,7 @@
       "requiredIncomplete": "Required set is incomplete",
       "requiredBodyCompany": "An identity document plus a company registration. A business licence does not stand in for the registration.",
       "requiredBodyPerson": "An identity document. This owner is a natural person, so no company file is required.",
-      "requiredBodyWorker": "An identity document: ID card, passport or residence permit. Other types an admin marks as required are checked when the worker submits.",
+      "requiredBodyWorker": "An identity document: ID card, passport or residence permit. No other type is marked required.",
       "uploadedOn": "uploaded {date}",
       "openOriginal": "Open original",
       "zoomIn": "Zoom in",
@@ -442,7 +442,9 @@
       "stillOpenableTitle": "Still openable",
       "stillOpenableBody": "Files stay readable after approval. Re-deciding one changes nothing about the account or the contract.",
       "contractLockedTitle": "Contract — step 2",
-      "contractLockedHint": "Opens in this column once the submission is approved."
+      "contractLockedHint": "Opens in this column once the submission is approved.",
+      "requiredBodyWorkerTypes": "An identity document (ID card, passport or residence permit), plus one of each type an admin marked required: {types}.",
+      "requiredMissingTypes": "Missing: {types}."
     },
     "queue": {
       "pageTruncated": "Showing {loaded} of {total}. Search, filters and sorting below apply to these {loaded} only — narrow with the tabs above to see the rest.",
@@ -523,7 +525,8 @@
     "walkIn": "Walk-in",
     "broadcasts": "Broadcasts",
     "system": "System",
-    "complaints": "Complaints"
+    "complaints": "Complaints",
+    "docTypes": "Document types"
   },
   "auth": {
     "logout": "Logout",
@@ -3475,7 +3478,9 @@
       "TASK_GROUP_CREATED_BY_ADMIN": "created an order",
       "NATIONALITY_CREATED": "added a nationality",
       "NATIONALITY_UPDATED": "changed a nationality",
-      "WORKER_PROFESSION_GRANTED": "gave a worker a skill"
+      "WORKER_PROFESSION_GRANTED": "gave a worker a skill",
+      "WORKER_DOC_TYPE_CREATED": "added a document type",
+      "WORKER_DOC_TYPE_UPDATED": "changed a document type"
     },
     "details": {
       "overrode": "Overrode: {list}",
@@ -4555,6 +4560,88 @@
         "deleted": "soft-deleted"
       },
       "overrides": "{reason} · stage: {stage}"
+    }
+  },
+  "docTypes": {
+    "title": "Document types",
+    "subtitle": "The documents a worker uploads, and which of them they must upload. One identity document is always required — an ID card, a passport or a residence permit — and those three can only be renamed.",
+    "list": "Document types",
+    "new": "New document type",
+    "searchPlaceholder": "Search name",
+    "emptyTitle": "No document types",
+    "emptyBody": "The server seeds the identity types, so an empty list means it could not be read.",
+    "columns": {
+      "name": "Name",
+      "group": "Group",
+      "sides": "Sides",
+      "required": "Required",
+      "status": "State",
+      "actions": "Actions"
+    },
+    "group": {
+      "Identity": "Identity",
+      "Other": "Other"
+    },
+    "sides": {
+      "one": "One file",
+      "two": "Front and back"
+    },
+    "required": {
+      "yes": "Required",
+      "no": "Optional",
+      "identity": "One of the identity types"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Switched off"
+    },
+    "filters": {
+      "status": "State",
+      "group": "Group"
+    },
+    "lockedHint": "An identity type: it can only be renamed.",
+    "form": {
+      "createTitle": "Add a document type",
+      "editTitle": "Edit the document type",
+      "create": "Add",
+      "nameDe": "German name",
+      "nameEn": "English name",
+      "nameDePlaceholder": "e.g. Arbeitserlaubnis",
+      "nameEnPlaceholder": "e.g. Work permit",
+      "sides": "Files per upload",
+      "sidesOne": "One file",
+      "sidesTwo": "Front and back",
+      "required": "Required at submit",
+      "requiredHint": "A worker cannot submit without one document of this type.",
+      "lockedNote": "This is an identity type. Only its names can change; one identity document of any type is always required.",
+      "cannotBeRequired": "\"Other document\" can never be required.",
+      "newInOther": "A new type goes in the Other group.",
+      "oldAppWarning": "Old app versions send \"Other document\" as one file. Making it two-sided refuses those uploads until workers update.",
+      "problems": {
+        "required": "Required.",
+        "tooLong": "At most 100 characters."
+      }
+    },
+    "deactivate": {
+      "action": "Switch off",
+      "title": "Switch off this document type",
+      "confirm": "{name} leaves the worker's list, so nobody can upload it from now on, and it is no longer required. Documents already uploaded keep it.",
+      "oldAppWarning": "Old app versions send \"Other document\" for every other file. Switching it off refuses those uploads until workers update."
+    },
+    "activate": {
+      "action": "Switch on",
+      "title": "Switch on this document type",
+      "confirm": "{name} goes back into the worker's list."
+    },
+    "errors": {
+      "invalidName": "A name cannot be blank.",
+      "invalidSides": "A document has one file or two.",
+      "locked": "An identity type can only be renamed.",
+      "cannotBeRequired": "\"Other document\" can never be required.",
+      "notFound": "This document type no longer exists. Reload the list.",
+      "forbidden": "You do not have permission to change document types.",
+      "generic": "Could not save. Please try again.",
+      "toggleGeneric": "Could not change the state. Please try again."
     }
   }
 }

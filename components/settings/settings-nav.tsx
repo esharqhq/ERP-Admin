@@ -3,7 +3,7 @@
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
-import { Settings, UserCog, ShieldCheck, Briefcase, Tag, Flag } from "lucide-react"
+import { Settings, UserCog, ShieldCheck, Briefcase, Tag, Flag, FileStack } from "lucide-react"
 import { useCurrentPermissions } from "@/hooks/use-current-permissions"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
@@ -26,6 +26,8 @@ const NAV_ITEMS: SettingsNavItem[] = [
   // Gated on :update, as property categories: it is what makes the retired
   // entries visible and what the deactivate toggle needs.
   { href: "/dashboard/settings/nationalities", labelKey: "nationalities", icon: Flag, permission: "nationality:update", exact: false },
+  // Gated on :update, as above: it is what shows the switched-off types.
+  { href: "/dashboard/settings/document-types", labelKey: "docTypes", icon: FileStack, permission: "worker_doc_type:update", exact: false },
   { href: "/dashboard/settings/audit",       labelKey: "auditLog",    icon: ShieldCheck, permission: "system:audit:read",      exact: false },
 ]
 

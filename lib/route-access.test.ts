@@ -90,6 +90,20 @@ describe("resolveRouteGate", () => {
   });
 });
 
+describe("document types gate", () => {
+  it("opens the document type list to either write grant, and to nobody else", () => {
+    expect(resolveRouteGate("/dashboard/settings/document-types")).toEqual({
+      anyOf: ["worker_doc_type:create", "worker_doc_type:update"],
+    });
+    expect(
+      routeAccess("/dashboard/settings/document-types", new Set(["worker_doc_type:update"]), "server"),
+    ).toEqual({ kind: "allow" });
+    expect(
+      routeAccess("/dashboard/settings/document-types", new Set(["worker:read"]), "server").kind,
+    ).toBe("deny");
+  });
+});
+
 describe("routeAccess", () => {
   it("allows an ungated page without waiting for permissions", () => {
     expect(routeAccess("/dashboard", null, "cache")).toEqual({ kind: "allow" });

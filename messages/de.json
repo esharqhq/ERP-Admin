@@ -357,7 +357,7 @@
       "requiredIncomplete": "Pflichtunterlagen unvollständig",
       "requiredBodyCompany": "Ein Identitätsnachweis plus ein Handelsregisterauszug. Ein Gewerbeschein ersetzt den Auszug nicht.",
       "requiredBodyPerson": "Ein Identitätsnachweis. Dieser Eigentümer ist eine natürliche Person, daher wird keine Unternehmensdatei verlangt.",
-      "requiredBodyWorker": "Ein Identitätsnachweis: Personalausweis, Reisepass oder Aufenthaltstitel. Weitere Typen, die ein Admin als Pflicht markiert, werden beim Einreichen geprüft.",
+      "requiredBodyWorker": "Ein Ausweisdokument: Personalausweis, Reisepass oder Aufenthaltstitel. Keine andere Art ist als Pflicht markiert.",
       "uploadedOn": "hochgeladen {date}",
       "openOriginal": "Original öffnen",
       "zoomIn": "Vergrößern",
@@ -442,7 +442,9 @@
       "stillOpenableTitle": "Weiterhin einsehbar",
       "stillOpenableBody": "Dateien bleiben nach der Genehmigung lesbar. Eine erneute Entscheidung ändert nichts am Konto und nichts am Vertrag.",
       "contractLockedTitle": "Vertrag — Schritt 2",
-      "contractLockedHint": "Öffnet sich in dieser Spalte, sobald die Einreichung genehmigt ist."
+      "contractLockedHint": "Öffnet sich in dieser Spalte, sobald die Einreichung genehmigt ist.",
+      "requiredBodyWorkerTypes": "Ein Ausweisdokument (Personalausweis, Reisepass oder Aufenthaltstitel) und je eines jeder Art, die ein Admin als Pflicht markiert hat: {types}.",
+      "requiredMissingTypes": "Fehlt: {types}."
     },
     "queue": {
       "pageTruncated": "{loaded} von {total} werden angezeigt. Suche, Filter und Sortierung unten gelten nur für diese {loaded} — über die Tabs oben eingrenzen, um den Rest zu sehen.",
@@ -523,7 +525,8 @@
     "walkIn": "Laufkundschaft",
     "broadcasts": "Ankündigungen",
     "system": "System",
-    "complaints": "Beschwerden"
+    "complaints": "Beschwerden",
+    "docTypes": "Dokumentarten"
   },
   "auth": {
     "logout": "Abmelden",
@@ -3475,7 +3478,9 @@
       "TASK_GROUP_CREATED_BY_ADMIN": "hat einen Auftrag erstellt",
       "NATIONALITY_CREATED": "hat eine Staatsangehörigkeit angelegt",
       "NATIONALITY_UPDATED": "hat eine Staatsangehörigkeit geändert",
-      "WORKER_PROFESSION_GRANTED": "hat einer Arbeitskraft eine Fähigkeit gegeben"
+      "WORKER_PROFESSION_GRANTED": "hat einer Arbeitskraft eine Fähigkeit gegeben",
+      "WORKER_DOC_TYPE_CREATED": "hat eine Dokumentart angelegt",
+      "WORKER_DOC_TYPE_UPDATED": "hat eine Dokumentart geändert"
     },
     "details": {
       "overrode": "Übergangen: {list}",
@@ -4555,6 +4560,88 @@
         "deleted": "gelöscht"
       },
       "overrides": "{reason} · Phase: {stage}"
+    }
+  },
+  "docTypes": {
+    "title": "Dokumentarten",
+    "subtitle": "Die Dokumente, die ein Mitarbeiter hochlädt, und welche davon Pflicht sind. Ein Ausweisdokument ist immer Pflicht — Personalausweis, Reisepass oder Aufenthaltstitel — und diese drei lassen sich nur umbenennen.",
+    "list": "Dokumentarten",
+    "new": "Neue Dokumentart",
+    "searchPlaceholder": "Name suchen",
+    "emptyTitle": "Keine Dokumentarten",
+    "emptyBody": "Der Server legt die Ausweisarten selbst an; eine leere Liste heißt, dass sie nicht gelesen werden konnte.",
+    "columns": {
+      "name": "Name",
+      "group": "Gruppe",
+      "sides": "Seiten",
+      "required": "Pflicht",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "group": {
+      "Identity": "Ausweis",
+      "Other": "Sonstige"
+    },
+    "sides": {
+      "one": "Eine Datei",
+      "two": "Vorder- und Rückseite"
+    },
+    "required": {
+      "yes": "Pflicht",
+      "no": "Optional",
+      "identity": "Eine der Ausweisarten"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Ausgeschaltet"
+    },
+    "filters": {
+      "status": "Status",
+      "group": "Gruppe"
+    },
+    "lockedHint": "Eine Ausweisart: Sie lässt sich nur umbenennen.",
+    "form": {
+      "createTitle": "Dokumentart hinzufügen",
+      "editTitle": "Dokumentart bearbeiten",
+      "create": "Hinzufügen",
+      "nameDe": "Deutscher Name",
+      "nameEn": "Englischer Name",
+      "nameDePlaceholder": "z. B. Arbeitserlaubnis",
+      "nameEnPlaceholder": "z. B. Work permit",
+      "sides": "Dateien pro Upload",
+      "sidesOne": "Eine Datei",
+      "sidesTwo": "Vorder- und Rückseite",
+      "required": "Pflicht beim Einreichen",
+      "requiredHint": "Ohne ein Dokument dieser Art kann ein Mitarbeiter nicht einreichen.",
+      "lockedNote": "Dies ist eine Ausweisart. Nur die Namen lassen sich ändern; ein Ausweisdokument beliebiger Art ist immer Pflicht.",
+      "cannotBeRequired": "„Sonstiges Dokument“ kann nie Pflicht sein.",
+      "newInOther": "Eine neue Art kommt in die Gruppe Sonstige.",
+      "oldAppWarning": "Ältere App-Versionen senden „Sonstiges Dokument“ als eine Datei. Zweiseitig gemacht, werden diese Uploads abgelehnt, bis die Mitarbeiter aktualisieren.",
+      "problems": {
+        "required": "Pflichtfeld.",
+        "tooLong": "Höchstens 100 Zeichen."
+      }
+    },
+    "deactivate": {
+      "action": "Ausschalten",
+      "title": "Diese Dokumentart ausschalten",
+      "confirm": "{name} verschwindet aus der Liste des Mitarbeiters: Niemand kann sie mehr hochladen, und sie ist nicht mehr Pflicht. Bereits hochgeladene Dokumente behalten sie.",
+      "oldAppWarning": "Ältere App-Versionen senden jede sonstige Datei als „Sonstiges Dokument“. Ausgeschaltet, werden diese Uploads abgelehnt, bis die Mitarbeiter aktualisieren."
+    },
+    "activate": {
+      "action": "Einschalten",
+      "title": "Diese Dokumentart einschalten",
+      "confirm": "{name} kommt zurück in die Liste des Mitarbeiters."
+    },
+    "errors": {
+      "invalidName": "Ein Name darf nicht leer sein.",
+      "invalidSides": "Ein Dokument hat eine oder zwei Dateien.",
+      "locked": "Eine Ausweisart lässt sich nur umbenennen.",
+      "cannotBeRequired": "„Sonstiges Dokument“ kann nie Pflicht sein.",
+      "notFound": "Diese Dokumentart gibt es nicht mehr. Liste neu laden.",
+      "forbidden": "Sie dürfen Dokumentarten nicht ändern.",
+      "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "toggleGeneric": "Status konnte nicht geändert werden. Bitte erneut versuchen."
     }
   }
 }

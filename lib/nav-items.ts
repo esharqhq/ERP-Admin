@@ -190,6 +190,8 @@ const EXTRA_ROUTE_GATES: { path: string; permission?: string; anyOf?: string[] }
   // Same shape: GET /api/nationalities is open to any signed-in caller, and the
   // page manages the list (worker-personal-details §3.2).
   { path: "/dashboard/settings/nationalities",       anyOf: ["nationality:create", "nationality:update"] },
+  // Same shape: GET /api/worker-doc-types is open to any signed-in caller.
+  { path: "/dashboard/settings/document-types",      anyOf: ["worker_doc_type:create", "worker_doc_type:update"] },
 ]
 
 /**
