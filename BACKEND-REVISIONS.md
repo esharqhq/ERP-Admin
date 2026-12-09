@@ -177,15 +177,15 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
   - ✅ **Built 2026-12-08** ([§4](#2026-12-08--worker-documents-the-residence-permit-and-the-back-of-the-card-d9)):
     group by `docTypeGroup` (a residence permit's `type` is `Other`), the server's type names, the back side
     (`backFileUrl`) in the review viewer and on the worker page's card, verify-v2 pins.
-  - **Drift risk, live:** the worker's required set is checked for the identity document only. Since 12-08 submit
-    also wants every active type with `isRequired: true` (`GET /api/worker-doc-types`); the rail does not read that
-    list, so an admin-required type missing from a bundle is not flagged there. The rail's copy says so.
-  - MISSING: the type list's settings page — `GET/POST/PUT /api/worker-doc-types` (`WorkerDocTypeDto`: `code`,
+  - ✅ 2026-12-09: the review rail's required set also wants one document of each active type an admin marked
+    `isRequired` (`GET /api/worker-doc-types`, matched on `docTypeId`) and names the missing ones
+    (`lib/onboarding/doc-set.ts`, `files-rail.tsx`).
+  - ✅ 2026-12-09 (`ae21e55`, browser check pending): the type list's settings page — `GET/POST/PUT /api/worker-doc-types` (`WorkerDocTypeDto`: `code`,
     `nameDe`, `nameEn`, `group`, `sides`, `isRequired`, `isLocked`, `canBeRequired`, `isActive`; SUPER_ADMIN writes;
     `document_type_locked`, `document_type_cannot_be_required`, `invalid_sides`, `invalid_name`,
     `document_type_not_found`, each with `detail`). ⚠ Making "Other document" two-sided or switching it off refuses
     every old app's `Other` upload — the page must say so. Same shape as the nationalities page (D3).
-  - Audit labels `WorkerDocTypeCreated`, `WorkerDocTypeUpdated` (new `SuperAdminAuditAction` values).
+  - ✅ 2026-12-09: audit labels `WorkerDocTypeCreated`, `WorkerDocTypeUpdated` (new `SuperAdminAuditAction` values).
   - Certificates no longer appear in the worker page's `documents[]`; nothing here read them there.
 - **Process.** 10-16/10-19: Swagger is now the source for fields (with `x-permission` per route, `ErrorResponse`
   on refusals), the guide for behaviour, and `index/` is no longer a client route; `client-agent-rules.md` is the
