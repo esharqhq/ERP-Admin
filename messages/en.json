@@ -526,7 +526,8 @@
     "broadcasts": "Broadcasts",
     "system": "System",
     "complaints": "Complaints",
-    "docTypes": "Document types"
+    "docTypes": "Document types",
+    "availabilitySettings": "Availability"
   },
   "auth": {
     "logout": "Logout",
@@ -4642,6 +4643,42 @@
       "forbidden": "You do not have permission to change document types.",
       "generic": "Could not save. Please try again.",
       "toggleGeneric": "Could not change the state. Please try again."
+    }
+  },
+  "availabilityRoster": {
+    "title": "Availability",
+    "subtitle": "When each worker says they can work. Pick a worker to see and change their week, their dated exceptions, their monthly maximum and whether they may edit it themselves. Every change you make notifies the worker.",
+    "searchPlaceholder": "Search name, email or phone",
+    "availableOn": "Free on",
+    "anyDay": "Any day",
+    "clearDay": "Clear the date",
+    "empty": "No workers yet.",
+    "emptySearch": "No worker matches this search.",
+    "emptyOnDay": "Nobody said they can work that day. A worker who never filled in a schedule never matches.",
+    "listError": "The worker list could not be loaded. Reload the page.",
+    "forbidden": "You do not have permission to list workers.",
+    "range": "{from}–{to} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "pick": "Pick a worker to see their availability.",
+    "back": "Back to the list",
+    "openWorker": "Worker file",
+    "switch": {
+      "title": "Workers may edit their own availability",
+      "onBody": "On for everyone. A worker set to \"may not\" on their own card is still locked.",
+      "offBody": "Off for everyone. A worker set to \"may edit\" on their own card can still change it.",
+      "odd": "The stored value \"{value}\" is neither true nor false. Fix it on the General page.",
+      "loading": "Reading the setting…",
+      "loadError": "The setting could not be read.",
+      "on": "On",
+      "off": "Off",
+      "confirmOffTitle": "Lock workers out of their availability?",
+      "confirmOffBody": "From their next save, every worker who follows this setting is refused when they change their own availability. Admins can still change it, and a worker set to \"may edit\" keeps editing.",
+      "confirmOnTitle": "Let workers edit their availability?",
+      "confirmOnBody": "Every worker who follows this setting can change their own availability again. A worker set to \"may not\" stays locked.",
+      "turnOff": "Lock",
+      "turnOn": "Allow",
+      "saveFailed": "Could not save the setting. Please try again."
     }
   }
 }

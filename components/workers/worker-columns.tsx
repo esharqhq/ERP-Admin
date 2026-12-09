@@ -10,7 +10,8 @@ import { useClock } from "@/hooks/use-today";
 import type { WorkerRowDto } from "@/lib/types/worker.types";
 import { initials } from "@/lib/ui/initials";
 import { formatDay, formatRelativeAge } from "@/lib/ui/relative-time";
-import { stageKey, stageTone, workerStatusPresentation } from "@/lib/workers/worker-status";
+import { stageKey, workerStatusPresentation } from "@/lib/workers/worker-status";
+import { WorkerStatusBadge } from "@/components/workers/worker-status-badge";
 import { professionHue } from "@/lib/workers/profession-hue";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +36,6 @@ import { cn } from "@/lib/utils";
 export function useWorkerColumns(): DataColumn<WorkerRowDto>[] {
   const t = useTranslations("workers");
   const tStage = useTranslations("workers.stage");
-  const tAccount = useTranslations("workers.account");
   const locale = useLocale();
   const now = useClock();
 
@@ -88,24 +88,7 @@ export function useWorkerColumns(): DataColumn<WorkerRowDto>[] {
           const s = workerStatusPresentation(w);
           return (
             <div className="flex min-w-0 flex-col items-start gap-1">
-              <Badge
-                tone={
-                  s.tone === "solidCritical"
-                    ? "danger"
-                    : s.tone === "outlineWarning"
-                      ? "warning"
-                      : stageTone(s.labelKey)
-                }
-                className="h-5 rounded-md px-2 text-[11px]"
-              >
-                <span
-                  aria-hidden
-                  className="size-1.5 shrink-0 rounded-full bg-current opacity-70"
-                />
-                {s.kind === "stage"
-                  ? tStage(s.labelKey as "kyc")
-                  : tAccount(s.labelKey as "blocked")}
-              </Badge>
+              <WorkerStatusBadge worker={w} />
               {/*
                 The second line answers "where in the machine" — and when the
                 account state has taken the badge, it answers "why" **and still
@@ -443,7 +426,7 @@ export function useWorkerColumns(): DataColumn<WorkerRowDto>[] {
         ),
       },
     ],
-    [t, tStage, tAccount, locale, now],
+    [t, tStage, locale, now],
   );
 }
 

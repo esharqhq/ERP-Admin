@@ -3,7 +3,7 @@
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
-import { Settings, UserCog, ShieldCheck, Briefcase, Tag, Flag, FileStack } from "lucide-react"
+import { Settings, UserCog, ShieldCheck, Briefcase, Tag, Flag, FileStack, CalendarClock } from "lucide-react"
 import { useCurrentPermissions } from "@/hooks/use-current-permissions"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
@@ -28,6 +28,8 @@ const NAV_ITEMS: SettingsNavItem[] = [
   { href: "/dashboard/settings/nationalities", labelKey: "nationalities", icon: Flag, permission: "nationality:update", exact: false },
   // Gated on :update, as above: it is what shows the switched-off types.
   { href: "/dashboard/settings/document-types", labelKey: "docTypes", icon: FileStack, permission: "worker_doc_type:update", exact: false },
+  // The page loads the worker list; the switch on it has its own settings grants.
+  { href: "/dashboard/settings/availability", labelKey: "availabilitySettings", icon: CalendarClock, permission: "worker:list", exact: false },
   { href: "/dashboard/settings/audit",       labelKey: "auditLog",    icon: ShieldCheck, permission: "system:audit:read",      exact: false },
 ]
 

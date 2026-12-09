@@ -526,7 +526,8 @@
     "broadcasts": "Ankündigungen",
     "system": "System",
     "complaints": "Beschwerden",
-    "docTypes": "Dokumentarten"
+    "docTypes": "Dokumentarten",
+    "availabilitySettings": "Verfügbarkeit"
   },
   "auth": {
     "logout": "Abmelden",
@@ -4642,6 +4643,42 @@
       "forbidden": "Sie dürfen Dokumentarten nicht ändern.",
       "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "toggleGeneric": "Status konnte nicht geändert werden. Bitte erneut versuchen."
+    }
+  },
+  "availabilityRoster": {
+    "title": "Verfügbarkeit",
+    "subtitle": "Wann jeder Mitarbeiter arbeiten kann. Wählen Sie einen Mitarbeiter, um seine Woche, seine datierten Ausnahmen, sein Monatsmaximum und seine eigene Bearbeitungsfreigabe zu sehen und zu ändern. Jede Änderung wird dem Mitarbeiter mitgeteilt.",
+    "searchPlaceholder": "Name, E-Mail oder Telefon suchen",
+    "availableOn": "Frei am",
+    "anyDay": "Beliebiger Tag",
+    "clearDay": "Datum entfernen",
+    "empty": "Noch keine Mitarbeiter.",
+    "emptySearch": "Kein Mitarbeiter passt zu dieser Suche.",
+    "emptyOnDay": "Niemand hat angegeben, an diesem Tag arbeiten zu können. Wer nie einen Plan ausgefüllt hat, erscheint hier nie.",
+    "listError": "Die Mitarbeiterliste konnte nicht geladen werden. Seite neu laden.",
+    "forbidden": "Sie dürfen Mitarbeiter nicht auflisten.",
+    "range": "{from}–{to} von {total}",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pick": "Wählen Sie einen Mitarbeiter, um seine Verfügbarkeit zu sehen.",
+    "back": "Zurück zur Liste",
+    "openWorker": "Mitarbeiterakte",
+    "switch": {
+      "title": "Mitarbeiter dürfen ihre Verfügbarkeit selbst ändern",
+      "onBody": "Für alle an. Ein Mitarbeiter, der auf seiner Karte „darf nicht“ hat, bleibt gesperrt.",
+      "offBody": "Für alle aus. Ein Mitarbeiter, der auf seiner Karte „darf“ hat, kann sie weiter ändern.",
+      "odd": "Der gespeicherte Wert „{value}“ ist weder true noch false. Korrigieren Sie ihn auf der Seite Allgemein.",
+      "loading": "Einstellung wird gelesen…",
+      "loadError": "Die Einstellung konnte nicht gelesen werden.",
+      "on": "An",
+      "off": "Aus",
+      "confirmOffTitle": "Mitarbeiter für ihre Verfügbarkeit sperren?",
+      "confirmOffBody": "Ab ihrer nächsten Speicherung wird jeder Mitarbeiter, der dieser Einstellung folgt, abgewiesen, wenn er seine Verfügbarkeit ändert. Admins können sie weiter ändern, und ein Mitarbeiter mit „darf“ bearbeitet weiter.",
+      "confirmOnTitle": "Mitarbeitern das Bearbeiten erlauben?",
+      "confirmOnBody": "Jeder Mitarbeiter, der dieser Einstellung folgt, kann seine Verfügbarkeit wieder ändern. Ein Mitarbeiter mit „darf nicht“ bleibt gesperrt.",
+      "turnOff": "Sperren",
+      "turnOn": "Erlauben",
+      "saveFailed": "Einstellung konnte nicht gespeichert werden. Bitte erneut versuchen."
     }
   }
 }

@@ -431,6 +431,9 @@ else bad("POST /api/admin/worker-skill-requests/grant/bulk is gone — the profe
 const adminWorkersParams = (swagger.paths["/api/admin/workers"]?.get?.parameters ?? []).map((p) => p.name.toLowerCase());
 if (adminWorkersParams.includes("professionids")) ok("GET /api/admin/workers takes ?professionIds");
 else bad("GET /api/admin/workers lost ?professionIds — the profession dialog lists holders with it");
+// Settings → Availability narrows its roster to who said they can work on a day.
+if (adminWorkersParams.includes("availableon")) ok("GET /api/admin/workers takes ?availableOn");
+else bad("GET /api/admin/workers lost ?availableOn — the availability roster's day filter");
 
 // WP4 — the audit page filters on the server (the list is capped at 200 rows), so a
 // renamed param would silently return the unfiltered newest 200. ⚠ `action` also

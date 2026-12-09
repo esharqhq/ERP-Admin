@@ -160,6 +160,10 @@ Ordered by the scheme above. Every shape below is deployed (checked in the live 
   monthly maximum, every `availability_*` code mapped; `weeklyHours`, `monthlyMaxHours`, `workerMayEdit` shown. The
   system setting `availability.worker_edit.enabled` was already editable on Settings. Seen live 12-08: the monthly
   maximum set and cleared ([§4](#2026-12-08--worker-detail-availability-and-the-admins-writes-d5-wp13)).
+  - ✅ 2026-12-09: Settings → Availability (`/dashboard/settings/availability`, gate `worker:list`): the
+    system-wide switch (confirmed, `system:settings:write`), a roster from `GET /api/admin/workers` (search,
+    `?availableOn`, A–Z, 50 a page) and the picked worker's same Availability card. No route reads many workers
+    at once, so a roster row shows no days. Seen in the browser at 390, 1250 and 1600px; no write made.
 - **D6 — Bell** · `notification-bell` · 10-10, 12-07. ✅ Kind 88 `UnsignedContractWithdrawn` (admins, bell only) is
   routed by `metadata.subjectType`/`subjectId` to the subject's docs workspace and marked `warning` (2026-12-08); every
   other contract kind stays non-clickable. Open: `entityType: "Broadcast"` has no route.

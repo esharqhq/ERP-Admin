@@ -90,6 +90,18 @@ describe("resolveRouteGate", () => {
   });
 });
 
+describe("availability settings gate", () => {
+  it("opens on the worker list grant, the page's load request", () => {
+    expect(resolveRouteGate("/dashboard/settings/availability")).toEqual({ permission: "worker:list" });
+    expect(
+      routeAccess("/dashboard/settings/availability", new Set(["worker:list"]), "server"),
+    ).toEqual({ kind: "allow" });
+    expect(
+      routeAccess("/dashboard/settings/availability", new Set(["system:settings:read"]), "server").kind,
+    ).toBe("deny");
+  });
+});
+
 describe("document types gate", () => {
   it("opens the document type list to either write grant, and to nobody else", () => {
     expect(resolveRouteGate("/dashboard/settings/document-types")).toEqual({
