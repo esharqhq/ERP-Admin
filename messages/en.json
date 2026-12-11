@@ -1360,7 +1360,7 @@
     "edit": {
       "action": "Edit legal details",
       "title": "Correct legal details",
-      "description": "The legal name is the one on the owner's passport. It is separate from the display name they chose, and the two are deliberately not reconciled.",
+      "description": "The legal name is the one on the owner's passport. It is separate from the display name they chose, and the two are deliberately not reconciled. The location is where the owner operates.",
       "firstName": "Legal first name",
       "lastName": "Legal last name",
       "reasonLabel": "Reason",
@@ -1369,7 +1369,7 @@
       "nothingToSave": "Change at least one field.",
       "confirm": "Save",
       "locks": {
-        "selfEditable": "The owner can correct their name and company themselves at this stage, so admin edits are refused. They become editable once the documents go to review.",
+        "selfEditable": "The owner can correct their name and company themselves at this stage, so those are read-only here until the documents go to review. The location can still be corrected below.",
         "noProfile": "This account has no identity record, so there is no legal name to correct."
       },
       "errors": {

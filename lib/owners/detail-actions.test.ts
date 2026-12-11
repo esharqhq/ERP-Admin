@@ -120,6 +120,20 @@ describe("ownerDetailActions", () => {
     expect(a.canDelete).toBe(true);
   });
 
+  it("hides edit when the KYC read is forbidden and the walk-in account cannot be ruled out", () => {
+    // The walk-in lookup failed (walkInId null) and the KYC read was refused: this
+    // may be the walk-in account, which refuses every edit (owner_is_system).
+    const a = ownerDetailActions({
+      ownerId: WALK_IN,
+      walkInId: null,
+      kycRead: "forbidden",
+      onboardingStatus: null,
+    });
+    expect(a.canEdit).toBe(false);
+    expect(a.locationOnly).toBe(false);
+    expect(a.canDelete).toBe(true);
+  });
+
   it("treats an unrecognised status as editable", () => {
     // The two locking stages are a closed, named set. A stage added later is
     // far likelier to be a later one, where admin edit is legal — and the

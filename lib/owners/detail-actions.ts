@@ -79,9 +79,11 @@ export function ownerDetailActions(input: {
   }
 
   // Nothing to prefill and no way to know whether the name is writable — but the
-  // location needs neither, so Edit opens on the location alone.
+  // location needs neither, so Edit opens on the location alone. Not while the
+  // walk-in id is unknown: as above, this could be the walk-in account.
   if (kycRead === "forbidden") {
-    return { isWalkIn: false, canEdit: true, canDelete: true, nameLock: null, locationOnly: true };
+    const canEdit = walkInId !== null;
+    return { isWalkIn: false, canEdit, canDelete: true, nameLock: null, locationOnly: canEdit };
   }
 
   const locked = onboardingStatus !== null && SELF_EDITABLE.has(onboardingStatus);

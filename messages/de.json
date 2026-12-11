@@ -1360,7 +1360,7 @@
     "edit": {
       "action": "Rechtliche Angaben ändern",
       "title": "Rechtliche Angaben korrigieren",
-      "description": "Der rechtliche Name ist der Name im Reisepass des Eigentümers. Er ist getrennt vom selbst gewählten Anzeigenamen; beide werden bewusst nicht abgeglichen.",
+      "description": "Der rechtliche Name ist der Name im Reisepass des Eigentümers. Er ist getrennt vom selbst gewählten Anzeigenamen; beide werden bewusst nicht abgeglichen. Der Standort ist, wo der Eigentümer tätig ist.",
       "firstName": "Rechtlicher Vorname",
       "lastName": "Rechtlicher Nachname",
       "reasonLabel": "Grund",
@@ -1369,7 +1369,7 @@
       "nothingToSave": "Ändern Sie mindestens ein Feld.",
       "confirm": "Speichern",
       "locks": {
-        "selfEditable": "In dieser Phase kann der Eigentümer Namen und Firma selbst korrigieren, daher werden Admin-Änderungen abgelehnt. Bearbeitbar, sobald die Dokumente zur Prüfung gehen.",
+        "selfEditable": "In dieser Phase kann der Eigentümer Namen und Firma selbst korrigieren, daher sind diese hier schreibgeschützt, bis die Dokumente zur Prüfung gehen. Der Standort kann unten weiterhin korrigiert werden.",
         "noProfile": "Dieses Konto hat keinen Identitätsdatensatz, es gibt also keinen rechtlichen Namen zu korrigieren."
       },
       "errors": {
