@@ -31,12 +31,14 @@ import { cn } from "@/lib/utils";
  * The file being read — the centre column, and the reason the screen is laid out
  * the way it is.
  *
- * **Bounded height, not viewport-locked.** The dashboard shell is `min-h-svh`, so
- * there is no definite height for a percentage child to resolve against, and a
+ * **It grows to the screen's bottom, never to a hardcoded height.** The page and
+ * its row are `flex-1` down from the dashboard's `min-h-svh` shell, so on a wide
+ * screen the three columns reach the bottom of the window (before 2026-12-11 they
+ * stopped halfway). This pane takes what the column leaves: `flex-1` with a 26rem
+ * floor. The shell gives no definite height for a percentage to resolve against,
+ * so the file sits in an absolutely placed layer that fills the box by its insets
+ * — a PDF frame or an image then fills whatever height the box grew to. A
  * `calc(100svh - …)` would hardcode a header height that changes when it wraps.
- * The page scrolls; this pane owns a tall, capped box and scrolls inside it. Same
- * resolution as commit 28affcf, which fixed wide tables by letting the inset
- * shrink rather than by locking a height.
  */
 export function FileViewer({
   doc,
@@ -238,11 +240,11 @@ export function FileViewer({
       </header>
 
       {/*
-        A tall, capped box rather than a share of the viewport. `min-h` keeps a
-        one-page scan from collapsing to nothing; `max-h` keeps a long PDF from
-        pushing the decision block below the fold on a laptop.
+        Grows with the column; `min-h` keeps a one-page scan from collapsing to
+        nothing. An explicit min-height also stops the file's own size from
+        stretching the box: a long scan scrolls inside it instead.
       */}
-      <div className="scrollbar-slim flex min-h-[26rem] max-h-[calc(100svh-18rem)] flex-1 items-center justify-center overflow-auto bg-muted/60 p-4">
+      <div className="scrollbar-slim relative flex min-h-[26rem] flex-1 items-center justify-center overflow-auto bg-muted/60 p-4">
         {broken || !url ? (
           <Empty
             icon={<TriangleAlert className="size-5" />}
@@ -269,17 +271,19 @@ export function FileViewer({
             body={t("viewerUnsupportedBody")}
           />
         ) : kind === "image" ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={url}
-            alt={file.fileName ?? ""}
-            onError={() => setBroken(true)}
-            style={{
-              transform: `scale(${zoom}) rotate(${rotation}deg)`,
-              transformOrigin: "center",
-            }}
-            className="max-h-full max-w-full object-contain shadow-lg transition-transform"
-          />
+          <div className="absolute inset-4 flex items-center justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={url}
+              alt={file.fileName ?? ""}
+              onError={() => setBroken(true)}
+              style={{
+                transform: `scale(${zoom}) rotate(${rotation}deg)`,
+                transformOrigin: "center",
+              }}
+              className="max-h-full max-w-full object-contain shadow-lg transition-transform"
+            />
+          </div>
         ) : (
           /*
             An iframe cannot report a cross-origin load failure, so a missing PDF
@@ -291,7 +295,7 @@ export function FileViewer({
           <iframe
             src={url}
             title={file.fileName ?? t("filesTitle")}
-            className="size-full min-h-[24rem] rounded-md bg-card shadow-lg"
+            className="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] rounded-md bg-card shadow-lg"
           />
         )}
       </div>

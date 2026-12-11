@@ -444,7 +444,15 @@
       "contractLockedTitle": "Vertrag — Schritt 2",
       "contractLockedHint": "Öffnet sich in dieser Spalte, sobald die Einreichung genehmigt ist.",
       "requiredBodyWorkerTypes": "Ein Ausweisdokument (Personalausweis, Reisepass oder Aufenthaltstitel) und je eines jeder Art, die ein Admin als Pflicht markiert hat: {types}.",
-      "requiredMissingTypes": "Fehlt: {types}."
+      "requiredMissingTypes": "Fehlt: {types}.",
+      "approveBlocked": {
+        "title": "Zuerst die Dateien entscheiden",
+        "pending": "{count, plural, one {# Datei ist} other {# Dateien sind}} noch nicht entschieden.",
+        "identity": "Kein Ausweisdokument ist genehmigt.",
+        "company": "Der Handelsregisterauszug ist nicht genehmigt.",
+        "types": "Nicht genehmigt: {types}.",
+        "note": "Eine nicht benötigte Datei abzulehnen ist in Ordnung; der Rest kann trotzdem genehmigt werden."
+      }
     },
     "queue": {
       "pageTruncated": "{loaded} von {total} werden angezeigt. Suche, Filter und Sortierung unten gelten nur für diese {loaded} — über die Tabs oben eingrenzen, um den Rest zu sehen.",
