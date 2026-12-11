@@ -252,8 +252,8 @@
     "contract": {
       "title": "Vertrag",
       "for": "Für",
-      "from": "Deckung beginnt",
-      "to": "Deckung endet",
+      "from": "Beginn",
+      "to": "Ende",
       "generalTerms": "Allgemeine Bedingungen",
       "extraClauses": "Zusätzliche Klauseln",
       "sourceFile": "Quelldokument (PDF)",
@@ -324,7 +324,50 @@
         "Months": "{count, plural, one {# Monat} other {# Monate}}"
       },
       "terminateBodyPermanent": "Dieser Vertrag hat kein Enddatum; die Deckung endet jetzt. Der Vertrag bleibt erhalten und wird als vorzeitig beendet markiert — er wird nicht gelöscht, und der Vorgang wird im Audit-Log erfasst. Die betroffene Person verliert den Zugriff auf alles, was aktive Deckung erfordert.",
-      "renewNotePermanent": "Beim Verlängern wird ein neuer Vertrag erstellt, der an dem von Ihnen gewählten Datum beginnt — nach dem Beginn dieses Vertrags und nicht in der Vergangenheit. Dieser Vertrag endet dann."
+      "renewNotePermanent": "Beim Verlängern wird ein neuer Vertrag erstellt, der an dem von Ihnen gewählten Datum beginnt — nach dem Beginn dieses Vertrags und nicht in der Vergangenheit. Dieser Vertrag endet dann.",
+      "form": {
+        "sections": {
+          "term": {
+            "title": "Vertragslaufzeit",
+            "hint": "Wann die Deckung beginnt und wann sie endet, oder dass sie nicht endet."
+          },
+          "probation": {
+            "title": "Probezeit",
+            "hint": "Optional. Die ersten Wochen oder Monate, in denen sich beide Seiten leichter trennen können."
+          },
+          "notice": {
+            "title": "Kündigungsfrist",
+            "hint": "Optional. Wie weit im Voraus jede Seite kündigen muss. Beide Seiten oder keine."
+          },
+          "clauses": {
+            "title": "Bedingungen und Klauseln",
+            "hint": "Optional. Werden so in den Vertrag gedruckt, wie sie geschrieben sind."
+          },
+          "file": {
+            "title": "Quell-PDF",
+            "hint": "Optional. Hängen Sie das Original an, wenn der Vertrag außerhalb des Panels entworfen wurde."
+          }
+        },
+        "length": "Dauer",
+        "lengthNeedsStart": "Wählen Sie zuerst den Beginn; das Ende folgt der Dauer.",
+        "years": "{count, plural, one {# Jahr} other {# Jahre}}",
+        "none": "Keine",
+        "custom": "Eigene",
+        "firstContractDefault": "Dies ist der erste Vertrag des Mitarbeiters: Ohne Auswahl setzt der Server einen Monat an.",
+        "noticeNoneLine": "Es werden keine Kündigungsfristen in den Vertrag geschrieben.",
+        "noticeBothLine": "Dieselbe Frist für Arbeitgeber und Mitarbeiter. Wählen Sie Eigene, um sie zu unterscheiden oder eine Notiz hinzuzufügen.",
+        "fileChoose": "PDF wählen",
+        "fileReplace": "PDF ersetzen",
+        "fileRemove": "Datei entfernen",
+        "summary": {
+          "title": "Zusammenfassung",
+          "notSet": "Noch nicht gesetzt",
+          "permanent": "Ab {from}, ohne Enddatum",
+          "fixed": "{from} – {to}",
+          "invalid": "Diesen Abschnitt prüfen",
+          "noFile": "Kein Quell-PDF"
+        }
+      }
     },
     "backToOwnerDocs": "Zurück zu Eigentümerdokumenten",
     "ownerListTitle": "Eigentümerdokumente",
@@ -444,7 +487,15 @@
       "contractLockedTitle": "Vertrag — Schritt 2",
       "contractLockedHint": "Öffnet sich in dieser Spalte, sobald die Einreichung genehmigt ist.",
       "requiredBodyWorkerTypes": "Ein Ausweisdokument (Personalausweis, Reisepass oder Aufenthaltstitel) und je eines jeder Art, die ein Admin als Pflicht markiert hat: {types}.",
-      "requiredMissingTypes": "Fehlt: {types}."
+      "requiredMissingTypes": "Fehlt: {types}.",
+      "approveBlocked": {
+        "title": "Zuerst die Dateien entscheiden",
+        "pending": "{count, plural, one {# Datei ist} other {# Dateien sind}} noch nicht entschieden.",
+        "identity": "Kein Ausweisdokument ist genehmigt.",
+        "company": "Der Handelsregisterauszug ist nicht genehmigt.",
+        "types": "Nicht genehmigt: {types}.",
+        "note": "Eine nicht benötigte Datei abzulehnen ist in Ordnung; der Rest kann trotzdem genehmigt werden."
+      }
     },
     "queue": {
       "pageTruncated": "{loaded} von {total} werden angezeigt. Suche, Filter und Sortierung unten gelten nur für diese {loaded} — über die Tabs oben eingrenzen, um den Rest zu sehen.",
@@ -1988,7 +2039,6 @@
     "heading": "Willkommen zurück",
     "description": "Melden Sie sich bei Ihrem Admin-Konto an",
     "email": "E-Mail",
-    "emailPlaceholder": "admin@erp.com",
     "password": "Passwort",
     "passwordPlaceholder": "Ihr Passwort",
     "rememberMe": "Angemeldet bleiben",

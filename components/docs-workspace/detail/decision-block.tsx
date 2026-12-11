@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Info, XCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { CheckCircle2, CircleAlert, Info, XCircle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import type { ApprovalGate } from "@/lib/onboarding/doc-set";
 import type { OnboardingStatus } from "@/lib/types/onboarding.types";
 import { cn } from "@/lib/utils";
 import { RejectDialog } from "./reject-dialog";
@@ -35,9 +36,18 @@ export function DecisionBlock({
   canApprove,
   canReject,
   busy,
+  gate = { kind: "ready" },
+  typeNames = {},
   onApprove,
   onReject,
 }: {
+  /**
+   * `submissionApprovalGate`: while a file is undecided or the required set is not
+   * approved, Approve is closed and the reasons are listed. Reject stays open.
+   */
+  gate?: ApprovalGate;
+  /** Names for `gate.missingTypes`, by type id. */
+  typeNames?: Record<string, string>;
   status: OnboardingStatus;
   /** The reason already on file, shown at `Rejected`. */
   rejectReason: string | null;
@@ -54,8 +64,25 @@ export function DecisionBlock({
   onReject: (reason: string) => void;
 }) {
   const t = useTranslations("docsWorkspace.detail");
+  const locale = useLocale();
   const [rejecting, setRejecting] = useState(false);
   const stage = stageOf(status);
+
+  const blocked = gate.kind === "blocked" ? gate : null;
+  const reasons: string[] = [];
+  if (blocked) {
+    if (blocked.pending > 0) reasons.push(t("approveBlocked.pending", { count: blocked.pending }));
+    if (blocked.missing.includes("identity")) reasons.push(t("approveBlocked.identity"));
+    if (blocked.missing.includes("companyRegistration")) reasons.push(t("approveBlocked.company"));
+    if (blocked.missingTypes.length > 0) {
+      const names = blocked.missingTypes.map((id) => typeNames[id] ?? id);
+      reasons.push(
+        t("approveBlocked.types", {
+          types: new Intl.ListFormat(locale, { type: "conjunction" }).format(names),
+        }),
+      );
+    }
+  }
 
   return (
     <section
@@ -94,6 +121,23 @@ export function DecisionBlock({
             </p>
           </div>
 
+          {blocked && canApprove !== false ? (
+            <div className="flex flex-col gap-1.5 rounded-lg bg-status-pending-tint/70 px-3 py-2 ring-1 ring-status-pending/25">
+              <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-status-pending-deep">
+                <CircleAlert className="size-3.5 shrink-0" />
+                {t("approveBlocked.title")}
+              </span>
+              <ul className="flex list-disc flex-col gap-0.5 pl-5 text-[11.5px] leading-snug text-status-pending-deep">
+                {reasons.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+              <p className="text-[11px] leading-snug text-status-pending-deep/80 text-pretty">
+                {t("approveBlocked.note")}
+              </p>
+            </div>
+          ) : null}
+
           {canApprove === false && canReject === false ? (
             <p className="text-[11.5px] leading-snug text-muted-foreground text-pretty">
               {t("decisionForbidden")}
@@ -103,7 +147,7 @@ export function DecisionBlock({
               {canApprove !== false && (
                 <Button
                   className="flex-1 gap-1.5"
-                  disabled={busy || canApprove === null}
+                  disabled={busy || canApprove === null || blocked !== null}
                   onClick={onApprove}
                 >
                   <CheckCircle2 className="size-4" />

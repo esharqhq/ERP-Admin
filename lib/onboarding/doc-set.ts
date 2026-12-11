@@ -142,6 +142,36 @@ export function verdictCounts(docs: ReviewDoc[]): VerdictCounts {
 }
 
 /**
+ * Whether the **submission** may be approved yet (2026-12-11, product decision).
+ *
+ * The server keeps the two levels independent: a file's verdict moves nothing, and
+ * the account approve checks no file (onboarding guide §7, "two independent review
+ * levels"). So an admin could approve a whole submission without opening one file.
+ * The panel refuses that here, in two rules:
+ * - no file is still undecided (`Pending`);
+ * - the required set is met by **approved** files — an identity document, a
+ *   company's registration, and each admin-required type (`requiredTypeIds`).
+ *
+ * A rejected file the subject does not need does not block: rejecting an extra
+ * upload and approving the rest is a normal outcome. Reject stays open always.
+ */
+export type ApprovalGate =
+  | { kind: "ready" }
+  | { kind: "blocked"; pending: number; missing: MissingDoc[]; missingTypes: string[] };
+
+export function submissionApprovalGate(
+  docs: ReviewDoc[],
+  hasCompany: boolean,
+  requiredTypeIds: readonly string[] = [],
+): ApprovalGate {
+  const pending = docs.filter((d) => verdictOf(d.status) === "pending").length;
+  const approved = docs.filter((d) => verdictOf(d.status) === "approved");
+  const set = requiredSet(approved, hasCompany, requiredTypeIds);
+  if (pending === 0 && set.complete) return { kind: "ready" };
+  return { kind: "blocked", pending, missing: set.missing, missingTypes: set.missingTypes };
+}
+
+/**
  * Which file the screen opens on.
  *
  * The one that most needs a decision: a rejected file first — somebody has to see

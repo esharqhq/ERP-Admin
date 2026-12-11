@@ -81,7 +81,7 @@ export default function AvailabilitySettingsPage() {
       {/* Unknown grants read as "hide" (fail closed). */}
       {canReadSettings ? <WorkerEditSwitch /> : null}
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[18rem_1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[21rem_1fr] 2xl:grid-cols-[24rem_1fr]">
         <div
           className={cn(
             "h-[36rem] overflow-hidden rounded-xl bg-card shadow-card ring-1 ring-foreground/10 xl:h-[calc(100vh-18rem)] xl:min-h-[32rem]",

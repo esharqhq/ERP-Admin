@@ -252,8 +252,8 @@
     "contract": {
       "title": "Contract",
       "for": "For",
-      "from": "Cover starts",
-      "to": "Cover ends",
+      "from": "Starts",
+      "to": "Ends",
       "generalTerms": "General terms",
       "extraClauses": "Additional clauses",
       "sourceFile": "Source document (PDF)",
@@ -324,7 +324,50 @@
         "Months": "{count, plural, one {# month} other {# months}}"
       },
       "terminateBodyPermanent": "This contract has no end date; cover ends now. The contract is kept and marked as ended early — it is not deleted, and this is recorded in the audit log. The subject loses access to anything that requires active cover.",
-      "renewNotePermanent": "Renewing writes a new contract that starts on the date you choose — later than this one's start, and not in the past. This contract ends then."
+      "renewNotePermanent": "Renewing writes a new contract that starts on the date you choose — later than this one's start, and not in the past. This contract ends then.",
+      "form": {
+        "sections": {
+          "term": {
+            "title": "Contract period",
+            "hint": "When cover starts, and when it ends, or that it does not end."
+          },
+          "probation": {
+            "title": "Probation",
+            "hint": "Optional. The first weeks or months, in which either side can part more easily."
+          },
+          "notice": {
+            "title": "Notice period",
+            "hint": "Optional. How far ahead each side must give notice. Both sides, or none."
+          },
+          "clauses": {
+            "title": "Terms and clauses",
+            "hint": "Optional. Printed into the contract as written."
+          },
+          "file": {
+            "title": "Source PDF",
+            "hint": "Optional. Attach the original if the contract was drafted outside the panel."
+          }
+        },
+        "length": "Length",
+        "lengthNeedsStart": "Pick the start date first; the end follows the length.",
+        "years": "{count, plural, one {# year} other {# years}}",
+        "none": "None",
+        "custom": "Custom",
+        "firstContractDefault": "This is the worker's first contract: one month is what the server applies when nothing is chosen.",
+        "noticeNoneLine": "No notice periods are written into the contract.",
+        "noticeBothLine": "The same period for the employer and the worker. Choose Custom to set them apart or add a note.",
+        "fileChoose": "Choose PDF",
+        "fileReplace": "Replace PDF",
+        "fileRemove": "Remove the file",
+        "summary": {
+          "title": "Summary",
+          "notSet": "Not set yet",
+          "permanent": "From {from}, with no end date",
+          "fixed": "{from} – {to}",
+          "invalid": "Check this section",
+          "noFile": "No source PDF"
+        }
+      }
     },
     "backToOwnerDocs": "Back to owner documents",
     "ownerListTitle": "Owner documents",
@@ -444,7 +487,15 @@
       "contractLockedTitle": "Contract — step 2",
       "contractLockedHint": "Opens in this column once the submission is approved.",
       "requiredBodyWorkerTypes": "An identity document (ID card, passport or residence permit), plus one of each type an admin marked required: {types}.",
-      "requiredMissingTypes": "Missing: {types}."
+      "requiredMissingTypes": "Missing: {types}.",
+      "approveBlocked": {
+        "title": "Decide the files first",
+        "pending": "{count, plural, one {# file is} other {# files are}} not decided yet.",
+        "identity": "No identity document is approved.",
+        "company": "The company registration is not approved.",
+        "types": "Not approved: {types}.",
+        "note": "Rejecting a file that is not needed is fine; the rest can still be approved."
+      }
     },
     "queue": {
       "pageTruncated": "Showing {loaded} of {total}. Search, filters and sorting below apply to these {loaded} only — narrow with the tabs above to see the rest.",
@@ -1988,7 +2039,6 @@
     "heading": "Welcome back",
     "description": "Sign in to your admin account to continue",
     "email": "Email",
-    "emailPlaceholder": "admin@erp.com",
     "password": "Password",
     "passwordPlaceholder": "Your password",
     "rememberMe": "Remember me",

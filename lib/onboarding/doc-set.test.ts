@@ -9,6 +9,7 @@ import {
   groupDocuments,
   groupOf,
   requiredSet,
+  submissionApprovalGate,
   serverTypeName,
   sidesOf,
   verdictCounts,
@@ -334,5 +335,50 @@ describe("sidesOf", () => {
 
   it("treats a blank back link as no back", () => {
     expect(sidesOf(workerDoc({ backFileUrl: "  " }))).toHaveLength(1);
+  });
+});
+
+describe("submissionApprovalGate", () => {
+  const id = (status: string) => doc({ type: "Passport", status });
+  const reg = (status: string) => doc({ type: "CompanyRegistration", status });
+
+  it("is ready when every file is decided and the required set is approved", () => {
+    expect(submissionApprovalGate([id("Approved")], false)).toEqual({ kind: "ready" });
+  });
+
+  it("blocks while any file is still pending", () => {
+    expect(submissionApprovalGate([id("Approved"), doc({ type: "TaxCertificate", status: "Pending" })], false)).toEqual({
+      kind: "blocked",
+      pending: 1,
+      missing: [],
+      missingTypes: [],
+    });
+  });
+
+  it("does not count a rejected identity document as the identity", () => {
+    expect(submissionApprovalGate([id("Rejected")], false)).toMatchObject({ kind: "blocked", pending: 0, missing: ["identity"] });
+  });
+
+  it("lets a rejected extra file pass", () => {
+    expect(submissionApprovalGate([id("Approved"), doc({ type: "TaxCertificate", status: "Rejected" })], false)).toEqual({
+      kind: "ready",
+    });
+  });
+
+  it("wants a company's registration approved", () => {
+    expect(submissionApprovalGate([id("Approved"), reg("Rejected")], true)).toMatchObject({
+      kind: "blocked",
+      missing: ["companyRegistration"],
+    });
+    expect(submissionApprovalGate([id("Approved"), reg("Approved")], true)).toEqual({ kind: "ready" });
+  });
+
+  it("wants each admin-required type approved", () => {
+    const eCard = (status: string) => workerDoc({ group: "Other", docTypeId: "e-card", status });
+    expect(submissionApprovalGate([id("Approved"), eCard("Rejected")], false, ["e-card"])).toMatchObject({
+      kind: "blocked",
+      missingTypes: ["e-card"],
+    });
+    expect(submissionApprovalGate([id("Approved"), eCard("Approved")], false, ["e-card"])).toEqual({ kind: "ready" });
   });
 });

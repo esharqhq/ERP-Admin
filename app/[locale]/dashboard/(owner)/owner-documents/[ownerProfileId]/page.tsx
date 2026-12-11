@@ -47,7 +47,7 @@ import { useCurrentPermissions } from "@/hooks/use-current-permissions";
 import { useToday } from "@/hooks/use-today";
 import { useUpload } from "@/hooks/use-upload";
 import { newIdempotencyKey } from "@/lib/http/idempotency";
-import { firstToRead } from "@/lib/onboarding/doc-set";
+import { firstToRead, submissionApprovalGate } from "@/lib/onboarding/doc-set";
 import { canAuthorContract } from "@/lib/onboarding/status";
 import { describeApiError, isPermissionDenied } from "@/lib/onboarding/errors";
 import { buildHistory } from "@/lib/onboarding/review-history";
@@ -324,13 +324,14 @@ export default function OwnerDocsDetailPage() {
       canApprove={canApprove}
       canReject={canReject}
       busy={accountBusy}
+      gate={submissionApprovalGate(reviewDocs, owner.company !== null)}
       onApprove={() => approveAccount.mutate(ownerProfileId)}
       onReject={(reason) => rejectAccount.mutate({ ownerProfileId, reason })}
     />
   );
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-1 flex-col gap-5">
       <DetailHeader
         backHref="/dashboard/owner-documents"
         backLabel={t("backToOwnerDocs")}
@@ -348,7 +349,7 @@ export default function OwnerDocsDetailPage() {
 
       {/* Three rails: the index, the work, the facts. They stack on a narrow
           screen with the **centre first** — it is what the screen is for. */}
-      <div className="flex flex-col gap-4 lg:flex-row">
+      <div className="flex flex-col gap-4 lg:flex-1 lg:flex-row">
         <FilesRail
           docs={reviewDocs}
           hasCompany={owner.company !== null}
@@ -368,7 +369,7 @@ export default function OwnerDocsDetailPage() {
           {contractAvailable && <PaneSwitch pane={centre} onChange={setPane} />}
 
           {centre === "contract" ? (
-            <div className="rounded-xl bg-card p-5 shadow-card ring-1 ring-foreground/10">
+            <div className="flex-1 rounded-xl bg-card p-5 shadow-card ring-1 ring-foreground/10">
               <ContractPanel
                 variant="owner"
                 status={owner.onboardingStatus}
@@ -442,10 +443,10 @@ export default function OwnerDocsDetailPage() {
 /** Holds the real three-rail geometry, so nothing jumps when the profile lands. */
 function DetailSkeleton() {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-1 flex-col gap-5">
       <Skeleton className="h-8 w-40 rounded-md" />
       <Skeleton className="h-10 w-72 rounded-md" />
-      <div className="flex flex-col gap-4 lg:flex-row">
+      <div className="flex flex-col gap-4 lg:flex-1 lg:flex-row">
         <Skeleton className="h-96 w-full rounded-xl lg:w-56" />
         <Skeleton className="h-96 min-w-0 flex-1 rounded-xl" />
         <Skeleton className="h-96 w-full rounded-xl lg:w-[19rem]" />
