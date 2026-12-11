@@ -1243,3 +1243,28 @@ Either way:
 - On a walk-in day in `InReview`, the alert says that nobody can accept or reject a walk-in order, gives the time
   the day accepts itself (hand-in + 5 h), and points a super admin to Force close. The days list says
   "No owner · accepts itself at HH:MM" instead of "Waiting for owner".
+
+---
+
+## Open — 2026-12-11 · `fnd-1-configurable-lookups.md`: six gaps found building the country and city screens
+
+Checked at backend `origin/main` `94167e4c` (no `docs/handoff/` change since `769e6e04`). **Nothing here blocks the
+panel.** The screens shipped on 2026-12-09 (WP15); each gap is covered as described. These are guide fixes, so the
+owner and worker apps read the same contract we do.
+
+1. **§6 names the body of `PUT /api/countries/{id}` but does not list its fields.** We took them from the swagger
+   and `contract-fields.txt`: `nameDe?`, `nameEn?` (≤ 100), `currencyCode?` (exactly 3), `isActive?`. `guidance.md`
+   admits it ("the edit body is named only"). **Ask:** an example request in §6, as §6.2 and §6.5 have.
+2. **§1 and §3 still say every endpoint needs `[Authorize]`.** §5 says the two country/city reads are public, as
+   they are since 2026-08-17. **Ask:** correct §1 and §3.
+3. **The guide does not say who holds `country:*` and `city:*`.** The seeder gives them to SUPER_ADMIN only.
+   **Ask:** one line in §6's table.
+4. **`CreateCountryDto.code` is checked for length only (2).** It does not say whether digits are accepted. The
+   panel accepts letters A–Z only, as ISO 3166-1 alpha-2. **Ask:** say whether the server validates the
+   characters, or add the check.
+5. **An edit with a blank name is stored blank.** This is the same behaviour as `G_LookupUpdateAcceptsBlankName` on
+   nationalities. The panel refuses a blank name before sending. **Ask:** refuse it server-side (`400`), or state
+   it in §7.
+6. **§8 lists no refusal for a bad `currencyCode` on edit**, and does not say whether `code_exists` and
+   `name_exists` count deactivated rows. The panel's copy assumes they do ("perhaps deactivated").
+   **Ask:** add both to §8.
