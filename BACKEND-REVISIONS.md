@@ -64,7 +64,7 @@ guide is not current to it. Every row was audited; `—` no longer means "never 
 | `fnd-1-configurable-lookups.md` | companion set | 2026-11-29 | **2026-11-29** | ✅ | ✅ WP15 Country/City admin CRUD built 2026-12-09 (§4) — it had been in the guide since 08-03 and was never built. ✅ D3 nationality list (11-25) built 12-08. Category CRUD verified. Guide gaps: §5. |
 | `fnd-3-table-query.md` | companion set | 2026-12-03 | 2026-08-12 | ⚠ | WP13 (block), WP14 (owner last-seen + sort), WP18 (exports). 12-03: ending someone's last contract makes them `Lapsed` in both tables (display only, no client change). |
 | `f-02-4-owner-table-filters.md` | companion set | 2026-09-07 | 2026-08-12 | ⚠ | WP14 (sort), WP18 (export). The city filter, column and hint were fixed 2026-09-25 (WP2, §4). lastOrdered/neverOrdered/taskCount verified. |
-| `owner-location-model.md` | companion set | 2026-11-29 | — | ⚠ | **WP2 remainder** (admin location edit). ✅ 11-29 address split (street + postal code + city) shown on the Docs facts rail, 12-08 (§4). |
+| `owner-location-model.md` | companion set | 2026-11-29 | **2026-11-29** | ✅ | ✅ WP2 remainder: the owner's location on Owner Detail and its correction, built 2026-12-11 (§4). ✅ 11-29 address split (street + postal code + city) shown on the Docs facts rail, 12-08 (§4). |
 | `f-02b-7-admin-owner-edit.md` | companion set | 2026-11-29 | **2026-12-08** | ✅ | ✅ D2 the admin's company correction (`PUT /api/owners/{id}` → `company`) and its refusals built 12-08 (§4). Name lock, reason, codes, SUPER_ADMIN gates verified 09-08. |
 | `onboarding-and-active-gate.md` | companion set | 2026-12-08 | 2026-08-11 | ⚠ | WP6 (doc reject ≥ 3 chars), WP9 (KYC picker cap), **D1** (permanent contracts, reminders), **D9** (worker document types). ✅ 11-29 legal form / licence no longer watched, 12-08. ✅ 12-08 §5.3 group, names and back side read (D9). |
 | `f-04a-worker-location.md` | companion set | 2026-11-25 | **2026-12-08** (§6.2, §7) | ⚠ | ✅ §6.2/§7 the edit form, location on detail and the three personal fields built 12-08 (D3). Filters and row names verified. |
@@ -228,11 +228,9 @@ clone, and `kind`/`cityId` on the task DTOs. Add each one's routes and fields as
 - `scripts/verify-v2.mjs` "gone" list for `OwnerCompanyDto` omits `cityNameDe`/`countryNameDe`.
 - ✅ `facts-rail.tsx`: "Registered address" (12-08, with the three-part address).
 
-### WP2 remainder — Owner location edit · `owner-location-model` §3
+### WP2 remainder — Owner location edit · `owner-location-model` §3 · ✅ done 2026-12-11 ([§4](#2026-12-11--owner-detail-the-owners-location-shown-and-corrected-wp2))
 
-MISSING: admin owner location edit on `PUT /api/owners/{id}` (`countryId`/`cityId`, pickers
-pre-selected, `city_country_mismatch`/`country_not_found`/`city_not_found`) — `lib/owners/detail-actions.ts:31-35`.
-A new form section; needs its own design.
+Design `docs/superpowers/specs/2026-12-11-owner-location-edit-design.md`.
 
 ### §0k elsewhere — available, not owed (read 2026-10-06)
 
@@ -372,6 +370,22 @@ by every document viewer.
 ## 4. Pass log — newest first
 
 The record of what each pass **built** or **established**. What a pass read and did not build is in §3.
+
+### 2026-12-11 — Owner Detail: the owner's location, shown and corrected (WP2)
+
+`owner-location-model.md` §3, §6 and `f-02b-7-admin-owner-edit.md` §7, at `origin/main` `94167e4c`. Design
+`docs/superpowers/specs/2026-12-11-owner-location-edit-design.md` (approach A, the user's pick). Branch
+`feat/owner-location`.
+
+| What changed | Where |
+|---|---|
+| `OwnerSummaryDto.countryId/cityId`, `AdminOwnerProfileDto.countryId/cityId`; pinned with the edit request's pair | `lib/types/owner.types.ts`, `verify-v2.mjs` |
+| `buildOwnerLocationEdit`: both ids on any change; a country without a city, and blanking a stored pair, refused. `ownerLocationErrorKey`: the five location refusals. `ownerLocationLine`: "City, Country", what resolves. `ownerDetailActions.locationOnly`: Edit opens on the location alone when the KYC read is absent or refused, never when the walk-in account cannot be ruled out. `buildOwnerUpdateBody` carries the pair | `lib/owners/location-edit.ts`, `detail-actions.ts` (+ tests) |
+| The header's info line: "Munich, Germany · registry · Joined on …", resolved from the inclusive lists | `components/owners/hero-card.tsx` |
+| Edit dialog: a Location section (`CountryCityField`, stored pair kept, no clear), editable when the names are locked and the whole form in location-only mode; the reason and Save always offered; refusals beside the field; a save updates the summary's ids and refreshes the Owners table | `owner-edit-dialog.tsx`, `owner-actions.tsx`, `hooks/use-owners.ts`, messages |
+
+**Not seen:** the browser check was paused by the user and no live save was approved, so this rests on `tsc`, the
+suite, lint, `build` and `verify:api`.
 
 ### 2026-12-11 — WP15 follow-ups: Settings link, location filters, review minors
 
