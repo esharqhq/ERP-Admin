@@ -387,6 +387,12 @@ The record of what each pass **built** or **established**. What a pass read and 
 **Not seen:** the browser check was paused by the user and no live save was approved, so this rests on `tsc`, the
 suite, lint, `build` and `verify:api`.
 
+**Review (fresh reviewer):** fixed — Edit hidden for a possible walk-in account when the KYC read is refused; the
+self-edit lock note no longer says admin edits are refused. **Deferred minors:** the dialog compares against live
+props seeded once (a refetch mid-edit could send a stale name, or revert another admin's location change); a
+deactivated stored pair may show a raw id in the picker for an admin without `country:update`/`city:update`;
+`use-owners.ts` and `hero-card.tsx` comments now out of date; no test for a stored country with no city.
+
 ### 2026-12-11 — WP15 follow-ups: Settings link, location filters, review minors
 
 Backend `origin/main` `94167e4c`; nothing under `docs/handoff/` changed since `769e6e04`. Plan
@@ -1144,3 +1150,11 @@ Fix alongside the package that touches the file: `lib/tasks/dispatch-row.ts:8` (
   `ActionsOrDash` repeats `<Can fallback>`; the sub-nav icons live in a map beside the shared list, not in it;
   General fires `useSettings()` (two 403s) before redirecting an admin without `system:settings:read`; a country
   404 refetches every city list; "Reload the list" copy now describes what the screen does itself.
+
+### 6.5 Correcting an owner's city does not move their properties (2026-12-11)
+
+Workers see a job by the **property's** city (F-07 ·9b). Each property got its owner's city at creation, or the
+09-23 backfill's guess, and keeps it: an owner correction never moves it (`owner-location-model` R10). So after
+fixing a wrong owner city, the properties most likely still carry the wrong one, and workers in the right city
+still do not see those jobs. Today the Location hint says only "their properties keep their own location". A
+follow-up could list the owner's properties whose city differs after a save, with a link to each edit dialog.
