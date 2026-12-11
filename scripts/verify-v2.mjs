@@ -91,9 +91,11 @@ const EXPECTED_FIELDS = {
   AdminOwnerProfileDto: ["id", "fullName", "firstName", "lastName",
     "profilePictureUrl", "onboardingStatus", "updatedAt",
     // F-02b·7 §5 (2026-11-29): the company as stored after the edit.
-    "company"],
+    "company",
+    // owner-location-model §3: the response echoes the location ids (WP2).
+    "countryId", "cityId"],
   AdminUpdateOwnerProfileRequest: ["firstName", "lastName", "profilePictureUrl", "reason",
-    "company"],
+    "company", "countryId", "cityId"],
   // F-02b·7 §4.1 (2026-11-29): the admin's company correction, built by
   // lib/owners/company-edit.ts.
   AdminCorrectOwnerCompanyRequest: ["name", "type", "licenseNumber", "licenseExpiry",
@@ -152,7 +154,8 @@ const EXPECTED_FIELDS = {
   SupportTicketDto: ["id", "subject", "status", "category", "priority",
     "requesterUserId", "requesterUserType", "assignedAdminId", "conversationId",
     "resolvedAt", "closedAt", "createdAt"],
-  OwnerSummaryDto: ["id", "fullName", "email", "phoneNumber", "roleCode"],
+  // owner-location-model §3: the ids Owner Detail shows and pre-selects (WP2).
+  OwnerSummaryDto: ["id", "fullName", "email", "phoneNumber", "roleCode", "countryId", "cityId"],
   AdminOwnerContractDto: ["id", "eligibleFrom", "eligibleTo", "fileName", "fileUrl", "isActive",
     "createdAt", "status", "phase", "sentAt", "signedAt", "documentUrl", "previewUrl",
     "ownerProfileId", "ownerUserId", "ownerFullName", "ownerEmail",

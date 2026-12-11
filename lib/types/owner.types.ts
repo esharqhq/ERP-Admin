@@ -18,6 +18,13 @@ export interface OwnerSummaryDto {
   /** BaseRole code, e.g. "BOSS" | "MANAGER" | "PROPERTY_ADMIN"; null if unset. */
   roleCode: string | null;
   createdAt: string;
+  /**
+   * Where the owner operates (`owner-location-model.md` §3): ids, not names — the
+   * label comes from the FND-1 lists. `null` when unset (owners registered before
+   * 2026-08-13). Only an admin changes them, at `PUT /api/owners/{id}`.
+   */
+  countryId: string | null;
+  cityId: string | null;
 }
 
 /**
@@ -221,4 +228,7 @@ export interface AdminOwnerProfileDto {
    * `null` for a private person and for a sub-account (§5).
    */
   company?: OwnerCompanyDto | null;
+  /** The location as stored after the edit (`owner-location-model.md` §3); `null` when unset. */
+  countryId?: string | null;
+  cityId?: string | null;
 }
