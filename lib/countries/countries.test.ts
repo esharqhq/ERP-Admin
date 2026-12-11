@@ -7,6 +7,7 @@ import {
   buildCountryUpdate,
   cityErrorKey,
   countryPageState,
+  locationFilterOptions,
   nameLines,
   refetchAfterRefusal,
   countryErrorKey,
@@ -242,5 +243,33 @@ describe("nameLines", () => {
 
   it("gives two blanks for a row with no name at all", () => {
     expect(nameLines({ nameDe: "", nameEn: "" }, "de")).toEqual({ first: "", second: "" });
+  });
+});
+
+describe("locationFilterOptions", () => {
+  const rows = [
+    { id: "w", nameDe: "Wien", nameEn: "Vienna", isActive: false },
+    { id: "b", nameDe: "Berlin", nameEn: "Berlin", isActive: true },
+    { id: "a", nameDe: "Aachen", nameEn: "Aachen", isActive: true },
+  ];
+  const inactive = (name: string) => `${name} (inactive)`;
+
+  it("lists the active rows first, in the reading locale's order", () => {
+    expect(locationFilterOptions(rows, "en", inactive).slice(0, 2)).toEqual([
+      { value: "a", label: "Aachen" },
+      { value: "b", label: "Berlin" },
+    ]);
+  });
+
+  it("lists the deactivated rows after them, marked", () => {
+    expect(locationFilterOptions(rows, "en", inactive)[2]).toEqual({ value: "w", label: "Vienna (inactive)" });
+    expect(locationFilterOptions(rows, "de", (n) => `${n} (inaktiv)`)[2]).toEqual({
+      value: "w",
+      label: "Wien (inaktiv)",
+    });
+  });
+
+  it("gives nothing for no rows", () => {
+    expect(locationFilterOptions([], "en", inactive)).toEqual([]);
   });
 });

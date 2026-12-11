@@ -3278,6 +3278,7 @@
       "active": "Active",
       "inactive": "Inactive"
     },
+    "inactiveOption": "{name} (inactive)",
     "filters": {
       "status": "State"
     },

@@ -219,3 +219,25 @@ export function refetchAfterRefusal(err: unknown): { countries: boolean; cities:
   if (code === "country_not_found" || isBareNotFound(err)) return { countries: true, cities: true };
   return { countries: false, cities: false };
 }
+
+/**
+ * A country or city filter's options: active rows first, then deactivated ones,
+ * each group in the reading locale's order, the deactivated ones marked. A
+ * filter only narrows a list, so offering a deactivated city lets an admin find
+ * the owners or workers still in it — unlike a picker that writes a location,
+ * which must stay active-only. The server returns deactivated rows only to
+ * `country:update` / `city:update`; everyone else gets the active list as before.
+ */
+export function locationFilterOptions(
+  rows: { id: string; nameDe: string | null; nameEn: string | null; isActive: boolean }[],
+  locale: string,
+  inactiveLabel: (name: string) => string,
+): { value: string; label: string }[] {
+  const ordered = orderByName(rows, locale);
+  return [
+    ...ordered.filter((r) => r.isActive).map((r) => ({ value: r.id, label: lookupName(r, locale) })),
+    ...ordered
+      .filter((r) => !r.isActive)
+      .map((r) => ({ value: r.id, label: inactiveLabel(lookupName(r, locale)) })),
+  ];
+}

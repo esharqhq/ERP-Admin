@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -14,6 +14,7 @@ import { useApplicationColumns } from "@/components/agency-requests/queue-column
 import { useAgencyApplications } from "@/hooks/use-agency-applications";
 import { useCurrentPermissions } from "@/hooks/use-current-permissions";
 import { useCities, useCountries } from "@/hooks/use-lookups";
+import { locationFilterOptions } from "@/lib/countries/countries";
 import { useTableUrlState } from "@/hooks/use-table-url-state";
 import {
   APPLICATION_FILTER_KEYS,
@@ -31,11 +32,6 @@ import { isPermissionDenied } from "@/lib/onboarding/errors";
 const TABS = ["Pending", "InfoRequested", "Approved", "Rejected", "all"] as const;
 
 const DEFAULT_TAB = "Pending";
-
-/** The active locale's name for a lookup row. Hoisted so `fields` has honest deps. */
-function lookupLabel(c: { nameDe: string; nameEn: string }, locale: string): string {
-  return locale === "de" ? c.nameDe : c.nameEn;
-}
 
 /**
  * The agency application review queue — F-05a §8.
@@ -83,9 +79,15 @@ export default function AgencyRequestsPage() {
   const canRead =
     permissions === null ? null : permissions.has("agency_application:read");
 
-  const countries = useCountries();
+  // Deactivated rows too, marked: a filter only narrows (served to `:update` holders only).
+  const countries = useCountries(true);
   // Idle until a country is chosen: cities are only reachable per country.
-  const cities = useCities(state.filters.countryId || undefined);
+  const cities = useCities(state.filters.countryId || undefined, true);
+  const tCountries = useTranslations("countries");
+  const inactiveOption = useCallback(
+    (name: string) => tCountries("inactiveOption", { name }),
+    [tCountries],
+  );
 
   const query = useMemo(
     () =>
@@ -135,18 +137,14 @@ export default function AgencyRequestsPage() {
       {
         key: "countryId",
         label: t("filters.country"),
-        options: (countries.data ?? [])
-          .filter((c) => c.isActive)
-          .map((c) => ({ value: c.id, label: lookupLabel(c, locale) })),
+        options: locationFilterOptions(countries.data ?? [], locale, inactiveOption),
       },
       {
         key: "cityId",
         label: t("filters.city"),
         // Empty until a country is chosen, and a select with no options renders
         // nothing — which is the wanted behaviour, with no extra flag.
-        options: (cities.data ?? [])
-          .filter((c) => c.isActive)
-          .map((c) => ({ value: c.id, label: lookupLabel(c, locale) })),
+        options: locationFilterOptions(cities.data ?? [], locale, inactiveOption),
       },
       {
         kind: "dateRange",
@@ -155,7 +153,7 @@ export default function AgencyRequestsPage() {
         label: t("filters.submitted"),
       },
     ],
-    [t, countries.data, cities.data, locale],
+    [t, countries.data, cities.data, locale, inactiveOption],
   );
 
   const tabs = useMemo<StageTab[]>(

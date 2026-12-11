@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { Building2, Inbox, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { useHasPermission } from "@/hooks/use-current-permissions";
 import { useOwnerSummary } from "@/hooks/use-owners";
 import { OwnersSummaryStrip } from "@/components/owners/owners-summary-strip";
 import { useCities, useCountries } from "@/hooks/use-lookups";
+import { locationFilterOptions } from "@/lib/countries/countries";
 import { useTableUrlState } from "@/hooks/use-table-url-state";
 import {
   OWNER_FILTER_KEYS,
@@ -64,11 +65,6 @@ function queryFor(tab: string): Pick<OwnerListQuery, "onboardingStatus" | "owner
   }
 }
 
-/** The active locale's name for a lookup row. Hoisted so `fields` has honest deps. */
-function lookupLabel(c: { nameDe: string; nameEn: string }, locale: string): string {
-  return locale === "de" ? c.nameDe : c.nameEn;
-}
-
 function formatDay(iso: string, locale: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
@@ -115,9 +111,15 @@ export default function OwnersPage() {
     defaultTab: DEFAULT_TAB,
   });
 
-  const countries = useCountries();
+  // Deactivated rows too, marked: a filter only narrows (served to `:update` holders only).
+  const countries = useCountries(true);
   // Idle until a country is chosen: cities are only reachable per country.
-  const cities = useCities(state.filters.countryId || undefined);
+  const cities = useCities(state.filters.countryId || undefined, true);
+  const tCountries = useTranslations("countries");
+  const inactiveOption = useCallback(
+    (name: string) => tCountries("inactiveOption", { name }),
+    [tCountries],
+  );
 
   const built = useMemo(
     () => buildOwnerFilterQuery(state.filters),
@@ -162,9 +164,7 @@ export default function OwnersPage() {
         label: t("filters.country"),
         // f-02-4 §2.1: both filter the owner's own location and reach every owner.
         hint: t("filters.countryHint"),
-        options: (countries.data ?? [])
-          .filter((c) => c.isActive)
-          .map((c) => ({ value: c.id, label: lookupLabel(c, locale) })),
+        options: locationFilterOptions(countries.data ?? [], locale, inactiveOption),
       },
       {
         key: "cityId",
@@ -172,9 +172,7 @@ export default function OwnersPage() {
         hint: t("filters.cityHint"),
         // Empty until a country is chosen, and a select with no options renders
         // nothing — which is exactly the wanted behaviour, with no extra flag.
-        options: (cities.data ?? [])
-          .filter((c) => c.isActive)
-          .map((c) => ({ value: c.id, label: lookupLabel(c, locale) })),
+        options: locationFilterOptions(cities.data ?? [], locale, inactiveOption),
       },
       {
         kind: "dateRange",
@@ -212,7 +210,7 @@ export default function OwnersPage() {
         label: t("filters.taskCount"),
       },
     ],
-    [t, countries.data, cities.data, locale, state.filters.neverOrdered],
+    [t, countries.data, cities.data, locale, inactiveOption, state.filters.neverOrdered],
   );
 
   /**

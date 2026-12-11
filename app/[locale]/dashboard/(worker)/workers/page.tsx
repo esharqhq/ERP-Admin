@@ -45,6 +45,7 @@ import { useCurrentPermissions } from "@/hooks/use-current-permissions";
 import { useAdminTaskGroups } from "@/hooks/use-tasks";
 import { useTodayKey } from "@/hooks/use-today";
 import { useCities, useCountries } from "@/hooks/use-lookups";
+import { locationFilterOptions } from "@/lib/countries/countries";
 import { useProfessions } from "@/hooks/use-professions";
 import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { useWorkerSummary, useWorkers } from "@/hooks/use-workers";
@@ -136,9 +137,15 @@ export default function WorkersPage() {
   const [assigning, setAssigning] = useState<MatrixChip | null>(null);
   const [matrixFiltersOpen, setMatrixFiltersOpen] = useState(false);
 
-  const countries = useCountries();
+  // Deactivated rows too, marked: a filter only narrows (served to `:update` holders only).
+  const countries = useCountries(true);
   // Idle until a country is chosen: cities are only reachable per country.
-  const cities = useCities(state.filters.countryId || undefined);
+  const cities = useCities(state.filters.countryId || undefined, true);
+  const tCountries = useTranslations("countries");
+  const inactiveOption = useCallback(
+    (name: string) => tCountries("inactiveOption", { name }),
+    [tCountries],
+  );
   const professions = useProfessions();
   const agencies = useActiveAgencies();
 
@@ -372,9 +379,7 @@ export default function WorkersPage() {
         key: "countryId",
         section: "location",
         label: t("filters.country"),
-        options: (countries.data ?? [])
-          .filter((c) => c.isActive)
-          .map((c) => ({ value: c.id, label: lookupLabel(c, locale) })),
+        options: locationFilterOptions(countries.data ?? [], locale, inactiveOption),
       },
       {
         key: "cityId",
@@ -383,9 +388,7 @@ export default function WorkersPage() {
         hint: t("filters.cityHint"),
         // Empty until a country is chosen, and a select with no options renders
         // nothing — which is the wanted behaviour with no extra flag.
-        options: (cities.data ?? [])
-          .filter((c) => c.isActive)
-          .map((c) => ({ value: c.id, label: lookupLabel(c, locale) })),
+        options: locationFilterOptions(cities.data ?? [], locale, inactiveOption),
       },
       {
         key: "agencyId",
@@ -455,6 +458,7 @@ export default function WorkersPage() {
     professions.data,
     countries.data,
     cities.data,
+    inactiveOption,
     agencies.data,
     state.filters.neverLoggedIn,
     state.filters.ratingMin,
