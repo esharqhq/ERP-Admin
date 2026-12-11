@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { firstSettingsPage } from "@/lib/settings/settings-pages";
 
 interface EditingRow {
   key: string;
@@ -89,13 +90,9 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (permissions === null || permissions.has("system:settings:read")) return
-    const fallback = permissions.has("admin:list")
-      ? "/dashboard/settings/admins"
-      : permissions.has("system:permission:read")
-        ? "/dashboard/settings/admins/presets"
-        : permissions.has("system:audit:read")
-          ? "/dashboard/settings/audit"
-          : null
+    // The first settings page this admin can open, in nav order — the same list the
+    // sub-nav and the sidebar's Settings entry read (lib/settings/settings-pages.ts).
+    const fallback = firstSettingsPage(permissions)
     if (fallback) router.replace(fallback)
   }, [permissions, router])
 

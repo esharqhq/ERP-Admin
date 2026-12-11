@@ -19,6 +19,7 @@ import {
   MessageSquareWarning,
 } from "lucide-react"
 import { type LucideIcon } from "lucide-react"
+import { COUNTRY_PAGE_GRANTS, settingsEntryGrants } from "@/lib/settings/settings-pages"
 
 /**
  * Which badge treatment a row uses, from the "Counts mean work waiting" rule in
@@ -131,8 +132,10 @@ export const navGroups: NavGroup[] = [
       { title: "Broadcasts", labelKey: "nav.broadcasts", url: "/dashboard/notifications/broadcasts", icon: Megaphone, permission: "notification:broadcast" },
       { title: "Support",  labelKey: "nav.support",  url: "/dashboard/support",  icon: TicketCheck,
         anyOf: ["conversation:list_any", "support_ticket:list_any"], badge: "waiting" },
+      // Every grant that opens some settings page (lib/settings/settings-pages.ts):
+      // the General page sends an admin who cannot read it to the first one they can.
       { title: "Settings", labelKey: "nav.settings", url: "/dashboard/settings", icon: Settings,
-        anyOf: ["system:settings:read", "admin:list", "system:permission:read", "system:audit:read", "profession:create"] },
+        anyOf: settingsEntryGrants() },
     ],
   },
 ]
@@ -173,9 +176,6 @@ export function visibleNavGroups(
 // independently — this layer is UX only.
 
 export type RouteGate = { permission?: string; anyOf?: string[] }
-
-/** The Countries pages' gate — any one of the four FND-1 country/city write grants. */
-export const COUNTRY_PAGE_GRANTS: string[] = ["country:create", "country:update", "city:create", "city:update"]
 
 /**
  * Gates for pages that are NOT nav items (settings sub-pages). Each one is the

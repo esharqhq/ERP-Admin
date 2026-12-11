@@ -7,37 +7,22 @@ import { Settings, UserCog, ShieldCheck, Briefcase, Tag, Flag, FileStack, Calend
 import { useCurrentPermissions } from "@/hooks/use-current-permissions"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
-import { COUNTRY_PAGE_GRANTS } from "@/lib/nav-items"
+import { SETTINGS_PAGES, canOpenSettingsPage } from "@/lib/settings/settings-pages"
 
-type SettingsNavItem = {
-  href: string
-  labelKey: string
-  icon: React.ElementType
-  permission: string
-  /** Shown when ANY of these is held; `permission` is then ignored. */
-  anyOf?: string[]
-  exact: boolean
+/** The sub-nav's icon per page. Pages, order and gates live in `lib/settings/settings-pages.ts`. */
+const ICONS: Record<string, React.ElementType> = {
+  "/dashboard/settings": Settings,
+  "/dashboard/settings/admins": UserCog,
+  "/dashboard/settings/professions": Briefcase,
+  "/dashboard/settings/property-categories": Tag,
+  "/dashboard/settings/nationalities": Flag,
+  "/dashboard/settings/document-types": FileStack,
+  "/dashboard/settings/countries": Globe,
+  "/dashboard/settings/availability": CalendarClock,
+  "/dashboard/settings/audit": ShieldCheck,
 }
 
-const NAV_ITEMS: SettingsNavItem[] = [
-  { href: "/dashboard/settings",        labelKey: "general",  icon: Settings,    permission: "system:settings:read",   exact: true  },
-  { href: "/dashboard/settings/admins", labelKey: "admins",   icon: UserCog,     permission: "admin:list",             exact: false },
-  { href: "/dashboard/settings/professions", labelKey: "professions", icon: Briefcase,  permission: "profession:create",      exact: false },
-  // Gated on :update rather than :create — update is what the deactivate toggle
-  // needs, and it is also what makes the inactive rows visible at all.
-  { href: "/dashboard/settings/property-categories", labelKey: "propertyCategories", icon: Tag, permission: "property_category:update", exact: false },
-  // Gated on :update, as property categories: it is what makes the retired
-  // entries visible and what the deactivate toggle needs.
-  { href: "/dashboard/settings/nationalities", labelKey: "nationalities", icon: Flag, permission: "nationality:update", exact: false },
-  // Gated on :update, as above: it is what shows the switched-off types.
-  { href: "/dashboard/settings/document-types", labelKey: "docTypes", icon: FileStack, permission: "worker_doc_type:update", exact: false },
-  // Any of the four country/city write grants, as the page's own gate: a city
-  // grant alone must reach a country to add a city to it.
-  { href: "/dashboard/settings/countries", labelKey: "countries", icon: Globe, permission: "country:update", anyOf: COUNTRY_PAGE_GRANTS, exact: false },
-  // The page loads the worker list; the switch on it has its own settings grants.
-  { href: "/dashboard/settings/availability", labelKey: "availabilitySettings", icon: CalendarClock, permission: "worker:list", exact: false },
-  { href: "/dashboard/settings/audit",       labelKey: "auditLog",    icon: ShieldCheck, permission: "system:audit:read",      exact: false },
-]
+const NAV_ITEMS = SETTINGS_PAGES.filter((p) => p.inNav && p.labelKey)
 
 export function SettingsNav() {
   const rawPathname = usePathname()
@@ -49,10 +34,6 @@ export function SettingsNav() {
   // Fail CLOSED on cold start (null) so a limited admin never flashes settings
   // tabs they can't open; a refresh hydrates the set from cache, so null is
   // rare and rendered as a short skeleton below.
-  const canSee = (item: SettingsNavItem) =>
-    item.anyOf
-      ? item.anyOf.some((p) => permissions?.has(p) ?? false)
-      : (permissions?.has(item.permission) ?? false)
 
   if (permissions === null) {
     return (
@@ -66,7 +47,8 @@ export function SettingsNav() {
 
   return (
     <nav className="flex flex-row flex-nowrap gap-1 overflow-x-auto md:flex-col md:gap-0.5 md:overflow-x-visible">
-      {NAV_ITEMS.filter((item) => canSee(item)).map((item) => {
+      {NAV_ITEMS.filter((item) => canOpenSettingsPage(item, permissions)).map((item) => {
+        const Icon = ICONS[item.href] ?? Settings
         const isActive = item.exact
           ? pathname === item.href
           : pathname.startsWith(item.href)
@@ -82,8 +64,8 @@ export function SettingsNav() {
               isActive && "md:before:absolute md:before:left-0 md:before:top-1/2 md:before:-translate-y-1/2 md:before:h-5 md:before:w-[3px] md:before:rounded-r-full md:before:bg-primary",
             )}
           >
-            <item.icon />
-            <span>{t(item.labelKey)}</span>
+            <Icon />
+            <span>{t(item.labelKey as string)}</span>
           </Link>
         )
       })}
