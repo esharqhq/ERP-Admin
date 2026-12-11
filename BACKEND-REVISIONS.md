@@ -1123,5 +1123,10 @@ Fix alongside the package that touches the file: `lib/tasks/dispatch-row.ts:8` (
   a security advisory). A checkout still on 16.2.9 fails on `next.config.ts` `experimental.agentUpgrade`. Fix:
   `npm ci`.
 - ✅ **Review minors:** after a refusal the lists it names are refetched; a name is never shown twice; the actions
-  cell reads `–` without the grant; the misplaced comment has moved. The fifth, the page behind the dialog after
-  `country_not_found`, is covered by the same refetch.
+  cell reads `–` without the grant; the misplaced comment has moved. The fifth: after `country_not_found` the
+  refetch turns the page to its not-found state, which unmounts the open dialog and its message (unreachable today:
+  a country cannot be deleted). Deferred, with the other review minors of 2026-12-11 below.
+- **Review minors of 2026-12-11, deferred:** the phone row-cards end in a lone `–` for an admin without `:update`;
+  `ActionsOrDash` repeats `<Can fallback>`; the sub-nav icons live in a map beside the shared list, not in it;
+  General fires `useSettings()` (two 403s) before redirecting an admin without `system:settings:read`; a country
+  404 refetches every city list; "Reload the list" copy now describes what the screen does itself.
