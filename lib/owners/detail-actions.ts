@@ -28,6 +28,14 @@ export interface OwnerDetailActions {
   canEdit: boolean;
   canDelete: boolean;
   nameLock: NameLock;
+  /**
+   * Edit offers only the location (and the reason): the KYC read is absent or
+   * forbidden, so the names cannot be prefilled — but a location is not identity
+   * data, and the route takes it at any status and without a profile
+   * (`owner-location-model.md` §3; `owner_profile_not_found` fires only for a
+   * name or company field, `f-02b-7` §7).
+   */
+  locationOnly: boolean;
 }
 
 export interface OwnerUpdateBody {
@@ -35,6 +43,8 @@ export interface OwnerUpdateBody {
   lastName?: string;
   reason: string;
   company?: AdminCorrectOwnerCompanyRequest;
+  countryId?: string;
+  cityId?: string;
 }
 
 /**
@@ -57,17 +67,21 @@ export function ownerDetailActions(input: {
   // First, mirroring the server: owner_is_system is returned ahead of the
   // subject lookup on both routes, so it wins over everything below.
   if (walkInId !== null && ownerId === walkInId) {
-    return { isWalkIn: true, canEdit: false, canDelete: false, nameLock: "system" };
+    return { isWalkIn: true, canEdit: false, canDelete: false, nameLock: "system", locationOnly: false };
   }
 
   if (kycRead === "absent") {
-    return { isWalkIn: false, canEdit: false, canDelete: true, nameLock: "no-profile" };
+    // The walk-in account has no onboarding record either, so with its id unknown
+    // (the lookup 403s, or an unseeded environment) a 404 here cannot rule it out:
+    // Edit stays hidden rather than opening onto a certain `owner_is_system`.
+    const canEdit = walkInId !== null;
+    return { isWalkIn: false, canEdit, canDelete: true, nameLock: "no-profile", locationOnly: canEdit };
   }
 
-  // Nothing to prefill and no way to know whether the name is writable, so the
-  // button is hidden rather than opened on a guess.
+  // Nothing to prefill and no way to know whether the name is writable — but the
+  // location needs neither, so Edit opens on the location alone.
   if (kycRead === "forbidden") {
-    return { isWalkIn: false, canEdit: false, canDelete: true, nameLock: null };
+    return { isWalkIn: false, canEdit: true, canDelete: true, nameLock: null, locationOnly: true };
   }
 
   const locked = onboardingStatus !== null && SELF_EDITABLE.has(onboardingStatus);
@@ -76,6 +90,7 @@ export function ownerDetailActions(input: {
     canEdit: true,
     canDelete: true,
     nameLock: locked ? "self-editable" : null,
+    locationOnly: false,
   };
 }
 
@@ -92,7 +107,8 @@ export function ownerDetailActions(input: {
  * name is always left out: `""` means "leave unchanged".
  *
  * `company` is the already-built correction (`buildCompanyCorrection`), `null`
- * when the block is unchanged.
+ * when the block is unchanged; `location` likewise (`buildOwnerLocationEdit`),
+ * always both ids when sent.
  */
 export function buildOwnerUpdateBody(input: {
   firstName: string;
@@ -100,6 +116,7 @@ export function buildOwnerUpdateBody(input: {
   reason: string;
   stored?: { firstName: string | null; lastName: string | null };
   company?: AdminCorrectOwnerCompanyRequest | null;
+  location?: { countryId: string; cityId: string } | null;
 }): OwnerUpdateBody | null {
   const firstName = input.firstName.trim();
   const lastName = input.lastName.trim();
@@ -110,14 +127,16 @@ export function buildOwnerUpdateBody(input: {
   const sendFirst = !!firstName && !same(firstName, input.stored?.firstName);
   const sendLast = !!lastName && !same(lastName, input.stored?.lastName);
   const company = input.company ?? null;
+  const location = input.location ?? null;
 
   if (!reason) return null;
-  if (!sendFirst && !sendLast && !company) return null;
+  if (!sendFirst && !sendLast && !company && !location) return null;
 
   return {
     ...(sendFirst ? { firstName } : {}),
     ...(sendLast ? { lastName } : {}),
     ...(company ? { company } : {}),
+    ...(location ? { countryId: location.countryId, cityId: location.cityId } : {}),
     reason,
   };
 }

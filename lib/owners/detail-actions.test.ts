@@ -23,10 +23,13 @@ describe("ownerDetailActions", () => {
       canEdit: false,
       canDelete: false,
       nameLock: "system",
+      locationOnly: false,
     });
   });
 
-  it("hides edit but keeps delete when no profile row exists", () => {
+  it("offers a location-only edit when no profile row exists", () => {
+    // owner-location-model §3: a location is not identity data. owner_profile_not_found
+    // fires only for a name or company field (f-02b-7 §7), so the location stays editable.
     expect(
       ownerDetailActions({
         ownerId: REGULAR,
@@ -36,15 +39,16 @@ describe("ownerDetailActions", () => {
       }),
     ).toEqual({
       isWalkIn: false,
-      canEdit: false,
+      canEdit: true,
       canDelete: true,
       nameLock: "no-profile",
+      locationOnly: true,
     });
   });
 
-  it("hides edit with no message when the KYC read is forbidden", () => {
-    // Without the read there is nothing to prefill and no way to know whether
-    // the name is editable, so there is nothing truthful to say.
+  it("offers a location-only edit when the KYC read is forbidden", () => {
+    // Without the read the names cannot be prefilled or known to be writable,
+    // but the location needs neither.
     expect(
       ownerDetailActions({
         ownerId: REGULAR,
@@ -54,9 +58,10 @@ describe("ownerDetailActions", () => {
       }),
     ).toEqual({
       isWalkIn: false,
-      canEdit: false,
+      canEdit: true,
       canDelete: true,
       nameLock: null,
+      locationOnly: true,
     });
   });
 
@@ -75,6 +80,7 @@ describe("ownerDetailActions", () => {
         canEdit: true,
         canDelete: true,
         nameLock: "self-editable",
+        locationOnly: false,
       });
     },
   );
@@ -94,6 +100,7 @@ describe("ownerDetailActions", () => {
         canEdit: true,
         canDelete: true,
         nameLock: null,
+        locationOnly: false,
       });
     },
   );
@@ -206,5 +213,34 @@ describe("buildOwnerUpdateBody", () => {
         company: { vatNumber: "ATU1" },
       }),
     ).toBeNull();
+  });
+});
+
+describe("buildOwnerUpdateBody with a location", () => {
+  const stored = { firstName: "Hans", lastName: "Schmidt" };
+  const location = { countryId: "at", cityId: "graz" };
+
+  it("sends a location-only correction without the names", () => {
+    expect(
+      buildOwnerUpdateBody({ firstName: "Hans", lastName: "Schmidt", reason: "Wrong city", stored, location }),
+    ).toEqual({ countryId: "at", cityId: "graz", reason: "Wrong city" });
+  });
+
+  it("sends a location with no names at all, as the location-only dialog does", () => {
+    expect(buildOwnerUpdateBody({ firstName: "", lastName: "", reason: "Wrong city", location })).toEqual({
+      countryId: "at",
+      cityId: "graz",
+      reason: "Wrong city",
+    });
+  });
+
+  it("sends a name and a location together", () => {
+    expect(
+      buildOwnerUpdateBody({ firstName: "Hans", lastName: "Schmid", reason: "Ticket", stored, location }),
+    ).toEqual({ lastName: "Schmid", countryId: "at", cityId: "graz", reason: "Ticket" });
+  });
+
+  it("still refuses a blank reason with a location change", () => {
+    expect(buildOwnerUpdateBody({ firstName: "", lastName: "", reason: " ", location })).toBeNull();
   });
 });
