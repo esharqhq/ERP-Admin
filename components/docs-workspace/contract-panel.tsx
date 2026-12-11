@@ -1,22 +1,14 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import { ExternalLink, Lock } from "lucide-react";
+import { ChevronRight, CircleAlert, Check, ExternalLink, Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ChoiceGroup } from "@/components/ui/choice-group";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDialog } from "@/components/tasks/confirm-dialog";
+import { ContractDraftForm, DraftSummary } from "@/components/docs-workspace/contract-form";
 import { useHasPermission } from "@/hooks/use-current-permissions";
 import { useSignedPdf } from "@/hooks/use-signed-pdf";
 import {
@@ -28,12 +20,8 @@ import {
   contractEnd,
   EMPTY_CONTRACT_FORM,
   newContractFields,
-  NOTICE_NOTE_MAX,
-  PERIOD_UNITS,
   termFieldsFrom,
   type ContractFormValues,
-  type ContractTerm,
-  type PeriodUnit,
 } from "@/lib/contracts/term";
 import { contractPhasePresentation } from "@/lib/onboarding/status";
 import { contractService } from "@/lib/services/contract.service";
@@ -297,10 +285,7 @@ export function ContractPanel({
     }));
   }
 
-  const set =
-    <K extends keyof ContractFormValues>(key: K) =>
-    (value: ContractFormValues[K]) =>
-      setValues((v) => ({ ...v, [key]: value }));
+  const patch = (next: Partial<ContractFormValues>) => setValues((v) => ({ ...v, ...next }));
 
   /**
    * Not booleans any more, and not spent only on `disabled`. Straight after an
@@ -488,7 +473,7 @@ export function ContractPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading text-base font-semibold">{t("contract.title")}</h2>
         {contract?.revisionReason && (
-          <Badge variant="secondary" className="bg-amber-500/10 text-amber-700 dark:text-amber-400">
+          <Badge tone="warning">
             {t("contract.sentBack")}
           </Badge>
         )}
@@ -503,7 +488,7 @@ export function ContractPanel({
       </div>
 
       {contract?.revisionReason && (
-        <p className="rounded-md bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-400">
+        <p className="rounded-lg bg-status-pending-tint/70 px-3 py-2 text-xs text-status-pending-deep ring-1 ring-status-pending/25">
           {contract.revisionReason}
         </p>
       )}
@@ -522,120 +507,61 @@ export function ContractPanel({
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <Label id="contract-term-label">{t("contract.term")}</Label>
-          {/* Nothing preselected: a permanent contract and a fixed one are
-              different legal acts, and a default would be sent without anyone
-              having decided it. */}
-          <ChoiceGroup<ContractTerm>
-            aria-labelledby="contract-term-label"
-            value={values.term}
-            onValueChange={set("term")}
-            options={[
-              { value: "fixed", label: t("contract.termFixed") },
-              { value: "permanent", label: t("contract.termPermanent") },
-            ]}
+      <div className="@container">
+        <div className="grid gap-5 @min-[48rem]:grid-cols-[minmax(0,1fr)_15rem]">
+          <ContractDraftForm
+            variant={variant}
+            values={values}
+            patch={patch}
+            file={file}
+            onFile={setFile}
+            firstContract={firstContract}
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="eligible-from">{t("contract.from")}</Label>
-          <Input
-            id="eligible-from"
-            type="date"
-            value={values.eligibleFrom}
-            onChange={(e) => set("eligibleFrom")(e.target.value)}
-          />
-        </div>
-        {values.term === "permanent" ? (
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">{t("contract.to")}</span>
-            <p className="flex h-10 items-center text-sm text-muted-foreground">
-              {t("contract.noEnd")}
-            </p>
+          <div className="@min-[48rem]:sticky @min-[48rem]:top-4 @min-[48rem]:self-start">
+            <DraftSummary variant={variant} values={values} file={file} locale={locale} />
           </div>
-        ) : (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="eligible-to">{t("contract.to")}</Label>
-            <Input
-              id="eligible-to"
-              type="date"
-              value={values.eligibleTo}
-              disabled={values.term === null}
-              onChange={(e) => set("eligibleTo")(e.target.value)}
-            />
-          </div>
-        )}
-
-        {variant === "worker" && (
-          <WorkerTermFields values={values} set={set} />
-        )}
-
-        {variant === "owner" && (
-          <>
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <Label htmlFor="general-terms">{t("contract.generalTerms")}</Label>
-              <Textarea
-                id="general-terms"
-                rows={3}
-                value={values.generalTerms}
-                onChange={(e) => set("generalTerms")(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <Label htmlFor="extra-clauses">{t("contract.extraClauses")}</Label>
-              <Textarea
-                id="extra-clauses"
-                rows={3}
-                value={values.extraClauses}
-                onChange={(e) => set("extraClauses")(e.target.value)}
-              />
-            </div>
-          </>
-        )}
-
-        <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <Label htmlFor="source-file">{t("contract.sourceFile")}</Label>
-          <Input
-            id="source-file"
-            type="file"
-            accept="application/pdf"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          />
         </div>
       </div>
 
       {error}
 
-      {/* Same rule as the signed-contract row: withdraw belongs in the row, at
-          the far end of it, never beside Send. */}
-      {/* Above the row, not below it: it is the instruction for the buttons, so
-          it has to be read before they are reached. `role="status"` so the swap
-          from "set the period" to "save it first" is announced when the second
-          date lands, rather than silently changing under a screen reader. */}
-      {blockedHint && (
-        <p role="status" className="text-sm">
-          {t(`contract.blocked.${blockedHint}`)}
-        </p>
-      )}
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="outline"
-          disabled={saveBlocked !== null || saving}
-          onClick={() => onSaveDraft(values, file)}
-        >
-          {t("contract.saveDraft")}
-        </Button>
-        <Button
-          disabled={sendBlocked !== null || sending}
-          onClick={() => contract && onSend(contract.id)}
-        >
-          {t("contract.send")}
-        </Button>
-        {terminateButton}
+      {/* Two steps, in order: a draft is saved, then sent. The line above the
+          buttons names the one thing standing in the way right now; `role="status"`
+          so the swap is announced when it changes. Withdraw stays at the far end of
+          the row, never beside Send. */}
+      <div className="flex flex-col gap-3 border-t border-border/70 pt-4">
+        {blockedHint && (
+          <p
+            role="status"
+            className="flex items-start gap-2 rounded-lg bg-status-pending-tint/70 px-3 py-2 text-[13px] leading-snug text-status-pending-deep ring-1 ring-status-pending/25"
+          >
+            <CircleAlert className="mt-0.5 size-4 shrink-0" />
+            {t(`contract.blocked.${blockedHint}`)}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            className="gap-2"
+            disabled={saveBlocked !== null || saving}
+            onClick={() => onSaveDraft(values, file)}
+          >
+            <StepMark n={1} done={phase === "Draft"} />
+            {t("contract.saveDraft")}
+          </Button>
+          <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
+          <Button
+            className="gap-2"
+            disabled={sendBlocked !== null || sending}
+            onClick={() => contract && onSend(contract.id)}
+          >
+            <StepMark n={2} done={false} />
+            {t("contract.send")}
+          </Button>
+          {terminateButton}
+        </div>
+        <p className="text-xs text-muted-foreground">{t("contract.sendNote")}</p>
       </div>
-      <p className="text-xs text-muted-foreground">{t("contract.sendNote")}</p>
       {terminateDialog}
     </div>
   );
@@ -738,123 +664,14 @@ function TermFacts({
   );
 }
 
-/** A length and a unit, side by side. Empty or 0 means none. */
-function PeriodField({
-  id,
-  label,
-  length,
-  unit,
-  onLength,
-  onUnit,
-}: {
-  id: string;
-  label: string;
-  length: string;
-  unit: PeriodUnit;
-  onLength: (value: string) => void;
-  onUnit: (value: PeriodUnit) => void;
-}) {
-  const t = useTranslations("docsWorkspace");
-  const items = PERIOD_UNITS.map((u) => ({ value: u, label: t(`contract.unit.${u}`) }));
+/** A step's number inside its button; a tick once that step is done. */
+function StepMark({ n, done }: { n: number; done: boolean }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <div className="flex gap-2">
-        <Input
-          id={id}
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={unit === "Weeks" ? 52 : 12}
-          className="w-24 font-mono tabular-nums"
-          value={length}
-          onChange={(e) => onLength(e.target.value)}
-        />
-        <Select
-          items={items}
-          value={unit}
-          onValueChange={(v) => v && onUnit(v as PeriodUnit)}
-        >
-          <SelectTrigger className="w-full" aria-label={t("contract.unitLabel")}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {items.map((i) => (
-              <SelectItem key={i.value} value={i.value}>
-                {i.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-    </div>
-  );
-}
-
-/**
- * The worker's probation and notice periods (`contract-lifecycle.md` §7.8).
- * Whatever is shown is what is sent: an empty probation goes as "none", so the
- * server's own default never applies behind the admin's back.
- */
-function WorkerTermFields({
-  values,
-  set,
-}: {
-  values: ContractFormValues;
-  set: <K extends keyof ContractFormValues>(key: K) => (value: ContractFormValues[K]) => void;
-}) {
-  const t = useTranslations("docsWorkspace");
-  const noteLength = values.noticeNote.trim().length;
-  return (
-    <>
-      <div className="flex flex-col gap-1.5 sm:col-span-2">
-        <PeriodField
-          id="probation"
-          label={t("contract.probation")}
-          length={values.probationLength}
-          unit={values.probationUnit}
-          onLength={set("probationLength")}
-          onUnit={set("probationUnit")}
-        />
-        <p className="text-xs text-muted-foreground">{t("contract.probationHint")}</p>
-      </div>
-      <PeriodField
-        id="notice-employer"
-        label={t("contract.noticeEmployer")}
-        length={values.noticeEmployerLength}
-        unit={values.noticeEmployerUnit}
-        onLength={set("noticeEmployerLength")}
-        onUnit={set("noticeEmployerUnit")}
-      />
-      <PeriodField
-        id="notice-employee"
-        label={t("contract.noticeEmployee")}
-        length={values.noticeEmployeeLength}
-        unit={values.noticeEmployeeUnit}
-        onLength={set("noticeEmployeeLength")}
-        onUnit={set("noticeEmployeeUnit")}
-      />
-      <div className="flex flex-col gap-1.5 sm:col-span-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <Label htmlFor="notice-note">{t("contract.noticeNote")}</Label>
-          <span
-            className={
-              noteLength > NOTICE_NOTE_MAX
-                ? "font-mono text-xs tabular-nums text-destructive"
-                : "font-mono text-xs tabular-nums text-muted-foreground"
-            }
-          >
-            {noteLength}/{NOTICE_NOTE_MAX}
-          </span>
-        </div>
-        <Textarea
-          id="notice-note"
-          rows={2}
-          value={values.noticeNote}
-          onChange={(e) => set("noticeNote")(e.target.value)}
-        />
-        <p className="text-xs text-muted-foreground">{t("contract.noticeHint")}</p>
-      </div>
-    </>
+    <span
+      aria-hidden
+      className="flex size-5 items-center justify-center rounded-full bg-current/10 font-mono text-[11px] tabular-nums"
+    >
+      {done ? <Check className="size-3" /> : n}
+    </span>
   );
 }
