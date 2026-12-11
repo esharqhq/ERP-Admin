@@ -342,7 +342,8 @@ MISSING: owner `lastSeenFrom`/`lastSeenTo`/`neverLoggedIn` + `lastSeenAt`/`lastL
 
 ### WP15 — Country/City management · `fnd-1` §6.3-6.5 · ✅ done 2026-12-09 ([§4](#2026-12-09--settings-countries-and-cities-wp15))
 
-Settings → Countries and a page per country with its cities. Follow-ups in §6.4.
+Settings → Countries and a page per country with its cities. Follow-ups closed 2026-12-11 (§6.4). The six guide
+gaps are filed in `BACKEND-ASKS.md` (Open — 2026-12-11).
 
 ### WP16 — Document previews · `f-05-a` §6.2
 
@@ -371,6 +372,22 @@ by every document viewer.
 ## 4. Pass log — newest first
 
 The record of what each pass **built** or **established**. What a pass read and did not build is in §3.
+
+### 2026-12-11 — WP15 follow-ups: Settings link, location filters, review minors
+
+Backend `origin/main` `94167e4c`; nothing under `docs/handoff/` changed since `769e6e04`. Plan
+`docs/superpowers/plans/2026-12-11-countries-follow-ups.md`. Branch `feat/countries-follow-ups`.
+
+| What changed | Where |
+|---|---|
+| A refusal (`code_exists`, `name_exists`, `country_not_found`, a bodiless 404) refetches the lists it names; one name never shows twice; `–` in the actions cell without the grant | `lib/countries/countries.ts` (`refetchAfterRefusal`, `nameLines`, tested), `hooks/use-lookups.ts`, `components/countries/lookup-parts.tsx` |
+| One list of settings pages: the sub-nav draws it, the sidebar's Settings entry opens on the union of its grants, General sends an admin who cannot read it to the first page they can open. A `worker:list` holder (MODERATOR) now sees Settings and lands on Availability | `lib/settings/settings-pages.ts` (+ test), `lib/nav-items.ts`, `settings-nav.tsx`, `settings/page.tsx` |
+| Owners, Workers, Agency requests: country and city filters list deactivated rows after the active ones, marked "(inactive)"; options in the reading locale's order | `locationFilterOptions` (tested), the three pages, messages |
+| Audit labels `PROPERTY_CATEGORY_CREATED/UPDATED`, `PROFESSION_CREATED/UPDATED` | `lib/audit/filters.ts` (+ test), messages |
+| The six `fnd-1` guide gaps as one open ask | `BACKEND-ASKS.md` |
+
+**Not seen in a browser:** the session had no connected Chrome, so neither the phone-width row-cards nor a filter
+showing a deactivated row were checked. The deactivate/reactivate needed for the second was not approved.
 
 ### 2026-12-09 — Settings: countries and cities (WP15)
 
@@ -1095,20 +1112,16 @@ Fix alongside the package that touches the file: `lib/tasks/dispatch-row.ts:8` (
 `lib/types/owner.types.ts:85` (WP14); `settings/audit/page.tsx` "casing" rationale (WP4);
 `lib/types/contract.types.ts:87` "else 500".
 
-### 6.4 Left open by WP15 (2026-12-09)
+### 6.4 Left open by WP15 (2026-12-09) — ✅ closed 2026-12-11 ([§4](#2026-12-11--wp15-follow-ups-settings-link-location-filters-review-minors))
 
-- **The sidebar's Settings entry** (`lib/nav-items.ts`) is gated on five settings grants, none a lookup grant, and
-  links to General. A custom role holding only lookup grants (country/city, nationality, document type) gets no
-  Settings link at all. Cross-screen; needs its own fix (land on the first settings page the admin can open).
-- **Location filters offer active rows only** (Owners, Workers, Agency requests; `owners/page.tsx:166` also drops
-  inactive rows itself). Once a city is deactivated the people still in it cannot be filtered for. The server shows
-  inactive rows only to `country:update` / `city:update`.
-- **Unlabelled lookup audit actions:** `PropertyCategoryCreated/Updated`, `ProfessionCreated/Updated` are members of
-  `SuperAdminAuditAction` with no label, so the log's filter does not offer them.
-- **A stale `node_modules` breaks `tsc` and `build`.** The lockfile pins Next 16.4.5 (`a1e162b`, a security
-  advisory); a checkout still on 16.2.9 fails on `next.config.ts` `experimental.agentUpgrade`. Fix: `npm ci`.
-- **Review minors, deferred:** after `code_exists` / `name_exists` / a bare 404 the lists are not refetched, so
-  "reactivate that one" or "reload the list" can point at a row an hour-cached list lacks; a `country_not_found` on
-  city create leaves the country page up behind the dialog; the doc comment above `COUNTRY_PAGE_GRANTS` in
-  `lib/nav-items.ts` belongs to `EXTRA_ROUTE_GATES`; a legacy row with one blank name shows the other twice; the
-  actions cell is blank, not `–`, for an admin with no write grant.
+- ✅ **The sidebar's Settings entry** knew five grants, so a role holding only lookup grants had no Settings link.
+  One list (`lib/settings/settings-pages.ts`) now drives the sub-nav, the entry's `anyOf` and General's fallback.
+- ✅ **Location filters** (Owners, Workers, Agency requests) list deactivated countries and cities after the active
+  ones, marked "(inactive)".
+- ✅ **Lookup audit labels:** `PropertyCategoryCreated/Updated`, `ProfessionCreated/Updated`.
+- **A stale `node_modules` breaks `tsc` and `build`** (kept as a note). The lockfile pins Next 16.4.5 (`a1e162b`,
+  a security advisory). A checkout still on 16.2.9 fails on `next.config.ts` `experimental.agentUpgrade`. Fix:
+  `npm ci`.
+- ✅ **Review minors:** after a refusal the lists it names are refetched; a name is never shown twice; the actions
+  cell reads `–` without the grant; the misplaced comment has moved. The fifth, the page behind the dialog after
+  `country_not_found`, is covered by the same refetch.
