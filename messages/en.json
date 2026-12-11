@@ -3645,7 +3645,11 @@
       "COUNTRY_CREATED": "added a country",
       "COUNTRY_UPDATED": "changed a country",
       "CITY_CREATED": "added a city",
-      "CITY_UPDATED": "changed a city"
+      "CITY_UPDATED": "changed a city",
+      "PROPERTY_CATEGORY_CREATED": "added a property category",
+      "PROPERTY_CATEGORY_UPDATED": "changed a property category",
+      "PROFESSION_CREATED": "added a skill",
+      "PROFESSION_UPDATED": "changed a skill"
     },
     "details": {
       "overrode": "Overrode: {list}",

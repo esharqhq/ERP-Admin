@@ -40,6 +40,8 @@ export const AUDIT_FILTER_ACTIONS = [
   "WORKER_DOC_TYPE_CREATED", "WORKER_DOC_TYPE_UPDATED",
   // fnd-1 §6.3–6.5 (WP15) — Settings → Countries.
   "COUNTRY_CREATED", "COUNTRY_UPDATED", "CITY_CREATED", "CITY_UPDATED",
+  // The other two settings lookups (fnd-1 §6.1–6.2, profession-fnd1-retrofit).
+  "PROPERTY_CATEGORY_CREATED", "PROPERTY_CATEGORY_UPDATED", "PROFESSION_CREATED", "PROFESSION_UPDATED",
 ] as const;
 
 /**

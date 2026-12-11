@@ -3645,7 +3645,11 @@
       "COUNTRY_CREATED": "hat ein Land angelegt",
       "COUNTRY_UPDATED": "hat ein Land geändert",
       "CITY_CREATED": "hat eine Stadt angelegt",
-      "CITY_UPDATED": "hat eine Stadt geändert"
+      "CITY_UPDATED": "hat eine Stadt geändert",
+      "PROPERTY_CATEGORY_CREATED": "hat eine Objektkategorie angelegt",
+      "PROPERTY_CATEGORY_UPDATED": "hat eine Objektkategorie geändert",
+      "PROFESSION_CREATED": "hat einen Beruf angelegt",
+      "PROFESSION_UPDATED": "hat einen Beruf geändert"
     },
     "details": {
       "overrode": "Übergangen: {list}",
