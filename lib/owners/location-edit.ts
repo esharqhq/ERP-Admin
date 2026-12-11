@@ -3,6 +3,7 @@
  * Edit dialog sends for it, and the five refusals that belong beside the field.
  * In `lib/` so the rules are tested.
  */
+import { lookupName } from "@/lib/countries/countries";
 
 export type OwnerLocationProblem = "cityRequired" | "cannotClear";
 
@@ -51,4 +52,19 @@ export function ownerLocationErrorKey(
     default:
       return null;
   }
+}
+
+/**
+ * "City, Country" for the owner header, in the reading locale. Each half comes
+ * from the FND-1 lists, which hide a deactivated row from an admin without its
+ * `:update` grant — so a half may not resolve. The line then shows what did,
+ * or `null`, and never a raw id.
+ */
+export function ownerLocationLine(
+  country: { nameDe: string | null; nameEn: string | null } | null,
+  city: { nameDe: string | null; nameEn: string | null } | null,
+  locale: string,
+): string | null {
+  const parts = [city ? lookupName(city, locale) : "", country ? lookupName(country, locale) : ""].filter(Boolean);
+  return parts.length > 0 ? parts.join(", ") : null;
 }

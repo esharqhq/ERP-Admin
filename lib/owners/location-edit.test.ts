@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildOwnerLocationEdit, ownerLocationErrorKey } from "@/lib/owners/location-edit";
+import { buildOwnerLocationEdit, ownerLocationErrorKey, ownerLocationLine } from "@/lib/owners/location-edit";
 
 const STORED = { countryId: "de", cityId: "berlin" };
 const NONE = { countryId: null, cityId: null };
@@ -60,5 +60,21 @@ describe("ownerLocationErrorKey", () => {
   it("leaves every other code to the form's own mapping", () => {
     expect(ownerLocationErrorKey("reason_required")).toBeNull();
     expect(ownerLocationErrorKey(null)).toBeNull();
+  });
+});
+
+describe("ownerLocationLine", () => {
+  const germany = { nameDe: "Deutschland", nameEn: "Germany" };
+  const munich = { nameDe: "München", nameEn: "Munich" };
+
+  it("reads City, Country in the reading locale", () => {
+    expect(ownerLocationLine(germany, munich, "en")).toBe("Munich, Germany");
+    expect(ownerLocationLine(germany, munich, "de")).toBe("München, Deutschland");
+  });
+
+  it("shows what resolved, and nothing for neither", () => {
+    expect(ownerLocationLine(germany, null, "en")).toBe("Germany");
+    expect(ownerLocationLine(null, munich, "en")).toBe("Munich");
+    expect(ownerLocationLine(null, null, "en")).toBeNull();
   });
 });

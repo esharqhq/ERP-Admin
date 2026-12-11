@@ -8,6 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { FactTile, IdentityBand } from "@/components/detail/identity-band";
 import { useOwnerContractCover } from "@/hooks/use-contracts";
 import { useOwnerSubAccounts } from "@/hooks/use-owners";
+import { useCities, useCountries } from "@/hooks/use-lookups";
+import { ownerLocationLine } from "@/lib/owners/location-edit";
 import { describeCover } from "@/lib/detail/cover-cell";
 import { onboardingStatusPresentation } from "@/lib/onboarding/status";
 import type { NameLock } from "@/lib/owners/detail-actions";
@@ -167,7 +169,19 @@ export function OwnerHeroCard({
     ? [company.licenseNumber, company.taxNumber].filter(Boolean).join(" · ")
     : null;
 
+  // Where the owner operates (owner-location-model §3). The ids are resolved against
+  // the inclusive lists, so a since-deactivated pair still names itself for an admin
+  // who may see it; for anyone else only what resolves is shown.
+  const countries = useCountries(true);
+  const cities = useCities(owner.countryId ?? undefined, true);
+  const location = ownerLocationLine(
+    countries.data?.find((c) => c.id === owner.countryId) ?? null,
+    cities.data?.find((c) => c.id === owner.cityId) ?? null,
+    locale,
+  );
+
   const meta = [
+    location,
     registry,
     t("account.joinedOn", { date: formatDate(owner.createdAt) }),
   ]
