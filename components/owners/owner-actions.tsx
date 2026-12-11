@@ -47,6 +47,7 @@ import type {
   OwnerDetailActions,
   OwnerUpdateBody,
 } from "@/lib/owners/detail-actions";
+import { ownerLocationErrorKey } from "@/lib/owners/location-edit";
 import type { OwnerCompanyDto } from "@/lib/types/identity.types";
 import type { OwnerSummaryDto } from "@/lib/types/owner.types";
 import type { PropertyDto } from "@/lib/types/property.types";
@@ -173,6 +174,8 @@ export function OwnerActions({
     const form = (text: string): OwnerEditError => ({ text, field: null });
     // In the repo's order: a code, then problem-details, then the bare 403.
     const code = getApiErrorCode(err);
+    const location = ownerLocationErrorKey(code);
+    if (location) return { text: t(`edit.location.errors.${location}`), field: "location" };
     const company = companyEditError(code, getApiErrorDetail(err));
     if (company) {
       return { text: t(`edit.company.errors.${company.key}`), field: company.field };
@@ -311,6 +314,8 @@ export function OwnerActions({
               onClose={() => !update.isPending && setEditOpen(false)}
               identity={identity}
               nameLock={actions.nameLock}
+              locationOnly={actions.locationOnly}
+              location={{ countryId: owner.countryId ?? null, cityId: owner.cityId ?? null }}
               company={company}
               companyOutForSignature={companyOutForSignature}
               pending={update.isPending}

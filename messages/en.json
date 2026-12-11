@@ -1412,6 +1412,27 @@
           "outForSignature": "A contract is waiting for this owner's signature, so nothing was saved. Recall it in Documents, correct the company, then send it again.",
           "noCompany": "This owner has no company to correct."
         }
+      },
+      "location": {
+        "heading": "Location",
+        "description": "Where the owner operates. The owner chose it at sign-up and cannot change it themselves.",
+        "onlyNote": "This owner has no identity record we can read, so only the location can be corrected here.",
+        "hint": "The owner cannot change this themselves. Their properties keep their own location.",
+        "country": "Country",
+        "countryPlaceholder": "Choose a country",
+        "city": "City",
+        "cityPlaceholder": "Choose a city",
+        "problems": {
+          "cityRequired": "Choose a city in this country.",
+          "cannotClear": "A location cannot be removed, only changed."
+        },
+        "errors": {
+          "cityCountryMismatch": "This city is not in the chosen country.",
+          "countryNotFound": "This country no longer exists. Choose another.",
+          "cityNotFound": "This city no longer exists. Choose another.",
+          "countryInactive": "This country is deactivated. Choose an active one.",
+          "cityInactive": "This city is deactivated. Choose an active one."
+        }
       }
     },
     "work": {

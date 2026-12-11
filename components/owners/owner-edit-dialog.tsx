@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { CountryCityField } from "@/components/location/country-city-field";
+import { useCities, useCountries } from "@/hooks/use-lookups";
+import { buildOwnerLocationEdit, type OwnerLocationProblem } from "@/lib/owners/location-edit";
 import { Loader2 } from "lucide-react";
 import {
   Dialog,
@@ -35,10 +38,10 @@ import {
 } from "@/lib/owners/company-edit";
 import type { OwnerCompanyDto } from "@/lib/types/identity.types";
 
-/** A refusal from the save, placed beside its company field or form-wide. */
+/** A refusal from the save, placed beside its company field, the location, or form-wide. */
 export interface OwnerEditError {
   text: string;
-  field: CompanyField | null;
+  field: CompanyField | "location" | null;
 }
 
 interface Props {
@@ -47,6 +50,13 @@ interface Props {
   identity: { firstName: string | null; lastName: string | null };
   /** Non-null means the fields are read-only, and says why. */
   nameLock: NameLock;
+  /**
+   * The KYC read is absent or refused: only the location (and the reason) are
+   * offered — no name fields, no company block (`ownerDetailActions`).
+   */
+  locationOnly: boolean;
+  /** The stored location ids (`OwnerSummaryDto`); `null` when unset. */
+  location: { countryId: string | null; cityId: string | null };
   /** The stored company; `null` for a private person, who has no company block. */
   company: OwnerCompanyDto | null;
   /**
@@ -66,7 +76,11 @@ const MAX: Partial<Record<CompanyField, number>> = { city: 100, taxNumber: 50, v
 /**
  * Corrects the owner's **legal** details: the passport name pair (not the display
  * name they chose at registration — the two are deliberately never reconciled) and,
- * since 2026-11-29, the company block (`f-02b-7-admin-owner-edit.md` §4.1).
+ * since 2026-11-29, the company block (`f-02b-7-admin-owner-edit.md` §4.1) — and
+ * where the owner operates (`owner-location-model.md` §3). The location is not
+ * identity data: the route takes it at any status and without a profile, so its
+ * section stays editable when the names are locked, and is the whole form when
+ * the KYC read is absent or refused (`locationOnly`).
  *
  * It opens even when the fields are locked. At `Kyc`/`Rejected` the owner can
  * still fix both themselves, so the admin route answers `409`; an admin who
@@ -82,6 +96,8 @@ export function OwnerEditDialog({
   onClose,
   identity,
   nameLock,
+  locationOnly,
+  location,
   company,
   companyOutForSignature,
   pending,
@@ -100,12 +116,25 @@ export function OwnerEditDialog({
     {},
   );
   const [reason, setReason] = useState("");
+  const [countryId, setCountryId] = useState(location.countryId ?? "");
+  const [cityId, setCityId] = useState(location.cityId ?? "");
+  const [locationProblem, setLocationProblem] = useState<OwnerLocationProblem | null>(null);
+
+  // The stored pair, named, so a since-deactivated city stays selectable as it is
+  // (the route checks only a value that is sent) and never renders as a raw id.
+  const countries = useCountries(true);
+  const storedCities = useCities(location.countryId ?? undefined, true);
+  const keep = {
+    country: countries.data?.find((c) => c.id === location.countryId) ?? null,
+    city: storedCities.data?.find((c) => c.id === location.cityId) ?? null,
+  };
   const [localError, setLocalError] = useState<string | null>(null);
 
   const locked = nameLock !== null;
+  const showNames = !locationOnly;
   // No company section for a private person, nor while the names are locked: the
   // same guard refuses both, and the lock note already says why.
-  const showCompany = company !== null && draft !== null && !locked;
+  const showCompany = !locationOnly && company !== null && draft !== null && !locked;
   const companyBlocked = companyOutForSignature === true;
   const companyDisabled = pending || companyBlocked;
 
@@ -120,6 +149,12 @@ export function OwnerEditDialog({
 
   function handleSubmit() {
     setLocalError(null);
+    const builtLocation = buildOwnerLocationEdit(location, { countryId, cityId });
+    if (builtLocation.kind === "invalid") {
+      setLocationProblem(builtLocation.problem);
+      setLocalError(t("edit.fixFields"));
+      return;
+    }
     let correction = null;
     if (showCompany && !companyBlocked && company && draft) {
       const built = buildCompanyCorrection(company, draft);
@@ -136,6 +171,7 @@ export function OwnerEditDialog({
       reason,
       stored: identity,
       company: correction,
+      location: builtLocation.pair,
     });
     if (!body) {
       // The builder refuses exactly two things — say which one happened.
@@ -154,6 +190,11 @@ export function OwnerEditDialog({
   }
 
   const formError = localError ?? (error && error.field === null ? error.text : null);
+  const locationNote = locationProblem
+    ? t(`edit.location.problems.${locationProblem}`)
+    : error?.field === "location"
+      ? error.text
+      : null;
 
   // The stored form stays selectable even when it is no longer offered (`Llc` and
   // the other two), shown with the server's own name for it.
@@ -172,10 +213,16 @@ export function OwnerEditDialog({
       >
         <DialogHeader>
           <DialogTitle>{t("edit.title")}</DialogTitle>
-          <DialogDescription>{t("edit.description")}</DialogDescription>
+          <DialogDescription>
+            {locationOnly ? t("edit.location.description") : t("edit.description")}
+          </DialogDescription>
         </DialogHeader>
 
-        {locked ? (
+        {locationOnly ? (
+          <p className="rounded-lg border border-border bg-muted/40 px-3.5 py-2.5 text-sm text-muted-foreground">
+            {t("edit.location.onlyNote")}
+          </p>
+        ) : locked ? (
           <p className="rounded-lg border border-border bg-muted/40 px-3.5 py-2.5 text-sm text-muted-foreground">
             {nameLock === "self-editable"
               ? t("edit.locks.selfEditable")
@@ -183,28 +230,30 @@ export function OwnerEditDialog({
           </p>
         ) : null}
 
-        <div className="grid gap-3.5 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="owner-first-name">{t("edit.firstName")}</Label>
-            <Input
-              id="owner-first-name"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              disabled={locked || pending}
-              readOnly={locked}
-            />
+        {showNames ? (
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="owner-first-name">{t("edit.firstName")}</Label>
+              <Input
+                id="owner-first-name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                disabled={locked || pending}
+                readOnly={locked}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="owner-last-name">{t("edit.lastName")}</Label>
+              <Input
+                id="owner-last-name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                disabled={locked || pending}
+                readOnly={locked}
+              />
+            </div>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="owner-last-name">{t("edit.lastName")}</Label>
-            <Input
-              id="owner-last-name"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              disabled={locked || pending}
-              readOnly={locked}
-            />
-          </div>
-        </div>
+        ) : null}
 
         {showCompany && draft ? (
           <section className="flex flex-col gap-3.5 rounded-xl bg-muted/40 p-4 ring-1 ring-inset ring-border">
@@ -329,10 +378,33 @@ export function OwnerEditDialog({
           </section>
         ) : null}
 
-        {/* No reason field when nothing can be saved — it would be the only
-            writable control on a form whose Save is disabled. */}
-        {!locked ? (
-          <div className="flex flex-col gap-1.5">
+        <section className="flex flex-col gap-2">
+          <p className="overline-label text-muted-foreground">{t("edit.location.heading")}</p>
+          <CountryCityField
+            idPrefix="owner-location"
+            countryId={countryId}
+            cityId={cityId}
+            onChange={(next) => {
+              setCountryId(next.countryId);
+              setCityId(next.cityId);
+              setLocationProblem(null);
+            }}
+            disabled={pending}
+            labels={{
+              country: t("edit.location.country"),
+              countryPlaceholder: t("edit.location.countryPlaceholder"),
+              city: t("edit.location.city"),
+              cityPlaceholder: t("edit.location.cityPlaceholder"),
+            }}
+            hint={locationNote ? undefined : t("edit.location.hint")}
+            keep={keep}
+          />
+          {locationNote ? <p className="text-[11px] text-destructive">{locationNote}</p> : null}
+        </section>
+
+        {/* The reason is always asked: the location stays writable even when the
+            names are locked, so there is always something that can be saved. */}
+        <div className="flex flex-col gap-1.5">
             <Label htmlFor="owner-edit-reason">{t("edit.reasonLabel")}</Label>
             <textarea
               id="owner-edit-reason"
@@ -343,7 +415,6 @@ export function OwnerEditDialog({
               className="min-h-[72px] w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
-        ) : null}
 
         {formError ? <p className="text-sm text-destructive">{formError}</p> : null}
 
@@ -351,7 +422,7 @@ export function OwnerEditDialog({
           <Button variant="outline" onClick={onClose} disabled={pending}>
             {tCommon("cancel")}
           </Button>
-          <Button onClick={handleSubmit} disabled={locked || pending}>
+          <Button onClick={handleSubmit} disabled={pending}>
             {pending && <Loader2 className="mr-2 size-4 animate-spin" />}
             {t("edit.confirm")}
           </Button>

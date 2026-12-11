@@ -16,6 +16,7 @@ import {
 import type {
   AdminUpdateOwnerProfileRequest,
   OwnerListQuery,
+  OwnerSummaryDto,
 } from "@/lib/types/owner.types";
 import type { KycProfileDto } from "@/lib/types/kyc.types";
 
@@ -284,6 +285,14 @@ export function useUpdateOwner(ownerUserId: string) {
       // with a one-minute staleTime a remount would show the old company there,
       // the very page the "recall, correct, resend" note sends the admin to.
       qc.invalidateQueries({ queryKey: ["kyc"] });
+      // A location correction (owner-location-model §3): the header line reads the
+      // summary's ids, and the Owners table its server-resolved names.
+      if (updated.countryId !== undefined || updated.cityId !== undefined) {
+        qc.setQueryData<OwnerSummaryDto>(["owner", ownerUserId], (prev) =>
+          prev ? { ...prev, countryId: updated.countryId ?? null, cityId: updated.cityId ?? null } : prev,
+        );
+      }
+      qc.invalidateQueries({ queryKey: ["owners-table"] });
     },
   });
 }

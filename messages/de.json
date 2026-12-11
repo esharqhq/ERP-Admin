@@ -1412,6 +1412,27 @@
           "outForSignature": "Ein Vertrag wartet auf die Unterschrift dieses Eigentümers, daher wurde nichts gespeichert. Ziehen Sie ihn unter Dokumente zurück, korrigieren Sie die Firma und senden Sie ihn erneut.",
           "noCompany": "Dieser Eigentümer hat keine Firma zum Korrigieren."
         }
+      },
+      "location": {
+        "heading": "Standort",
+        "description": "Wo der Eigentümer tätig ist. Er hat ihn bei der Registrierung gewählt und kann ihn selbst nicht ändern.",
+        "onlyNote": "Für diesen Eigentümer liegt kein lesbarer Identitätsdatensatz vor, daher kann hier nur der Standort korrigiert werden.",
+        "hint": "Der Eigentümer kann dies selbst nicht ändern. Seine Objekte behalten ihren eigenen Standort.",
+        "country": "Land",
+        "countryPlaceholder": "Land wählen",
+        "city": "Stadt",
+        "cityPlaceholder": "Stadt wählen",
+        "problems": {
+          "cityRequired": "Wählen Sie eine Stadt in diesem Land.",
+          "cannotClear": "Ein Standort kann nicht entfernt, nur geändert werden."
+        },
+        "errors": {
+          "cityCountryMismatch": "Diese Stadt liegt nicht im gewählten Land.",
+          "countryNotFound": "Dieses Land existiert nicht mehr. Wählen Sie ein anderes.",
+          "cityNotFound": "Diese Stadt existiert nicht mehr. Wählen Sie eine andere.",
+          "countryInactive": "Dieses Land ist deaktiviert. Wählen Sie ein aktives.",
+          "cityInactive": "Diese Stadt ist deaktiviert. Wählen Sie eine aktive."
+        }
       }
     },
     "work": {
