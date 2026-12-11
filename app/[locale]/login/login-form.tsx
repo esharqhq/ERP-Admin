@@ -79,7 +79,6 @@ export function LoginForm() {
                         type="email"
                         autoComplete="off"
                         required
-                        placeholder={t('emailPlaceholder')}
                         className="h-[46px] pl-11"
                     />
                 </div>

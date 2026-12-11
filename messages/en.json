@@ -2038,7 +2038,6 @@
     "heading": "Welcome back",
     "description": "Sign in to your admin account to continue",
     "email": "Email",
-    "emailPlaceholder": "admin@erp.com",
     "password": "Password",
     "passwordPlaceholder": "Your password",
     "rememberMe": "Remember me",
