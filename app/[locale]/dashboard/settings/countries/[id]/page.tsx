@@ -14,7 +14,7 @@ import { Can } from "@/components/auth/can";
 import { CityRowCard, useCityColumns } from "@/components/countries/city-columns";
 import { CityDialogs, type CityDialog } from "@/components/countries/city-dialogs";
 import { CountryDialogs, type CountryDialog } from "@/components/countries/country-dialogs";
-import { LookupStatusBadge } from "@/components/countries/lookup-parts";
+import { ActionsOrDash, LookupStatusBadge } from "@/components/countries/lookup-parts";
 import { useCities, useCountries } from "@/hooks/use-lookups";
 import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { getApiErrorCode } from "@/lib/http/api-error";
@@ -60,7 +60,7 @@ export default function CountryPage({ params }: { params: Promise<{ id: string }
   const renderActions = useCallback(
     (c: CityDto) => (
       <div className="flex items-center justify-end gap-0.5">
-        <Can permission="city:update">
+        <ActionsOrDash permission="city:update">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -81,7 +81,7 @@ export default function CountryPage({ params }: { params: Promise<{ id: string }
           >
             {c.isActive ? <EyeOff className="size-4" /> : <RotateCcw className="size-4" />}
           </Button>
-        </Can>
+        </ActionsOrDash>
       </div>
     ),
     [t, tCommon, setCityDialog],

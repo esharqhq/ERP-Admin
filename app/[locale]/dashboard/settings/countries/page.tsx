@@ -9,6 +9,7 @@ import type { FilterField } from "@/components/ui/filter-bar";
 import { Can } from "@/components/auth/can";
 import { CountryRowCard, useCountryColumns } from "@/components/countries/country-columns";
 import { CountryDialogs, type CountryDialog } from "@/components/countries/country-dialogs";
+import { ActionsOrDash } from "@/components/countries/lookup-parts";
 import { useCountries } from "@/hooks/use-lookups";
 import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { isPermissionDenied } from "@/lib/onboarding/errors";
@@ -48,7 +49,7 @@ export default function CountriesPage() {
     (c: CountryDto) => (
       // Above the row's link overlay (`z-[1]`), or the overlay takes the click.
       <div className="relative z-[2] flex items-center justify-end gap-0.5">
-        <Can permission="country:update">
+        <ActionsOrDash permission="country:update">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -69,7 +70,7 @@ export default function CountriesPage() {
           >
             {c.isActive ? <EyeOff className="size-4" /> : <RotateCcw className="size-4" />}
           </Button>
-        </Can>
+        </ActionsOrDash>
       </div>
     ),
     [t, tCommon],

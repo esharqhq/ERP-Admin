@@ -7,6 +7,8 @@ import {
   buildCountryUpdate,
   cityErrorKey,
   countryPageState,
+  nameLines,
+  refetchAfterRefusal,
   countryErrorKey,
   lookupName,
   normalizeCountryCode,
@@ -197,5 +199,48 @@ describe("countryPageState", () => {
 
   it("is not found when the cities read says the country is gone", () => {
     expect(countryPageState({ ...base, citiesErrorCode: "country_not_found" })).toBe("notFound");
+  });
+});
+
+describe("refetchAfterRefusal", () => {
+  it("refetches the countries after a taken code or a vanished country", () => {
+    expect(refetchAfterRefusal(apiError({ error: "code_exists" }))).toEqual({ countries: true, cities: false });
+    expect(refetchAfterRefusal(apiError("", 404))).toEqual({ countries: true, cities: true });
+  });
+
+  it("refetches the cities after a taken name, and both after a missing country", () => {
+    expect(refetchAfterRefusal(apiError({ error: "name_exists" }))).toEqual({ countries: false, cities: true });
+    expect(refetchAfterRefusal(apiError({ error: "country_not_found" }, 404))).toEqual({
+      countries: true,
+      cities: true,
+    });
+  });
+
+  it("refetches nothing for a refusal that says nothing about the lists", () => {
+    expect(refetchAfterRefusal(apiError("", 403))).toEqual({ countries: false, cities: false });
+    expect(refetchAfterRefusal(apiError({ title: "One or more validation errors occurred." }))).toEqual({
+      countries: false,
+      cities: false,
+    });
+  });
+});
+
+describe("nameLines", () => {
+  it("gives the reading locale's name over the other language's", () => {
+    expect(nameLines({ nameDe: "München", nameEn: "Munich" }, "en")).toEqual({ first: "Munich", second: "München" });
+    expect(nameLines({ nameDe: "München", nameEn: "Munich" }, "de")).toEqual({ first: "München", second: "Munich" });
+  });
+
+  it("shows a name once when the other language's is blank", () => {
+    expect(nameLines({ nameDe: "", nameEn: "Munich" }, "en")).toEqual({ first: "Munich", second: "" });
+  });
+
+  it("shows a name once when the reading locale's own is blank and it falls back", () => {
+    expect(nameLines({ nameDe: "Berlin", nameEn: " " }, "en")).toEqual({ first: "Berlin", second: "" });
+    expect(nameLines({ nameDe: null, nameEn: "Vienna" }, "de")).toEqual({ first: "Vienna", second: "" });
+  });
+
+  it("gives two blanks for a row with no name at all", () => {
+    expect(nameLines({ nameDe: "", nameEn: "" }, "de")).toEqual({ first: "", second: "" });
   });
 });

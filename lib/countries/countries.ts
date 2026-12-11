@@ -187,3 +187,35 @@ export function countryPageState(input: {
   if (!input.found || input.citiesErrorCode === "country_not_found") return "notFound";
   return "ready";
 }
+
+/**
+ * A name cell's two lines: the reading locale's name (falling back to the other
+ * language's), then the other language's — but only when the first line did not
+ * already fall back to it, so a row with one blank name never shows it twice.
+ * `""` means the cell draws `–`.
+ */
+export function nameLines(
+  row: { nameDe: string | null; nameEn: string | null },
+  locale: string,
+): { first: string; second: string } {
+  const de = row.nameDe?.trim() ?? "";
+  const en = row.nameEn?.trim() ?? "";
+  const [own, other] = locale.startsWith("de") ? [de, en] : [en, de];
+  return own ? { first: own, second: other } : { first: other, second: "" };
+}
+
+/**
+ * Which lists to refetch after a refusal. The lists are cached for an hour, so a
+ * refusal that names a row another admin just added ("reactivate that one") or a
+ * row that has gone ("reload the list") would otherwise point at something the
+ * screen does not show. A bodiless 404 answers both `PUT` routes, so it refetches
+ * both; a refusal about anything else (problem-details, the bare 403) refetches
+ * nothing.
+ */
+export function refetchAfterRefusal(err: unknown): { countries: boolean; cities: boolean } {
+  const code = getApiErrorCode(err);
+  if (code === "code_exists") return { countries: true, cities: false };
+  if (code === "name_exists") return { countries: false, cities: true };
+  if (code === "country_not_found" || isBareNotFound(err)) return { countries: true, cities: true };
+  return { countries: false, cities: false };
+}

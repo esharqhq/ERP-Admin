@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { lookupService } from "@/lib/services/lookup.service";
+import { refetchAfterRefusal } from "@/lib/countries/countries";
 import type {
   CreateCityRequest,
   CreateCountryRequest,
@@ -93,6 +94,23 @@ export function useCities(countryId?: string, includeInactive = false) {
 }
 
 /**
+ * After a refusal that names a row the hour-cached lists may not show — a code or
+ * name another admin just took, a row that has gone — refetch the lists it is
+ * about, so the message ("reactivate that one", "reload the list") points at
+ * something on screen. `countryId` scopes the city refetch to one country.
+ */
+function useRefetchAfterRefusal(countryId?: string) {
+  const qc = useQueryClient();
+  return (err: unknown) => {
+    const what = refetchAfterRefusal(err);
+    if (what.countries) void qc.invalidateQueries({ queryKey: COUNTRY_KEY });
+    if (what.cities) {
+      void qc.invalidateQueries({ queryKey: countryId ? [...CITY_KEY, countryId] : CITY_KEY });
+    }
+  };
+}
+
+/**
  * Country writes invalidate the **prefix**, so every picker's active-only list
  * refreshes with the management screen's. A rename does not refresh names the
  * server already resolved into owner, worker or property responses — those refetch
@@ -100,37 +118,45 @@ export function useCities(countryId?: string, includeInactive = false) {
  */
 export function useCreateCountry() {
   const qc = useQueryClient();
+  const onError = useRefetchAfterRefusal();
   return useMutation({
     mutationFn: (body: CreateCountryRequest) => lookupService.createCountry(body),
     onSuccess: () => qc.invalidateQueries({ queryKey: COUNTRY_KEY }),
+    onError,
   });
 }
 
 /** Also the deactivate/reactivate path. */
 export function useUpdateCountry() {
   const qc = useQueryClient();
+  const onError = useRefetchAfterRefusal();
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: UpdateCountryRequest }) =>
       lookupService.updateCountry(id, body),
     onSuccess: () => qc.invalidateQueries({ queryKey: COUNTRY_KEY }),
+    onError,
   });
 }
 
 /** City writes invalidate that one country's lists (both `includeInactive` variants). */
 export function useCreateCity(countryId: string) {
   const qc = useQueryClient();
+  const onError = useRefetchAfterRefusal(countryId);
   return useMutation({
     mutationFn: (body: CreateCityRequest) => lookupService.createCity(countryId, body),
     onSuccess: () => qc.invalidateQueries({ queryKey: [...CITY_KEY, countryId] }),
+    onError,
   });
 }
 
 /** Also the deactivate/reactivate path. */
 export function useUpdateCity(countryId: string) {
   const qc = useQueryClient();
+  const onError = useRefetchAfterRefusal(countryId);
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: UpdateCityRequest }) =>
       lookupService.updateCity(id, body),
     onSuccess: () => qc.invalidateQueries({ queryKey: [...CITY_KEY, countryId] }),
+    onError,
   });
 }

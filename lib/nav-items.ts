@@ -174,13 +174,13 @@ export function visibleNavGroups(
 
 export type RouteGate = { permission?: string; anyOf?: string[] }
 
+/** The Countries pages' gate — any one of the four FND-1 country/city write grants. */
+export const COUNTRY_PAGE_GRANTS: string[] = ["country:create", "country:update", "city:create", "city:update"]
+
 /**
  * Gates for pages that are NOT nav items (settings sub-pages). Each one is the
  * permission of the request the page makes on load.
  */
-/** The Countries pages' gate — any one of the four FND-1 country/city write grants. */
-export const COUNTRY_PAGE_GRANTS = ["country:create", "country:update", "city:create", "city:update"]
-
 const EXTRA_ROUTE_GATES: { path: string; permission?: string; anyOf?: string[] }[] = [
   { path: "/dashboard/settings/admins",              permission: "admin:list" },
   { path: "/dashboard/settings/admins/presets",      permission: "system:permission:read" },
